@@ -256,5 +256,5 @@ ion-button.reg-cancel { height: 48px; min-height: 48px; margin: 0; font-size: 15
 }
 
 /* Título de la pantalla (la barra superior ya no lo muestra) */
-.reg-title { margin: 0; font-family: var(--ab-font-display); font-size: 24px; font-weight: 700; line-height: 32px; color: var(--ab-marino-900); }
-@media (max-width: 719px) { .reg-title { font-size: 22px; line-height: 28px; } }
+.reg-title { margin: 0; font-family: var(--ab-font-display); font-size: 34px; font-weight: 700; line-height: 42px; letter-spacing: -0.01em; color: var(--ab-marino-900); }
+@media (max-width: 599px) { .reg-title { font-size: 30px; line-height: 38px; } }

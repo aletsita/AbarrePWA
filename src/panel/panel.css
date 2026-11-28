@@ -119,8 +119,12 @@ ion-split-pane.panel { --side-width: 248px; --side-max-width: 248px; --border: 1
 .ppage { padding: 20px 16px 36px; max-width: 1320px; margin: 0 auto; }
 @media (min-width: 768px) { .ppage { padding: 28px 32px 48px; } }
 .ppage-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
-.ppage-head h1 { margin: 0; font-size: 1.75rem; font-weight: 750; letter-spacing: -0.03em; color: var(--t-ink); }
-.ppage-head p { margin: 6px 0 0; color: var(--t-muted); font-size: 0.94rem; }
+/* Título de cada pantalla: el mismo en todas (Poppins 34) */
+.ppage-head h1 { margin: 0; font-family: var(--ab-font-display); font-size: 34px; font-weight: 700; line-height: 42px; letter-spacing: -0.01em; color: var(--ab-marino-900); }
+.ppage-head p { margin: 4px 0 0; font-size: 15px; line-height: 22px; color: var(--ab-gris-500); }
+.ppage-head p strong { font-weight: 700; color: var(--ab-marino-900); }
+/* Fondo de todas las pantallas del panel: gris con un toque azul arriba */
+.ptop + ion-content { --background: linear-gradient(180deg, #e7eef9 0, #f4f6fa 300px) #f4f6fa; }
 .ppage-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .ppage-actions ion-button { margin: 0; }
 
@@ -304,7 +308,7 @@ ion-split-pane.panel { --side-width: 248px; --side-max-width: 248px; --border: 1
   .ptop .conn-badge { width: 34px; height: 34px; padding: 0; justify-content: center; }
   .ppage { padding: 16px 14px 28px; }
   .ppage-head { margin-bottom: 16px; }
-  .ppage-head h1 { font-size: 1.45rem; }
+  .ppage-head h1 { font-size: 30px; line-height: 38px; }
   .ppage-actions { width: 100%; }
   .ppage-actions ion-button { flex: 1 1 auto; }
   .kpis { gap: 10px; }

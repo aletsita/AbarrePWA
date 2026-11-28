@@ -1,11 +1,8 @@
 /* Inventario: resumen con el valor, barra de herramientas y la tabla de productos.
    Fondo: azul muy claro arriba que se funde con el gris de la página a los 300 px. */
-ion-content.inv-content { --background: linear-gradient(180deg, #e7eef9 0, #f4f6fa 300px) #f4f6fa; }
 .inv-page { display: flex; flex-direction: column; gap: 24px; }
 @media (min-width: 768px) { .ppage.inv-page { padding: 36px 44px; } }
 .inv-page > .ppage-head { margin-bottom: 0; }
-.inv-page .ppage-head h1 { font-family: var(--ab-font-display); font-size: 34px; font-weight: 700; line-height: 42px; letter-spacing: -0.01em; color: var(--ab-marino-900); }
-.inv-page .ppage-head p { margin-top: 4px; font-size: 15px; line-height: 22px; color: var(--ab-gris-500); }
 .inv-page ion-button.inv-add {
   height: 52px;
   min-height: 52px;

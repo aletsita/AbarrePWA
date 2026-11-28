@@ -1,0 +1,113 @@
+/* ---------- Problema con un pedido (components/PanelModal) ----------
+   Escritorio: panel de 680 px. Celular: hoja inferior con las opciones apiladas. */
+ion-modal.amodal.oc-modal { --width: min(680px, calc(100vw - 48px)); --max-height: calc(100dvh - 48px); --border-radius: 24px; --backdrop-opacity: 0.55; }
+ion-modal.amodal.oc-modal .amodal-head { align-items: center; padding: 20px 16px 20px 28px; }
+ion-modal.amodal.oc-modal .amodal-icon { background: #fff4d6; color: #b45309; }
+ion-modal.amodal.oc-modal .amodal-title h2 { font-size: 22px; line-height: 30px; }
+/* El folio no se parte en el guion */
+.oc-folio { white-space: nowrap; }
+ion-modal.amodal.oc-modal .amodal-title p strong { font-weight: 700; color: var(--ab-marino-900); }
+ion-modal.amodal.oc-modal .pmodal-body.oc-body { display: flex; flex-direction: column; gap: 18px; padding: 24px 28px; overscroll-behavior: contain; }
+.oc-body > * { margin: 0; }
+.oc-body :is(button, input, textarea):focus-visible { outline: 2px solid #123f8c; outline-offset: 2px; }
+
+.oc-q, .oc-items legend, .oc-note-head label { font-family: var(--ab-font-display); font-size: 15px; font-weight: 700; line-height: 22px; color: var(--ab-marino-900); }
+
+/* Opciones (radio) */
+.oc-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.oc-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1.5px solid #e5e8ef;
+  border-radius: 18px;
+  background: var(--ab-blanco);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+.oc-option:hover:not(.is-active) { border-color: #123f8c; }
+.oc-option-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: #f4f6fa; color: #5f6672; font-size: 22px; }
+.oc-option-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding-right: 28px; }
+.oc-option-text strong { font-size: 16px; font-weight: 700; line-height: 22px; color: var(--ab-marino-900); }
+.oc-option-text small { font-size: 13px; line-height: 19px; color: #454b55; }
+.oc-radio { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid #c3cad6; border-radius: 50%; background: var(--ab-blanco); }
+.oc-option.is-active .oc-radio::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+.oc-option.is-agotado.is-active { border: 2px solid #123f8c; padding: 15.5px 17.5px; background: #e8eef8; box-shadow: 0 0 0 4px #e8eef8; }
+.oc-option.is-agotado.is-active .oc-option-icon { background: var(--ab-blanco); color: #123f8c; }
+.oc-option.is-agotado.is-active .oc-radio { border-color: #123f8c; color: #123f8c; }
+.oc-option.is-cancelar.is-active { border: 2px solid #d32f2f; padding: 15.5px 17.5px; background: #fdf1f0; box-shadow: 0 0 0 4px #fde8e8; }
+.oc-option.is-cancelar.is-active .oc-option-icon { background: #fde8e8; color: #b3261e; }
+.oc-option.is-cancelar.is-active .oc-radio { border-color: #d32f2f; color: #d32f2f; }
+.oc-option.is-active .oc-radio { top: 15.5px; right: 15.5px; }
+
+/* Se agotó: lista de artículos con casilla */
+.oc-items { display: flex; flex-direction: column; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.oc-items legend { margin-bottom: 10px; padding: 0; }
+.oc-item { position: relative; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 14px; border: 1.5px solid #e5e8ef; border-radius: 16px; background: var(--ab-blanco); cursor: pointer; }
+.oc-item:hover:not(.is-on) { border-color: #cbd3e0; }
+.oc-item.is-on { border: 2px solid #123f8c; padding: 9.5px 13.5px; background: #e8eef8; }
+.oc-item input { position: absolute; width: 26px; height: 26px; margin: 0; opacity: 0; cursor: pointer; }
+.oc-check { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border: 2px solid #c3cad6; border-radius: 8px; background: var(--ab-blanco); color: transparent; font-size: 17px; }
+.oc-item.is-on .oc-check { border-color: #123f8c; background: #123f8c; color: var(--ab-blanco); }
+.oc-item input:focus-visible + .oc-check { outline: 2px solid #123f8c; outline-offset: 2px; }
+.oc-item-qty { flex: none; font-size: 14px; font-weight: 700; color: #5f6672; font-variant-numeric: tabular-nums; }
+.oc-item-name { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; line-height: 20px; color: var(--ab-marino-900); overflow-wrap: anywhere; }
+.oc-out, .oc-short { display: inline-flex; align-items: center; flex: none; height: 24px; padding: 0 10px; border-radius: var(--ab-radio-full); font-size: 11px; font-style: normal; font-weight: 700; white-space: nowrap; }
+.oc-out { background: #fde8e8; color: #b3261e; }
+.oc-short { background: #fff4d6; color: #7a4b00; }
+
+/* Cancelar: motivo con contador y respuestas rápidas */
+.oc-note { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.oc-note-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.oc-counter { font-size: 12px; color: #5f6672; font-variant-numeric: tabular-nums; }
+.oc-note textarea { box-sizing: border-box; width: 100%; min-height: 92px; padding: 12px 14px; border: 1px solid #e5e8ef; border-radius: 16px; background: var(--ab-blanco); color: var(--ab-marino-900); font: inherit; font-size: 16px; line-height: 22px; resize: vertical; }
+.oc-note textarea::placeholder { color: #5f6672; opacity: 1; }
+.oc-body .oc-note textarea:focus-visible, .oc-note textarea:focus { outline: none; border: 2px solid #d32f2f; padding: 11px 13px; box-shadow: 0 0 0 4px #fde8e8; }
+.oc-note textarea.is-error { border: 2px solid #d32f2f; padding: 11px 13px; }
+.oc-quick { display: flex; flex-wrap: wrap; gap: 8px; }
+.oc-quick button { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border: 1px solid #e5e8ef; border-radius: var(--ab-radio-full); background: var(--ab-blanco); color: #454b55; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.oc-quick button:hover { border-color: #123f8c; color: #123f8c; }
+.oc-error { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; font-weight: 600; color: #b3261e; }
+.oc-error ion-icon { flex: none; font-size: 16px; }
+
+/* Avisos */
+.oc-notice { display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px; border-radius: 16px; font-size: 14px; line-height: 20px; }
+.oc-notice ion-icon { flex: none; margin-top: 1px; font-size: 19px; }
+.oc-notice.is-warn { background: #fff4d6; color: #7a4b00; }
+.oc-notice.is-info { background: #e8eef8; color: #0e3370; }
+
+/* Pie: Volver y la acción principal */
+ion-modal.amodal.oc-modal .pmodal-foot.oc-foot { padding: 16px 28px; }
+ion-modal.amodal.oc-modal .oc-foot ion-button { height: 52px; min-height: 52px; margin: 0; font-size: 16px; font-weight: 600; --border-radius: 14px; }
+ion-modal.amodal.oc-modal .oc-foot ion-button.oc-back { --border-color: #e5e8ef; --border-width: 1px; --color: var(--ab-marino-900); --background-hover: #f4f6fa; --background-hover-opacity: 1; }
+ion-modal.amodal.oc-modal .oc-foot ion-button.oc-go { --padding-start: 22px; --padding-end: 22px; --color: var(--ab-blanco); }
+ion-modal.amodal.oc-modal .oc-foot ion-button.oc-go.is-cancel { --background: #d32f2f; --background-hover: #b3261e; --background-activated: #b3261e; --box-shadow: 0 10px 24px rgba(211, 47, 47, 0.32); }
+ion-modal.amodal.oc-modal .oc-foot ion-button.oc-go.is-notify { --background: #123f8c; --background-hover: #0e3370; --background-activated: #0e3370; --box-shadow: 0 10px 24px rgba(18, 63, 140, 0.35); }
+ion-modal.amodal.oc-modal .oc-foot ion-button.oc-go.button-disabled { opacity: 1; --background: #e5e8ef; --color: #5f6672; --box-shadow: none; }
+ion-modal.amodal.oc-modal .oc-foot ion-button.ion-focused { outline: 2px solid #123f8c; outline-offset: 2px; border-radius: 14px; }
+
+@media (prefers-reduced-motion: reduce) { .oc-option { transition: none; } }
+
+/* Celular: hoja inferior, opciones apiladas con el ícono y el selector en la fila del título */
+@media (max-width: 719px) {
+  ion-modal.amodal.oc-modal .amodal-head { padding: 10px 12px 14px 20px; }
+  ion-modal.amodal.oc-modal .amodal-title h2 { font-size: 20px; line-height: 28px; }
+  ion-modal.amodal.oc-modal .pmodal-body.oc-body { gap: 16px; padding: 20px; }
+  .oc-options { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .oc-option { flex-direction: row; align-items: center; min-height: 72px; padding: 12px 14px; gap: 12px; }
+  .oc-option.is-agotado.is-active, .oc-option.is-cancelar.is-active { padding: 11.5px 13.5px; }
+  .oc-option-text { padding-right: 34px; }
+  .oc-radio, .oc-option.is-active .oc-radio { top: 50%; right: 14px; transform: translateY(-50%); }
+  .oc-quick { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -20px; padding: 2px 20px; scroll-padding-inline: 20px; }
+  .oc-quick::-webkit-scrollbar { display: none; }
+  .oc-quick button { flex: none; scroll-snap-align: start; }
+  ion-modal.amodal.oc-modal .pmodal-foot.oc-foot { padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); }
+  ion-modal.amodal.oc-modal .oc-foot ion-button.oc-back { height: 48px; min-height: 48px; }
+}

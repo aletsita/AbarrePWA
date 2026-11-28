@@ -38,6 +38,8 @@ body.pmodal-open { overflow: hidden; }
 
 /* Encabezado: título Poppins Bold 20 y cerrar de 44 px. Queda por encima del cuerpo (z-index) para que la X siempre reciba el clic */
 .amodal-head { position: relative; z-index: 2; flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ab-espacio-4); padding: 22px 16px 18px 28px; border-bottom: 1px solid var(--ab-gris-200); background: var(--ab-blanco); }
+.amodal-icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-right: -4px; border-radius: 13px; background: var(--ab-azul-100); color: var(--ab-azul-500); font-size: 22px; }
+.amodal-icon + .amodal-title { flex: 1; padding-top: 0; }
 .amodal-title { min-width: 0; padding-top: 6px; }
 .amodal-title h2 {
   margin: 0;

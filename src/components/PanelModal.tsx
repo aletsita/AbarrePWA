@@ -17,6 +17,8 @@ type Props = {
   onClose: () => void;
   title: ReactNode;
   subtitle?: ReactNode;
+  // Cuadro de ícono de 44 px a la izquierda del título (el color lo pone cada modal con su clase)
+  icon?: string;
   size?: PanelModalSize;
   mobile?: 'sheet' | 'full';
   aside?: ReactNode;
@@ -76,7 +78,7 @@ export function PanelModalCancel(props: Omit<ComponentProps<typeof IonButton>, '
   return <IonButton fill="outline" {...props} onClick={() => close?.()} />;
 }
 
-export function PanelModal({ isOpen, onClose, title, subtitle, size = 'form', mobile = 'sheet', aside, className = '', modalRef, dirty, discardTitle = '¿Descartar cambios?', busy, children, onDidPresent, canDismiss }: Props) {
+export function PanelModal({ isOpen, onClose, title, subtitle, icon, size = 'form', mobile = 'sheet', aside, className = '', modalRef, dirty, discardTitle = '¿Descartar cambios?', busy, children, onDidPresent, canDismiss }: Props) {
   const titleId = useId();
   const own = useRef<HTMLIonModalElement | null>(null);
   const showAlert = useAppAlert();
@@ -174,6 +176,11 @@ export function PanelModal({ isOpen, onClose, title, subtitle, size = 'form', mo
           {aside && <aside className="amodal-aside">{aside}</aside>}
           <div className="amodal-main">
             <header className="amodal-head">
+              {icon && (
+                <span className="amodal-icon" aria-hidden="true">
+                  <IonIcon icon={icon} />
+                </span>
+              )}
               <div className="amodal-title">
                 <h2 id={titleId}>{title}</h2>
                 {subtitle && <p>{subtitle}</p>}

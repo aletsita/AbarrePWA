@@ -25,8 +25,7 @@ html.theme-dark .cut-page {
 
 /* Encabezado */
 .cut-head { align-items: flex-end; margin-bottom: 24px; }
-.cut-head h1 { font-family: var(--t-display); font-size: 34px; font-weight: 700; line-height: 1.15; }
-.ppage-head p.cut-date { margin: 4px 0 0; font-size: 15px; font-weight: 600; color: var(--t-ink); }
+.ppage-head p.cut-date { margin: 4px 0 0; font-size: 15px; font-weight: 600; color: var(--ab-marino-900); }
 .cut-date::first-letter { text-transform: uppercase; }
 .cut-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
 .cut-chip {
@@ -355,7 +354,6 @@ html.theme-dark .cut-page {
 @media (max-width: 719px) {
   .cut-head .ppage-actions,
   .cut-page .ppage-actions ion-button.cut-cta { width: 100%; }
-  .cut-head h1 { font-size: 28px; }
   .cut-kpis { gap: 12px; }
   /* Celular: el total a lo ancho y las tarjetas compactas una debajo de otra */
   .cut-kpis { grid-template-columns: minmax(0, 1fr); }

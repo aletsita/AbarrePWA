@@ -188,9 +188,6 @@ ion-modal.amodal .cu-foot ion-button.ion-focused { outline: 2px solid #123f8c; o
   gap: 18px;
 }
 .cl-page > * { margin: 0; }
-.cl-page .ppage-head h1 { font-family: var(--ab-font-display); font-size: 28px; font-weight: 700; line-height: 36px; color: var(--ab-marino-900); }
-.cl-page .ppage-head p { margin-top: 4px; font-size: 15px; color: #5f6672; }
-.cl-page .ppage-head p strong { font-weight: 700; color: var(--ab-marino-900); }
 .cl-page ion-button.cl-new { height: 52px; min-height: 52px; margin: 0; font-size: 16px; font-weight: 600; --border-radius: 15px; --padding-start: 22px; --padding-end: 22px; --background: #123f8c; --background-hover: #0e3370; --background-activated: #0e3370; --color: var(--ab-blanco); --box-shadow: 0 10px 24px rgba(18, 63, 140, 0.35); }
 .cl-page ion-button.cl-new.ion-focused { outline: 2px solid #123f8c; outline-offset: 2px; border-radius: 15px; }
 
@@ -336,7 +333,6 @@ ion-button.cl-pay.ion-focused { outline: 2px solid #123f8c; outline-offset: 2px;
 @media (max-width: 719px) {
   .cl-page { gap: 14px; }
   .cl-page .ppage-head { flex-direction: column; align-items: stretch; }
-  .cl-page .ppage-head h1 { font-size: 24px; line-height: 32px; }
   .cl-page .ppage-actions ion-button.cl-new { flex: 1 1 100%; width: 100%; }
   /* Celular: Por cobrar a lo ancho; Clientes y Sin crédito lado a lado; Crédito disponible a lo ancho */
   .cl-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

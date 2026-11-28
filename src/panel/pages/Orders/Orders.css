@@ -37,33 +37,10 @@
 
 /* Cancelar pedido */
 .ord-row-cancel { --padding-start: 8px; --padding-end: 8px; margin: 0; }
-.oc-lead { margin: 0 0 16px; color: var(--t-muted); line-height: 1.5; }
-.oc-lead strong { color: var(--t-ink); }
-.oc-reasons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
-.oc-reason { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1.5px solid var(--t-border-strong); border-radius: var(--ab-radio-md); background: var(--t-surface); color: var(--t-ink); font: inherit; text-align: left; cursor: pointer; }
-.oc-reason ion-icon { flex: none; font-size: 22px; color: var(--t-muted); }
-.oc-reason span { display: flex; flex-direction: column; gap: 2px; }
-.oc-reason small { color: var(--t-muted); font-size: 0.8rem; line-height: 1.35; }
-.oc-reason.is-active { border-color: var(--ion-color-danger); background: var(--t-danger-bg); }
-.oc-reason.is-active ion-icon { color: var(--ion-color-danger); }
-.oc-items { margin: 0; padding: 0; border: 0; }
-.oc-items legend { margin-bottom: 8px; font-weight: 600; }
-.oc-items label { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--t-border); border-radius: var(--ab-radio-md); margin-bottom: 8px; cursor: pointer; }
-.oc-items label.is-on { border-color: var(--ion-color-danger); }
-.oc-items input { width: 18px; height: 18px; accent-color: var(--ion-color-danger); }
-.oc-items label span { flex: 1; }
-.oc-items em { font-style: normal; font-size: 0.78rem; font-weight: 700; color: var(--ion-color-danger); }
-.oc-error { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; color: var(--ion-color-danger); font-size: 0.86rem; font-weight: 600; }
-@media (max-width: 480px) { .oc-reasons { grid-template-columns: 1fr; } }
-
-.oc-reason.is-warn.is-active { border-color: var(--ion-color-warning-shade); background: var(--t-warning-bg); }
-.oc-reason.is-warn.is-active ion-icon { color: var(--t-warning-text); }
 
 /* Tablero de pedidos en curso. Sin fondo propio: usa el de todas las páginas (.ppage sobre gris-100) */
 .ob-page { display: flex; flex-direction: column; }
 .ob-page > .ppage-head { margin-bottom: 0; }
-.ob-page .ppage-head h1 { font-family: var(--ab-font-display); font-weight: 700; letter-spacing: -0.01em; color: var(--ab-marino-900); }
-.ob-page .ppage-head p { margin-top: 4px; font-size: 15px; line-height: 22px; color: var(--ab-gris-500); }
 .ob-page .ppage-actions ion-button.ob-code {
   height: 52px;
   min-height: 52px;
@@ -115,7 +92,6 @@
 
 /* Flujo de estados: Pendiente → Haciendo → Listo (también filtra la lista) */
 .ob-page { --ob-shadow: 0 1px 2px rgba(14, 37, 71, 0.05), 0 10px 28px rgba(14, 37, 71, 0.07); gap: 18px; }
-.ob-page .ppage-head h1 { font-size: 28px; line-height: 36px; }
 .ob-flow { display: grid; grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr) 32px minmax(0, 1fr); align-items: center; gap: 10px; }
 .ob-flow-arrow { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid #e5e8ef; border-radius: 50%; background: var(--ab-blanco); color: #5f6672; font-size: 16px; }
 .ob-stage {
@@ -268,7 +244,6 @@
 @media (max-width: 719px) {
   .ob-page { gap: 14px; }
   .ob-page .ppage-head { flex-direction: column; align-items: stretch; }
-  .ob-page .ppage-head h1 { font-size: 24px; line-height: 32px; }
   .ob-page .ppage-actions ion-button.ob-code { flex: 1 1 100%; width: 100%; }
   .ob-flow { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .ob-flow-arrow { display: none; }
