@@ -246,6 +246,7 @@ export default function Register() {
       <IonContent className="reg-content">
         <div className="ppage reg-grid">
           <section className="reg-main" aria-label="Venta">
+            <h1 className="reg-title">Caja</h1>
             <AccountTabs canAdd={canAddAccount} />
 
             <div className="reg-reader">

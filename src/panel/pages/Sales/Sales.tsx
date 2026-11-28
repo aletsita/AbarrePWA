@@ -150,7 +150,12 @@ export default function Sales() {
       <PanelHeader title="Ventas" />
       <IonContent>
         <div className="ppage sales-page">
-          <h1 className="sr-only">Ventas</h1>
+          <div className="ppage-head sales-head">
+            <div>
+              <h1>Ventas</h1>
+              <p>Lo que vendiste, por día y por forma de pago. También sin conexión.</p>
+            </div>
+          </div>
 
           {/* Resumen: dos tarjetas por fila */}
           <div className="sales-summary">

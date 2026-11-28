@@ -11,14 +11,6 @@
   font-weight: 750;
 }
 .cu-avatar ion-icon { font-size: 19px; }
-.cu-debt { color: var(--ion-color-danger-shade) !important; }
-
-.cu-meter { display: block; width: 110px; max-width: 100%; height: 8px; border-radius: 4px; background: var(--t-surface-2); box-shadow: inset 0 0 0 1px var(--t-border); overflow: hidden; }
-.cu-meter > span { display: block; height: 100%; border-radius: 4px; background: var(--ion-color-success); transition: width 0.3s; }
-.cu-meter.is-high > span { background: var(--ion-color-warning); }
-.cu-meter.is-full > span { background: var(--ion-color-danger); }
-@media (max-width: 767px) { .ptable.is-cards td .cu-meter { display: inline-block; vertical-align: middle; width: 90px; } }
-
 /* ---------- Detalle del cliente (components/PanelModal) ----------
    Escritorio: a la izquierda el cliente, el crédito y sus datos; a la derecha los movimientos con su propio scroll.
    Celular: hoja inferior y todo en una columna. */
@@ -185,3 +177,172 @@ ion-modal.amodal .cu-foot ion-button.ion-focused { outline: 2px solid #123f8c; o
 .cp-credit { align-items: flex-end; text-align: right; }
 .cp-check { font-size: 20px; color: var(--ion-color-primary); }
 .cp-empty { padding: 20px 10px; text-align: center; }
+
+/* ---------- Pantalla de clientes ----------
+   Fondo plano gris, tarjetas blancas de radio 22 con la sombra estándar.
+   Tabla en escritorio (≥ 1100 px); tarjetas en tablet y celular. */
+.cl-page {
+  --cl-shadow: 0 1px 2px rgba(14, 37, 71, 0.05), 0 10px 28px rgba(14, 37, 71, 0.07);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.cl-page > * { margin: 0; }
+.cl-page .ppage-head h1 { font-family: var(--ab-font-display); font-size: 28px; font-weight: 700; line-height: 36px; color: var(--ab-marino-900); }
+.cl-page .ppage-head p { margin-top: 4px; font-size: 15px; color: #5f6672; }
+.cl-page .ppage-head p strong { font-weight: 700; color: var(--ab-marino-900); }
+.cl-page ion-button.cl-new { height: 52px; min-height: 52px; margin: 0; font-size: 16px; font-weight: 600; --border-radius: 15px; --padding-start: 22px; --padding-end: 22px; --background: #123f8c; --background-hover: #0e3370; --background-activated: #0e3370; --color: var(--ab-blanco); --box-shadow: 0 10px 24px rgba(18, 63, 140, 0.35); }
+.cl-page ion-button.cl-new.ion-focused { outline: 2px solid #123f8c; outline-offset: 2px; border-radius: 15px; }
+
+/* Resumen: Por cobrar y tres tarjetas en una fila de 160 px */
+.cl-summary { display: grid; grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 1fr)); gap: 16px; }
+.cl-summary > * { min-height: 160px; }
+.cl-hero { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-width: 0; min-height: 160px; padding: 20px 24px; border-radius: 22px; background: linear-gradient(135deg, #1a4fae 0%, #123f8c 45%, #0e2547 100%); box-shadow: 0 12px 28px rgba(18, 63, 140, 0.28); color: var(--ab-blanco); overflow: hidden; }
+.cl-hero > :not(.cl-hero-mark) { position: relative; z-index: 1; }
+.cl-hero-mark { position: absolute; z-index: 0; right: -30px; bottom: -60px; width: 230px; height: 230px; opacity: 0.5; pointer-events: none; }
+.cl-hero-head { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.88); }
+.cl-hero-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: rgba(255, 255, 255, 0.16); font-size: 21px; }
+.cl-hero-value { display: flex; flex-direction: column; gap: 4px; }
+.cl-hero-value strong { font-family: var(--ab-font-display); font-size: 44px; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.cl-hero-value small { font-size: 13px; color: rgba(255, 255, 255, 0.85); }
+.cl-summary .stat-card { align-content: center; border: 2px solid transparent; border-radius: 22px; box-shadow: var(--cl-shadow); }
+.cl-summary .stat-card.is-active { border-color: #123f8c; box-shadow: 0 0 0 4px #e8eef8, var(--cl-shadow); }
+.cl-summary .stat-card:focus-visible { outline: 2px solid #123f8c; outline-offset: 2px; }
+.cl-summary .tone-primary .stat-icon { background: #e8eef8; color: #123f8c; }
+.cl-summary .tone-danger .stat-icon { background: #fde8e8; color: #b3261e; }
+.cl-summary .tone-success .stat-icon { background: #e3f3e8; color: #15803d; }
+
+/* Búsqueda y filtro */
+.cl-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; min-width: 0; }
+ion-searchbar.cl-search { flex: 1 1 360px; min-width: 0; height: 52px; padding: 0; font-size: 16px; --background: var(--ab-blanco); --border-radius: 14px; --box-shadow: inset 0 0 0 1px #e5e8ef; --color: var(--ab-marino-900); --placeholder-color: #5f6672; --placeholder-opacity: 1; --icon-color: #5f6672; }
+ion-searchbar.cl-search .searchbar-input-container { height: 52px; }
+ion-searchbar.cl-search .searchbar-search-icon { width: 22px; height: 22px; }
+/* El espacio del botón para limpiar solo se reserva cuando hay texto, para que el texto de ayuda quepa completo */
+ion-searchbar.cl-search .searchbar-input { padding-inline-start: 50px; padding-inline-end: 14px; }
+ion-searchbar.cl-search.searchbar-has-value .searchbar-input { padding-inline-end: 48px; }
+.cl-filter { display: inline-flex; flex: none; gap: 2px; max-width: 100%; padding: 4px; border-radius: 16px; background: var(--ab-blanco); box-shadow: var(--cl-shadow); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; }
+.cl-filter::-webkit-scrollbar { display: none; }
+.cl-filter button { display: inline-flex; align-items: center; gap: 8px; flex: none; height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: transparent; color: #454b55; font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; scroll-snap-align: start; transition: background 0.15s, color 0.15s; }
+.cl-filter button:hover:not(.is-active) { background: #f4f6fa; color: #123f8c; }
+.cl-filter button.is-active { background: #123f8c; color: var(--ab-blanco); box-shadow: 0 4px 12px rgba(18, 63, 140, 0.35); }
+.cl-filter button:focus-visible { outline: 2px solid #123f8c; outline-offset: -2px; }
+.cl-count { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 7px; border-radius: var(--ab-radio-full); background: #f4f6fa; color: #454b55; font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cl-filter button.is-active .cl-count { background: rgba(255, 255, 255, 0.22); color: var(--ab-blanco); }
+
+/* Lista */
+.cl-card { border-radius: 22px; background: var(--ab-blanco); box-shadow: var(--cl-shadow); overflow: hidden; }
+.cl-clear { height: 44px; min-height: 44px; --border-radius: 12px; }
+
+.cl-who { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.cl-avatar { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; background: #e8eef8; color: #123f8c; font-size: 15px; font-weight: 700; }
+.cl-who-text { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.cl-who-text strong { font-size: 17px; font-weight: 700; line-height: 22px; color: var(--ab-marino-900); overflow-wrap: break-word; }
+.cl-who-phone { display: none; }
+.cl-tag { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 9px; border-radius: var(--ab-radio-full); font-size: 11px; font-weight: 700; white-space: nowrap; }
+.cl-tag ion-icon { font-size: 13px; }
+.cl-tag.is-debt { background: #fde8e8; color: #b3261e; }
+.cl-tag.is-ok { background: #e3f3e8; color: #166534; }
+.cl-tag.is-limit { background: #fff4d6; color: #7a4b00; }
+.cl-phone { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; font-size: 15px; color: #454b55; text-decoration: none; white-space: nowrap; }
+.cl-phone ion-icon { flex: none; font-size: 17px; color: #5f6672; }
+a.cl-phone { min-height: 32px; }
+a.cl-phone:hover { color: #123f8c; text-decoration: underline; }
+a.cl-phone:focus-visible { outline: 2px solid #123f8c; outline-offset: 2px; border-radius: 4px; }
+.cl-phone.is-none { color: #5f6672; }
+
+.cl-credit { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cl-bar { display: block; height: 10px; border-radius: var(--ab-radio-full); background: #f4f6fa; box-shadow: inset 0 0 0 1px #e5e8ef; overflow: hidden; }
+.cl-bar > span { display: block; height: 100%; border-radius: var(--ab-radio-full); background: #15803d; transition: width 0.3s; }
+.cl-bar.is-high > span { background: #ffb020; }
+.cl-bar.is-full > span { background: #d32f2f; }
+.cl-credit-pct { font-size: 12px; font-weight: 600; color: #5f6672; }
+
+ion-button.cl-pay { height: 44px; min-height: 44px; margin: 0; font-size: 15px; font-weight: 600; --border-radius: 12px; --background: #123f8c; --background-hover: #0e3370; --background-activated: #0e3370; --color: var(--ab-blanco); --box-shadow: 0 6px 14px rgba(18, 63, 140, 0.28); }
+ion-button.cl-pay.button-disabled { opacity: 1; --background: #e5e8ef; --color: #5f6672; --box-shadow: none; }
+ion-button.cl-pay.ion-focused { outline: 2px solid #123f8c; outline-offset: 2px; border-radius: 12px; }
+
+/* Escritorio: tabla */
+.cl-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.cl-table thead th { height: 46px; padding: 0 14px 0 0; border-bottom: 1px solid #e5e8ef; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-align: left; text-transform: uppercase; color: #5f6672; }
+.cl-table th:first-child, .cl-table td:first-child { padding-left: 24px; }
+.cl-table th:last-child, .cl-table td:last-child { padding-right: 24px; }
+.cl-table .c-phone { width: 184px; }
+.cl-table .c-debt { width: 144px; }
+.cl-table .c-credit { width: 20%; }
+.cl-table .c-avail { width: 144px; }
+.cl-table .c-act { width: 134px; }
+.cl-table .c-chev { width: 48px; }
+.cl-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.cl-table thead th.num, .cl-row td.num { padding-right: 28px; }
+.cl-row { cursor: pointer; transition: background 0.12s; }
+.cl-row:hover { background: #f4f6fa; }
+.cl-row:focus-visible { outline: 2px solid #123f8c; outline-offset: -2px; }
+.cl-row td { height: 84px; padding: 12px 14px 12px 0; border-bottom: 1px solid #e5e8ef; vertical-align: middle; }
+.cl-row:last-child td { border-bottom: 0; }
+.cl-row td.c-debt { font-family: var(--ab-font-display); font-size: 20px; font-weight: 700; color: #5f6672; white-space: nowrap; }
+.cl-row td.c-debt.is-owed { color: #b3261e; }
+.cl-row td.c-avail { font-family: var(--ab-font-display); font-size: 17px; font-weight: 600; color: var(--ab-marino-900); white-space: nowrap; }
+.cl-row td.c-act ion-button { width: 100%; }
+.cl-row td.c-chev { font-size: 18px; color: #cbd3e0; text-align: right; }
+
+/* Tablet y celular: tarjetas */
+.cl-cards { display: none; flex-direction: column; gap: 12px; margin: 0; padding: 12px; list-style: none; }
+.cl-item { display: flex; flex-direction: column; gap: 14px; padding: 16px; border: 1px solid #e5e8ef; border-radius: 16px; background: var(--ab-blanco); cursor: pointer; }
+.cl-item:hover { border-color: #cbd3e0; }
+.cl-item:focus-visible { outline: 2px solid #123f8c; outline-offset: 2px; }
+.cl-item-nums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cl-item-nums > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cl-item-nums small { font-size: 12px; font-weight: 600; color: #5f6672; }
+.cl-item-nums strong { font-family: var(--ab-font-display); font-size: 20px; font-weight: 700; line-height: 26px; color: var(--ab-marino-900); overflow-wrap: anywhere; }
+.cl-item-nums strong.is-owed { color: #b3261e; }
+.cl-item-nums > span:first-child strong:not(.is-owed) { color: #5f6672; }
+.cl-item .cl-phone.is-none { display: none; }
+.cl-item ion-button.cl-pay { width: 100%; height: 48px; min-height: 48px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-filter button, .cl-row, .cl-bar > span { transition: none; }
+}
+/* 1100–1439: sin la columna Teléfono (pasa bajo el nombre) */
+@media (max-width: 1439px) {
+  .cl-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cl-hero { grid-column: 1 / -1; }
+  .cl-summary > * { min-height: 0; }
+  .cl-hero { min-height: 150px; }
+  .cl-table .c-phone { display: none; }
+  .cl-table .c-debt, .cl-table .c-avail { width: 120px; }
+  .cl-table .c-credit { width: 17%; }
+  .cl-table .c-act { width: 122px; }
+  .cl-table .c-chev { width: 40px; }
+  .cl-table thead th.num, .cl-row td.num { padding-right: 18px; }
+  .cl-row td.c-debt { font-size: 18px; }
+  .cl-who-phone { display: block; }
+  .cl-who-phone .cl-phone { min-height: 0; font-size: 13px; }
+  .cl-who-phone .cl-phone ion-icon { font-size: 14px; }
+}
+/* Menos de 1100: tarjetas; búsqueda a lo ancho y el filtro debajo */
+@media (max-width: 1099px) {
+  .cl-table { display: none; }
+  .cl-cards { display: flex; }
+  .cl-tools { flex-direction: column; align-items: stretch; }
+  ion-searchbar.cl-search { flex: none; width: 100%; }
+  .cl-filter { align-self: flex-start; }
+}
+@media (min-width: 720px) and (max-width: 1099px) {
+  .cl-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cl-summary .stat-card:last-child { grid-column: 1 / -1; }
+  .cl-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+/* Celular */
+@media (max-width: 719px) {
+  .cl-page { gap: 14px; }
+  .cl-page .ppage-head { flex-direction: column; align-items: stretch; }
+  .cl-page .ppage-head h1 { font-size: 24px; line-height: 32px; }
+  .cl-page .ppage-actions ion-button.cl-new { flex: 1 1 100%; width: 100%; }
+  /* Celular: Por cobrar a lo ancho; Clientes y Sin crédito lado a lado; Crédito disponible a lo ancho */
+  .cl-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .cl-summary .stat-card:last-child { grid-column: 1 / -1; }
+  .cl-hero { min-height: 0; padding: 18px 20px; }
+  .cl-hero-value strong { font-size: 36px; }
+  .cl-filter { align-self: stretch; }
+  .cl-cards { padding: 10px; }
+}

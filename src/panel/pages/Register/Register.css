@@ -254,3 +254,7 @@ ion-button.reg-cancel { height: 48px; min-height: 48px; margin: 0; font-size: 15
   .reg-foot-total strong { font-size: 26px; }
   .reg-foot ion-button.reg-pay { flex: none; width: 100%; }
 }
+
+/* Título de la pantalla (la barra superior ya no lo muestra) */
+.reg-title { margin: 0; font-family: var(--ab-font-display); font-size: 24px; font-weight: 700; line-height: 32px; color: var(--ab-marino-900); }
+@media (max-width: 719px) { .reg-title { font-size: 22px; line-height: 28px; } }

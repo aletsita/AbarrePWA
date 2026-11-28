@@ -73,7 +73,6 @@ ion-split-pane.panel { --side-width: 248px; --side-max-width: 248px; --border: 1
 /* Barra superior blanca con borde gris-200; texto e íconos en marino. El azul queda para la sección activa y los botones primarios */
 .ptop ion-toolbar { --background: var(--ab-blanco); --color: var(--ab-marino-900); --border-color: var(--ab-gris-200); --border-style: solid; --border-width: 0 0 1px; --min-height: 72px; }
 .ptop-menu { --color: var(--ab-marino-900); }
-.ptop ion-title { font-family: var(--ab-font-display); font-size: 22px; font-weight: 700; color: var(--ab-marino-900); padding-inline: 8px; }
 .ptop-end { display: flex; align-items: center; gap: 10px; padding-inline-end: 14px; }
 .ptop-clock { display: inline-flex; align-items: baseline; gap: 6px; padding: 0 4px; color: var(--ab-marino-900); font-weight: 600; font-size: 0.9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ptop-clock ion-icon { align-self: center; font-size: 17px; color: var(--ab-gris-700); }
@@ -113,7 +112,7 @@ ion-split-pane.panel { --side-width: 248px; --side-max-width: 248px; --border: 1
 @media (max-width: 1199px) { .ptop-clock small { display: none; } }
 @media (max-width: 899px) { .ptop-store, .ptop-clock { display: none; } }
 @media (max-width: 599px) {
-  .ptop-user, .ptop .conn-badge .conn-text { display: none; }
+  .ptop .conn-badge .conn-text { display: none; }
   .phone-chip .phone-text { display: none; }
 }
 
@@ -289,18 +288,17 @@ ion-split-pane.panel { --side-width: 248px; --side-max-width: 248px; --border: 1
 .pnav-item.is-active { color: var(--ion-color-primary); }
 .pnav-item.is-active .pnav-icon { background: var(--t-primary-bg); }
 .pnav-item:active .pnav-icon { transform: scale(0.94); }
-.ptop-logo { display: none; padding-inline: 12px 2px; }
 @media (min-width: 992px) { .pnav { display: none; } }
 @media (max-width: 991px) {
-  .ptop-menu { display: none; }
-  .ptop-logo { display: inline-flex; }
+  /* Sin el menú lateral fijo: la hamburguesa a la izquierda abre el menú como cajón */
+  .ptop-menu { display: block; --color: var(--ab-marino-900); }
   .side-wrap { padding-bottom: calc(16px + env(safe-area-inset-bottom)); border-right: 0; }
 }
 
 /* Ajustes para pantallas de celular */
 @media (max-width: 599px) {
   .ptop ion-toolbar { --min-height: 58px; }
-  .ptop ion-title { font-size: 1.1rem; padding-inline: 4px; }
+  .ptop-user { width: 36px; height: 36px; font-size: 13px; }
   .ptop-end { gap: 6px; padding-inline-end: 10px; }
   .phone-chip { width: 34px; height: 34px; padding: 0; justify-content: center; }
   .ptop .conn-badge { width: 34px; height: 34px; padding: 0; justify-content: center; }
