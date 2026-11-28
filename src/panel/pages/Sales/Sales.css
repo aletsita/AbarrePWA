@@ -26,9 +26,9 @@
   justify-content: space-between;
   gap: 16px 20px;
   min-width: 0;
-  min-height: 168px;
-  padding: 22px 24px;
-  border-radius: 22px;
+  min-height: 128px;
+  padding: 18px 20px;
+  border-radius: 20px;
   background: linear-gradient(135deg, #1a4fae 0%, #123f8c 45%, #0e2547 100%);
   box-shadow: 0 12px 28px rgba(18, 63, 140, 0.28);
   color: var(--ab-blanco);
@@ -38,8 +38,8 @@
 .sales-hero-mark { position: absolute; z-index: 0; right: -20px; bottom: -60px; width: 200px; height: 200px; opacity: 0.5; pointer-events: none; }
 .sales-hero-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; align-self: stretch; justify-content: space-between; }
 .sales-hero-label { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.85); }
-.sales-hero-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: rgba(255, 255, 255, 0.16); font-size: 20px; }
-.sales-hero-value { font-family: var(--ab-font-display); font-size: 44px; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.sales-hero-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: rgba(255, 255, 255, 0.16); font-size: 18px; }
+.sales-hero-value { font-family: var(--ab-font-display); font-size: 34px; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .sales-hero-hint { font-size: 13px; color: rgba(255, 255, 255, 0.85); }
 
 /* Mini gráfica: una barra por día (7 días) o por semana (30 días) */
@@ -58,7 +58,7 @@
 /* Cómo te pagaron */
 .sales-mix { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 18px 20px; border-radius: 22px; background: var(--ab-blanco); box-shadow: var(--sales-shadow); }
 .sales-mix-title { display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--ab-font-sans); font-size: 14px; font-weight: 600; color: #5f6672; }
-.sales-mix-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #fff4d6; color: #b45309; font-size: 21px; }
+.sales-mix-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: #fff4d6; color: #b45309; font-size: 21px; }
 .sales-mix-bar { display: flex; gap: 3px; height: 12px; border-radius: var(--ab-radio-full); overflow: hidden; }
 .sales-mix-bar > span { min-width: 4px; }
 .sales-mix-bar.is-empty { background: #e5e8ef; }
@@ -208,7 +208,7 @@
   .sales-hero { order: 0; flex-direction: column; align-items: stretch; padding: 20px; }
   .sales-summary .sales-stat { order: 1; }
   .sales-mix { order: 2; }
-  .sales-hero-value { font-size: 36px; }
+  .sales-hero-value { font-size: 30px; }
   .sales-segment { align-self: stretch; }
   .sales-segment button { flex: 1 0 auto; min-width: 0; padding: 0 12px; }
   .sales-results p { white-space: normal; }

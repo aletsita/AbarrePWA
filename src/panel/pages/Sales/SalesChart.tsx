@@ -49,7 +49,7 @@ export function SalesChart({ sales, range }: { sales: Sale[]; range: string }) {
       {data.map((b, i) => (
         <span key={i} className={`sales-chart-col ${b.total ? '' : 'is-empty'}`}>
           <span className="sales-chart-amt">{b.total ? short(b.total) : ''}</span>
-          <span className="sales-chart-bar" style={{ height: `${Math.max(6, (b.total / max) * 72)}px` }} />
+          <span className="sales-chart-bar" style={{ height: `${Math.max(6, (b.total / max) * 56)}px` }} />
           <span className="sales-chart-label">{b.label}</span>
         </span>
       ))}

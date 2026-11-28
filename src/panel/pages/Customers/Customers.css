@@ -193,14 +193,14 @@ ion-modal.amodal .cu-foot ion-button.ion-focused { outline: 2px solid #123f8c; o
 
 /* Resumen: Por cobrar y tres tarjetas en una fila de 160 px */
 .cl-summary { display: grid; grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 1fr)); gap: 16px; }
-.cl-summary > * { min-height: 160px; }
-.cl-hero { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-width: 0; min-height: 160px; padding: 20px 24px; border-radius: 22px; background: linear-gradient(135deg, #1a4fae 0%, #123f8c 45%, #0e2547 100%); box-shadow: 0 12px 28px rgba(18, 63, 140, 0.28); color: var(--ab-blanco); overflow: hidden; }
+.cl-summary > * { min-height: 124px; }
+.cl-hero { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-width: 0; min-height: 124px; padding: 18px 20px; border-radius: 20px; background: linear-gradient(135deg, #1a4fae 0%, #123f8c 45%, #0e2547 100%); box-shadow: 0 12px 28px rgba(18, 63, 140, 0.28); color: var(--ab-blanco); overflow: hidden; }
 .cl-hero > :not(.cl-hero-mark) { position: relative; z-index: 1; }
-.cl-hero-mark { position: absolute; z-index: 0; right: -30px; bottom: -60px; width: 230px; height: 230px; opacity: 0.5; pointer-events: none; }
+.cl-hero-mark { position: absolute; z-index: 0; right: -24px; bottom: -50px; width: 180px; height: 180px; opacity: 0.5; pointer-events: none; }
 .cl-hero-head { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.88); }
-.cl-hero-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: rgba(255, 255, 255, 0.16); font-size: 21px; }
+.cl-hero-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: rgba(255, 255, 255, 0.16); font-size: 18px; }
 .cl-hero-value { display: flex; flex-direction: column; gap: 4px; }
-.cl-hero-value strong { font-family: var(--ab-font-display); font-size: 44px; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.cl-hero-value strong { font-family: var(--ab-font-display); font-size: 34px; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .cl-hero-value small { font-size: 13px; color: rgba(255, 255, 255, 0.85); }
 .cl-summary .stat-card { align-content: center; border: 2px solid transparent; border-radius: 22px; box-shadow: var(--cl-shadow); }
 .cl-summary .stat-card.is-active { border-color: #123f8c; box-shadow: 0 0 0 4px #e8eef8, var(--cl-shadow); }
@@ -304,7 +304,7 @@ ion-button.cl-pay.ion-focused { outline: 2px solid #123f8c; outline-offset: 2px;
   .cl-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .cl-hero { grid-column: 1 / -1; }
   .cl-summary > * { min-height: 0; }
-  .cl-hero { min-height: 150px; }
+  .cl-hero { min-height: 112px; }
   .cl-table .c-phone { display: none; }
   .cl-table .c-debt, .cl-table .c-avail { width: 120px; }
   .cl-table .c-credit { width: 17%; }
@@ -338,7 +338,7 @@ ion-button.cl-pay.ion-focused { outline: 2px solid #123f8c; outline-offset: 2px;
   .cl-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .cl-summary .stat-card:last-child { grid-column: 1 / -1; }
   .cl-hero { min-height: 0; padding: 18px 20px; }
-  .cl-hero-value strong { font-size: 36px; }
+  .cl-hero-value strong { font-size: 30px; }
   .cl-filter { align-self: stretch; }
   .cl-cards { padding: 10px; }
 }

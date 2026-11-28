@@ -58,15 +58,15 @@ html.theme-dark .cut-page {
 /* Fila de resumen */
 /* Resumen: el total a la izquierda y las tres tarjetas compactas apiladas a la derecha */
 .cut-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; margin-bottom: 24px; }
-.cut-hero { grid-row: span 3; min-height: 168px; }
+.cut-hero { grid-row: span 3; min-height: 128px; }
 .cut-hero {
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 12px;
-  padding: 24px 26px;
-  border-radius: 22px;
+  gap: 10px;
+  padding: 18px 22px;
+  border-radius: 20px;
   background: linear-gradient(135deg, #1a4fae 0%, #123f8c 45%, #0e2547 100%);
   box-shadow: 0 12px 28px rgba(18, 63, 140, 0.28);
   color: #fff;
@@ -74,10 +74,10 @@ html.theme-dark .cut-page {
   min-width: 0;
 }
 .cut-hero > :not(.cut-hero-mark) { position: relative; }
-.cut-hero-mark { position: absolute; right: -36px; bottom: -48px; width: 240px; height: 240px; opacity: 0.5; pointer-events: none; }
+.cut-hero-mark { position: absolute; right: -30px; bottom: -44px; width: 190px; height: 190px; opacity: 0.5; pointer-events: none; }
 .cut-hero-head { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; }
-.cut-hero-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: rgba(255, 255, 255, 0.16); font-size: 22px; }
-.cut-hero-value { display: block; font-size: 46px; line-height: 1.05; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.cut-hero-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: rgba(255, 255, 255, 0.16); font-size: 19px; }
+.cut-hero-value { display: block; font-size: 34px; line-height: 1.05; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .cut-hero-hint { display: block; margin-top: 4px; font-size: 13px; color: rgba(255, 255, 255, 0.75); }
 .cut-kpis .stat-card { border: 0; border-radius: 18px; box-shadow: var(--cut-shadow); }
 .cut-kpis .tone-primary .stat-icon { background: var(--t-primary-bg); }
@@ -266,7 +266,6 @@ html.theme-dark .cut-page {
 .cut-page .sk-line.is-short { width: 60%; }
 .cut-hero.is-loading { justify-content: flex-end; }
 .cut-hero.is-loading ion-skeleton-text { --background-rgb: 255, 255, 255; width: 60%; height: 40px; }
-.cut-kpis .stat-card { min-height: 72px; }
 .cut-kpis .stat-card ion-skeleton-text { grid-column: 1 / -1; width: 70%; height: 28px; }
 
 .confirm-warn { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; padding: 12px; border-radius: var(--ab-radio-sm); background: var(--t-warning-bg); color: var(--t-warning-text); font-size: 0.9rem; }
@@ -358,7 +357,7 @@ html.theme-dark .cut-page {
   /* Celular: el total a lo ancho y las tarjetas compactas una debajo de otra */
   .cut-kpis { grid-template-columns: minmax(0, 1fr); }
   .cut-hero { grid-row: auto; }
-  .cut-hero-value { font-size: 38px; }
+  .cut-hero-value { font-size: 30px; }
   .cut-card { padding: 20px; }
   .cut-chip { white-space: normal; }
 }

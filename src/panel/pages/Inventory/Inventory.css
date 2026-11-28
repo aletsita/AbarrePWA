@@ -26,7 +26,7 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 6px;
-  padding: 22px 28px;
+  padding: 18px 22px;
   border-radius: 20px;
   background: linear-gradient(135deg, #1a4fae 0%, #123f8c 45%, #0e2547 100%);
   box-shadow: 0 14px 34px rgba(18, 63, 140, 0.32);
@@ -35,11 +35,11 @@
 }
 .inv-hero > :not(.inv-hero-mark) { position: relative; }
 /* Un poco más abajo que -34 px para que el rayo no pase detrás de «Ganancia posible» */
-.inv-hero-mark { position: absolute; right: -26px; bottom: -76px; width: 260px; height: 260px; opacity: 0.5; pointer-events: none; }
+.inv-hero-mark { position: absolute; right: -24px; bottom: -58px; width: 200px; height: 200px; opacity: 0.5; pointer-events: none; }
 .inv-hero-head { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.85); }
-.inv-hero-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: rgba(255, 255, 255, 0.16); color: var(--ab-blanco); font-size: 22px; }
+.inv-hero-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: rgba(255, 255, 255, 0.16); color: var(--ab-blanco); font-size: 22px; }
 .inv-hero-value { display: flex; flex-direction: column; }
-.inv-hero-value strong { font-size: 46px; line-height: 1; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.inv-hero-value strong { font-size: 34px; line-height: 1; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .inv-hero-value small { font-size: 13px; color: rgba(255, 255, 255, 0.75); }
 .inv-hero-foot { display: flex; gap: 32px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.18); }
 .inv-hero-foot > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }

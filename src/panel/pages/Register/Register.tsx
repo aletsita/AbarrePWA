@@ -245,8 +245,14 @@ export default function Register() {
       <PanelHeader title="Caja" />
       <IonContent className="reg-content">
         <div className="ppage reg-grid">
+          {/* Título como en las demás pantallas, a todo el ancho */}
+          <div className="ppage-head reg-page-head">
+            <div>
+              <h1>Caja</h1>
+              <p>Escanea o elige un producto y cobra. Puedes atender varias cuentas a la vez.</p>
+            </div>
+          </div>
           <section className="reg-main" aria-label="Venta">
-            <h1 className="reg-title">Caja</h1>
             <AccountTabs canAdd={canAddAccount} />
 
             <div className="reg-reader">
@@ -256,7 +262,7 @@ export default function Register() {
                 availableFor={availableFor}
                 onPick={addProduct}
                 onMissing={setNewCode}
-                placeholder="Escanea o escribe el código de barras"
+                placeholder="Escanea o escribe el código"
                 autoFocus
                 allowQty
                 size="lg"
