@@ -8,21 +8,21 @@
 .dev-stat.is-off .dev-stat-icon { background: var(--t-surface-2); color: var(--t-muted); }
 
 /* Tarjeta de cada celular: encabezado de color según su estado */
-.dev-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.dev-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
 .dev-card { display: flex; flex-direction: column; padding: 0; overflow: hidden; transition: box-shadow 0.15s, transform 0.15s; }
 .dev-card:hover { box-shadow: var(--t-shadow-lift); transform: translateY(-1px); }
-.dev-top { display: flex; align-items: center; gap: 12px; padding: 16px; background: var(--t-surface-2); }
+.dev-top { display: flex; align-items: flex-start; gap: 12px; padding: 16px; background: var(--t-surface-2); }
 .dev-card.is-on .dev-top { background: var(--ab-azul-100); color: var(--ab-marino-900); }
 .dev-icon { position: relative; display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: var(--ab-radio-md); background: var(--t-surface); color: var(--t-muted); font-size: 24px; }
 .dev-card.is-on .dev-icon { background: var(--ab-blanco); color: var(--ab-azul-500); }
 .dev-dot { position: absolute; right: -2px; bottom: -2px; width: 14px; height: 14px; border: 2.5px solid var(--t-surface-2); border-radius: 50%; background: var(--t-border-strong); }
 .dev-card.is-on .dev-dot { border-color: var(--ab-azul-100); background: var(--ab-exito-600); animation: live 1.6s ease-in-out infinite; }
 .dev-name { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.dev-name h2 { margin: 0; font-size: 1.05rem; font-weight: 800; line-height: 1.25; color: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dev-name h2 { margin: 0; font-size: 1.05rem; font-weight: 800; line-height: 1.25; color: inherit; overflow-wrap: anywhere; }
 .dev-card.is-off .dev-name h2 { color: var(--t-ink); }
 .dev-name small { font-size: 0.82rem; opacity: 0.8; color: inherit; }
 .dev-card.is-off .dev-name small { color: var(--t-muted); opacity: 1; }
-.dev-state { flex: none; padding: 3px 10px; border-radius: var(--ab-radio-full); font-size: 0.74rem; font-weight: 750; background: var(--t-surface); color: var(--t-muted); }
+.dev-state { flex: none; margin-top: 2px; padding: 3px 10px; white-space: nowrap; border-radius: var(--ab-radio-full); font-size: 0.74rem; font-weight: 750; background: var(--t-surface); color: var(--t-muted); }
 .dev-card.is-on .dev-state { background: var(--ab-exito-100); color: var(--ab-exito-800); }
 .dev-info { flex: 1; margin: 0; padding: 6px 16px; list-style: none; }
 .dev-info li { display: flex; align-items: center; gap: 10px; padding: 9px 0; font-size: 0.88rem; }
@@ -72,7 +72,15 @@
 .lk-done p { margin: 0; color: var(--t-muted); }
 @media (max-width: 599px) {
   .dev-grid { grid-template-columns: minmax(0, 1fr); }
-  .dev-stats { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  /* Resumen en tres columnas compactas: ícono arriba, número y texto debajo */
+  .dev-stats { gap: 8px; }
+  .dev-stat { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; row-gap: 6px; padding: 12px; }
+  .dev-stat-icon { grid-row: auto; width: 36px; height: 36px; font-size: 19px; }
+  .dev-stat > span:last-child { font-size: 0.75rem; line-height: 1.25; overflow-wrap: normal; word-break: normal; }
   .lk-qr { width: 200px; height: 200px; }
+  /* El estado baja debajo del nombre para no apretarlo */
+  .dev-top { flex-wrap: wrap; }
+  .dev-name { flex-basis: calc(100% - 58px); }
+  .dev-state { margin-left: 58px; margin-top: -4px; }
   .lk-code strong { font-size: 2.2rem; }
 }

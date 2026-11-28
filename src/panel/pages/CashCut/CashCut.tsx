@@ -173,8 +173,9 @@ export default function CashCut() {
         map.set(i.productId, { ...cur, qty: roundQty(cur.qty + i.qty), amount: cur.amount + lineTotal(i.qty, i.price, i.saleType) });
       }),
     );
-    return [...map.values()].sort((a, b) => b.qty - a.qty || b.amount - a.amount).slice(0, 5);
-  }, [sales, shift.openedAt]);
+    // Por lo vendido en dinero: piezas y kilos no se pueden comparar entre sí
+    return [...map.values()].sort((a, b) => b.amount - a.amount || b.qty - a.qty).slice(0, 5);
+  }, [sales, shift.id, shift.openedAt]);
 
   const closed = cuts.find((c) => c.id === closedCutId);
   // Caja sin turno abierto ni corte reciente (por ejemplo, recién creada)

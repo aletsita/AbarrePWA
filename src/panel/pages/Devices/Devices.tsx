@@ -227,7 +227,7 @@ export default function Devices() {
                 <div className="dev-stat">
                   <span className="dev-stat-icon"><IonIcon icon={phonePortraitOutline} aria-hidden="true" /></span>
                   <strong>{devices.length}</strong>
-                  <span>{devices.length === 1 ? 'Celular vinculado' : 'Celulares vinculados'}</span>
+                  <span>{devices.length === 1 ? 'Vinculado' : 'Vinculados'}</span>
                 </div>
                 <div className="dev-stat is-on">
                   <span className="dev-stat-icon"><IonIcon icon={pulseOutline} aria-hidden="true" /></span>
@@ -237,7 +237,7 @@ export default function Devices() {
                 <div className="dev-stat is-off">
                   <span className="dev-stat-icon"><IonIcon icon={cloudOfflineOutline} aria-hidden="true" /></span>
                   <strong>{devices.length - online}</strong>
-                  <span>Desconectados</span>
+                  <span>Sin conexión</span>
                 </div>
               </div>
 
