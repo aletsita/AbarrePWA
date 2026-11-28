@@ -11,13 +11,11 @@
 
 /* 1. Resumen: Vendido y Cómo te pagaron arriba; Ventas y Ticket promedio abajo */
 .sales-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.sales-summary .stat-card { border: 0; border-radius: 22px; box-shadow: var(--sales-shadow); padding: 18px 20px; }
-.sales-summary .stat-icon { width: 40px; height: 40px; border-radius: 12px; font-size: 21px; }
+.sales-summary { align-items: start; }
+.sales-summary > .sales-hero, .sales-summary > .sales-mix { align-self: stretch; }
+.sales-summary .stat-card { border: 0; border-radius: 18px; box-shadow: var(--sales-shadow); }
 .sales-summary .tone-primary .stat-icon { background: #e8eef8; color: #123f8c; }
 .sales-summary .tone-success .stat-icon { background: #e3f3e8; color: #15803d; }
-.sales-summary .stat-label { font-size: 14px; font-weight: 600; color: #5f6672; }
-.sales-summary .stat-value { font-family: var(--ab-font-display); font-size: 30px; font-weight: 700; letter-spacing: -0.01em; color: var(--ab-marino-900); overflow-wrap: anywhere; }
-.sales-summary .stat-hint { font-size: 13px; color: #5f6672; }
 
 .sales-hero {
   position: relative;
@@ -207,8 +205,6 @@
   .sales-summary .sales-stat { order: 1; }
   .sales-mix { order: 2; }
   .sales-hero-value { font-size: 36px; }
-  .sales-summary .stat-card { padding: 16px; border-radius: 20px; }
-  .sales-summary .stat-value { font-size: 24px; }
   .sales-segment { align-self: stretch; }
   .sales-segment button { flex: 1 0 auto; min-width: 0; padding: 0 12px; }
   .sales-results p { white-space: normal; }
