@@ -77,23 +77,105 @@ ion-modal.pm-modal .pmodal-body.pm-body { padding: 24px 28px; background: var(--
 .pm-save { min-width: 180px; }
 @media (max-width: 599px) { .pm-save { min-width: 0; } }
 
-/* ---------- Paso del código (antes del formulario) ---------- */
-.pm-lookup { display: flex; flex-direction: column; gap: 14px; }
-.pm-lookup .form-intro { margin: 0; }
-.pm-code .fld-box { min-height: 58px; }
-.pm-code input { height: 56px; font-size: 1.25rem; font-weight: 650; letter-spacing: 0.05em; font-variant-numeric: tabular-nums; }
-.pm-code .fld-icon { font-size: 24px; }
-.pm-internal { display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--ab-toque-min); padding: 12px 14px; border: 1.5px dashed var(--ab-gris-200); border-radius: var(--ab-radio-md); background: var(--ab-blanco); color: var(--ab-marino-900); font: inherit; text-align: left; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
-.pm-internal:hover { border-color: var(--ab-azul-500); background: var(--ab-azul-100); }
-.pm-internal ion-icon { flex: none; font-size: 24px; color: var(--ab-azul-500); }
-.pm-internal span { display: flex; flex-direction: column; line-height: 1.3; }
-.pm-internal small { font-size: 13px; color: var(--ab-gris-500); }
-.pm-hero { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 0 4px; text-align: center; }
-.pm-hero-icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: var(--ab-radio-xl); background: var(--ab-azul-500); color: var(--ab-blanco); font-size: 32px; }
-.pm-hero h2 { margin: 6px 0 0; font-family: var(--ab-font-display); font-size: 18px; font-weight: 500; color: var(--ab-marino-900); }
-.pm-hero p { margin: 0; max-width: 380px; font-size: 14px; color: var(--ab-gris-700); }
-.pm-or { display: flex; align-items: center; gap: 10px; color: var(--ab-gris-500); font-size: 13px; }
-.pm-or::before, .pm-or::after { content: ''; flex: 1; height: 1px; background: var(--ab-gris-200); }
+/* ---------- Paso 1: el código de barras (680 px; pantalla completa en celular) ---------- */
+ion-modal.amodal.pm-modal.is-form { --width: min(680px, calc(100% - 48px)); }
+ion-modal.amodal.pm-modal .amodal-title h2 { font-size: 22px; line-height: 30px; }
+.pm-step { display: inline-flex; align-items: center; height: 28px; margin-left: 10px; padding: 0 12px; border-radius: var(--ab-radio-full); background: #f4f6fa; color: #454b55; font-family: var(--ab-font-sans); font-size: 12px; font-weight: 600; line-height: 1; vertical-align: 3px; white-space: nowrap; }
+
+ion-modal.amodal .pmodal-body.pm-lookup { align-items: center; gap: 20px; padding: 30px 36px; text-align: center; }
+.pm-lookup > * { width: 100%; max-width: 520px; }
+
+/* Ilustración: código de barras azul con la línea ámbar del lector */
+.pm-art { position: relative; display: grid; place-items: center; width: 88px; height: 88px; border-radius: 24px; background: #e8eef8; }
+.pm-art-bars { display: flex; align-items: stretch; gap: 4px; height: 44px; }
+.pm-art-bars i { display: block; border-radius: 2px; background: #123f8c; }
+.pm-art-line { position: absolute; left: 14px; right: 14px; top: 50%; height: 3px; border-radius: 2px; background: #ffb020; box-shadow: 0 0 10px rgba(255, 176, 32, 0.7); animation: pm-scan 2.4s ease-in-out infinite; }
+@keyframes pm-scan {
+  0%, 100% { transform: translateY(-16px); }
+  50% { transform: translateY(16px); }
+}
+
+.pm-hero { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.pm-hero h3 { margin: 0; font-family: var(--ab-font-display); font-size: 24px; font-weight: 700; line-height: 32px; color: var(--ab-marino-900); }
+.pm-hero p { margin: 0; max-width: 420px; font-size: 15px; line-height: 22px; color: #5f6672; }
+
+/* Campo del código: 64 px, azul al enfocar y verde si el producto ya existe */
+.pm-code { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.pm-code-label { font-size: 14px; font-weight: 600; color: var(--ab-marino-900); }
+.pm-code-box { display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 12px 0 18px; border: 1.5px solid #e5e8ef; border-radius: 16px; background: var(--ab-blanco); transition: border-color 0.15s, box-shadow 0.15s; }
+.pm-code-box:focus-within { border: 2px solid #123f8c; padding-left: 17.5px; box-shadow: 0 0 0 4px #e8eef8; }
+.pm-code-icon { flex: none; font-size: 26px; color: #123f8c; }
+.pm-code-box input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--ab-marino-900); font: inherit; font-size: 20px; font-weight: 600; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.pm-code-box input::placeholder { font-weight: 400; color: #9aa3b2; }
+.pm-code-ready { display: inline-flex; flex: none; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: var(--ab-radio-full); background: #e3f3e8; color: #166534; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.pm-code-ready i { width: 8px; height: 8px; border-radius: 50%; background: #15803d; box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.2); }
+.pm-code-box.is-found, .pm-code-box.is-found:focus-within { border: 2px solid #15803d; padding-left: 17.5px; box-shadow: 0 0 0 4px #e3f3e8; }
+.pm-code-box.is-found .pm-code-icon { color: #15803d; }
+.pm-code-ok { display: grid; place-items: center; flex: none; width: 28px; height: 28px; margin-right: 4px; border-radius: 50%; background: #15803d; color: var(--ab-blanco); font-size: 17px; }
+
+/* El producto que ya tiene ese código */
+.pm-found { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 16px; background: #e8eef8; text-align: left; animation: pm-in 0.18s ease-out; }
+.pm-found .pthumb { flex: none; border-radius: 16px; }
+.pm-found-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pm-found-text small { font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #123f8c; }
+.pm-found-text strong { font-size: 16px; font-weight: 600; line-height: 22px; color: var(--ab-marino-900); overflow-wrap: anywhere; }
+.pm-found-text > span { font-size: 13px; line-height: 18px; color: #454b55; }
+@keyframes pm-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.pm-or { display: flex; align-items: center; gap: 12px; color: #5f6672; font-size: 13px; }
+.pm-or::before, .pm-or::after { content: ''; flex: 1; height: 1px; background: #e5e8ef; }
+
+/* «No tiene código»: tarjeta punteada que es un botón completo */
+.pm-internal { display: flex; align-items: center; gap: 14px; min-height: 44px; padding: 16px 18px; border: 1.5px dashed #cbd3e0; border-radius: 16px; background: var(--ab-blanco); color: var(--ab-marino-900); font: inherit; text-align: left; cursor: pointer; transition: border-color 0.15s, background 0.15s, opacity 0.15s; }
+.pm-internal:hover:not(:disabled) { border-color: #123f8c; background: #f4f6fa; }
+.pm-internal:focus-visible { outline: 2px solid #123f8c; outline-offset: 2px; }
+.pm-internal:disabled { opacity: 0.55; cursor: not-allowed; }
+.pm-internal-icon { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 14px; background: #fff4d6; color: #b45309; font-size: 24px; }
+.pm-internal > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pm-internal strong { font-size: 16px; font-weight: 600; line-height: 22px; }
+.pm-internal small { font-size: 13px; line-height: 18px; color: #5f6672; }
+
+/* Pie del paso 1: la ayuda a la izquierda, Cancelar y Continuar a la derecha */
+ion-modal.amodal .pmodal-foot.pm-code-foot { flex-wrap: nowrap; padding: 16px 28px; }
+.pm-code-help { flex: 1; min-width: 0; margin: 0; font-size: 13px; line-height: 18px; color: #5f6672; text-align: left; }
+ion-modal.amodal .pm-code-foot ion-button { height: 52px; min-height: 52px; font-size: 16px; font-weight: 600; --border-radius: 14px; }
+ion-modal.amodal .pm-code-foot ion-button.pm-code-cancel { --border-color: #e5e8ef; --border-width: 1px; --color: var(--ab-marino-900); }
+ion-modal.amodal .pm-code-foot ion-button.pm-code-next { min-width: 168px; --background: #e5e8ef; --color: #5f6672; }
+ion-modal.amodal .pm-code-foot ion-button.pm-code-next.button-disabled { opacity: 1; }
+ion-modal.amodal .pm-code-foot ion-button.pm-code-next.is-ready { --background: #123f8c; --background-hover: #0e3370; --background-activated: #0e3370; --color: var(--ab-blanco); --box-shadow: 0 10px 24px rgba(18, 63, 140, 0.35); }
+ion-modal.amodal .pm-code-foot ion-button.ion-focused { outline: 2px solid #123f8c; outline-offset: 2px; border-radius: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-art-line, .pm-found { animation: none; }
+  .pm-code-box, .pm-internal { transition: none; }
+}
+
+@media (max-width: 719px) {
+  ion-modal.amodal.pm-modal .amodal-head { padding: 10px 12px 10px 20px; }
+  ion-modal.amodal.pm-modal .amodal-title { padding-top: 6px; }
+  ion-modal.amodal.pm-modal .amodal-title h2 { font-size: 19px; line-height: 26px; }
+  .pm-step { height: 24px; margin-left: 8px; padding: 0 10px; font-size: 11px; vertical-align: 2px; }
+  ion-modal.amodal .pmodal-body.pm-lookup { gap: 16px; padding: 20px; }
+  .pm-art { width: 68px; height: 68px; border-radius: 20px; }
+  .pm-art-bars { height: 34px; gap: 3px; }
+  .pm-hero h3 { font-size: 22px; line-height: 28px; }
+  .pm-hero p { font-size: 14px; line-height: 20px; }
+  .pm-code-box input { font-size: 18px; }
+  .pm-found { padding: 14px; }
+  .pm-found .pthumb { width: 48px !important; height: 48px !important; }
+  /* Pie: la ayuda arriba centrada, Continuar a todo el ancho y Cancelar debajo */
+  ion-modal.amodal .pmodal-foot.pm-code-foot { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 20px calc(14px + env(safe-area-inset-bottom)); }
+  .pm-code-help { order: 0; text-align: center; }
+  ion-modal.amodal .pm-code-foot ion-button.pm-code-next { order: 1; min-width: 0; }
+  ion-modal.amodal .pm-code-foot ion-button.pm-code-cancel { order: 2; height: 48px; min-height: 48px; }
+}
+@media (max-width: 379px) {
+  /* Si no cabe, «Lector listo» se oculta para dejarle espacio al código */
+  .pm-code-ready { display: none; }
+}
 
 /* ---------- Avisos y movimientos ---------- */
 .pm-sync { margin: 0; padding: 10px var(--ab-espacio-3); border-radius: var(--ab-radio-md); font-size: 14px; font-weight: 600; line-height: 20px; overflow-wrap: anywhere; }

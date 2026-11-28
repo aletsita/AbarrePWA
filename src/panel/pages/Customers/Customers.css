@@ -19,45 +19,136 @@
 .cu-meter.is-full > span { background: var(--ion-color-danger); }
 @media (max-width: 767px) { .ptable.is-cards td .cu-meter { display: inline-block; vertical-align: middle; width: 90px; } }
 
-/* ---------- Detalle del cliente (components/PanelModal, 760 px) ---------- */
-/* Resumen: dos tarjetas de la misma altura y la barra del crédito usado */
-.cu-overview { display: flex; flex-direction: column; gap: var(--ab-espacio-4); flex-shrink: 0; }
-.cu-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ab-espacio-3); }
-.cu-summary div { display: flex; flex-direction: column; justify-content: center; gap: var(--ab-espacio-1); min-height: 92px; padding: var(--ab-espacio-4) 20px; border: 1px solid var(--ab-gris-200); border-radius: var(--ab-radio-lg); background: var(--ab-gris-100); }
-.cu-summary span { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ab-gris-500); }
-.cu-summary strong { font-family: var(--ab-font-display); font-size: 24px; line-height: 32px; font-weight: 700; color: var(--ab-marino-900); font-variant-numeric: tabular-nums; }
-.cu-summary .is-debt { border-color: transparent; background: var(--ab-error-100); }
-.cu-summary .is-debt span, .cu-summary .is-debt strong { color: var(--ab-error-700); }
-.cu-progress { display: flex; flex-direction: column; gap: var(--ab-espacio-2); }
-.cu-progress .cu-meter { width: 100%; height: 8px; border-radius: var(--ab-radio-full); }
-.cu-progress .cu-meter > span { border-radius: var(--ab-radio-full); }
-.cu-progress p { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--ab-espacio-1) var(--ab-espacio-3); margin: 0; font-size: 13px; line-height: 18px; color: var(--ab-gris-500); }
-.cu-progress p strong { font-weight: 600; color: var(--ab-marino-900); }
+/* ---------- Detalle del cliente (components/PanelModal) ----------
+   Escritorio: a la izquierda el cliente, el crédito y sus datos; a la derecha los movimientos con su propio scroll.
+   Celular: hoja inferior y todo en una columna. */
+ion-modal.amodal.is-detail.cu-modal { --width: min(900px, calc(100% - 48px)); }
+ion-modal.amodal.cu-modal .amodal-title h2 { font-size: 22px; line-height: 30px; }
+ion-modal.amodal .pmodal-body.cu-body { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 28px; align-items: start; padding: 26px 28px; }
+.cu-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.cu-col > * { flex-shrink: 0; }
 
-/* Datos de contacto en una fila con íconos */
-.cu-facts { display: flex; flex-wrap: wrap; gap: var(--ab-espacio-2) var(--ab-espacio-4); margin: 0; padding: 0; list-style: none; flex-shrink: 0; font-size: 14px; color: var(--ab-gris-700); }
-.cu-facts li { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
-.cu-facts ion-icon { flex: none; font-size: 18px; color: var(--ab-gris-500); }
-
-/* Movimientos: si son muchos, solo esta lista hace scroll */
-.cu-history { display: flex; flex-direction: column; gap: var(--ab-espacio-2); flex: 1 1 auto; min-height: 180px; }
-.cu-h3 { margin: 0; font-family: var(--ab-font-display); font-size: 16px; line-height: 24px; font-weight: 600; color: var(--ab-marino-900); }
-.cu-history p { margin: 0; }
-.cu-moves { flex: 1 1 auto; min-height: 0; margin: 0; padding: 0 12px 0 0; list-style: none; overflow-y: auto; scrollbar-gutter: stable; border-top: 1px solid var(--ab-gris-200); }
-.cu-moves li { display: flex; align-items: center; gap: var(--ab-espacio-3); min-height: 64px; padding: var(--ab-espacio-2) 0; border-bottom: 1px solid var(--ab-gris-200); }
-.cu-move-icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--ab-radio-md); font-size: 22px; }
-.cu-move-icon.is-charge { background: var(--ab-error-100); color: var(--ab-error-700); }
-.cu-move-icon.is-payment { background: var(--ab-exito-100); color: var(--ab-exito-800); }
-.cu-move-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.cu-move-text strong { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ab-marino-900); overflow-wrap: anywhere; }
-.cu-move-text span { font-size: 12px; line-height: 16px; color: var(--ab-gris-500); }
-.cu-move-amt { flex: none; font-family: var(--ab-font-display); font-size: 16px; font-weight: 700; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-/* Abono (baja la deuda) en verde; compra a crédito (la sube) en rojo */
-.cu-move-amt.is-payment { color: var(--ab-exito-800); }
-.cu-move-amt.is-charge { color: var(--ab-error-700); }
-@media (max-width: 479px) {
-  .cu-summary strong { font-size: 20px; line-height: 28px; }
+/* 1. Tarjeta azul del cliente */
+.cu-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 24px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #1a4fae 0%, #123f8c 45%, #0e2547 100%);
+  box-shadow: 0 12px 28px rgba(18, 63, 140, 0.28);
+  color: var(--ab-blanco);
+  overflow: hidden;
 }
+.cu-hero > :not(.cu-hero-mark) { position: relative; z-index: 1; }
+.cu-hero-mark { position: absolute; z-index: 0; right: -22px; bottom: -48px; width: 160px; height: 160px; pointer-events: none; }
+.cu-hero-top { display: flex; align-items: center; gap: 14px; }
+.cu-hero-avatar { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); font-size: 17px; font-weight: 700; }
+.cu-hero-who { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.cu-hero-who strong { font-size: 19px; font-weight: 700; line-height: 25px; overflow-wrap: anywhere; }
+.cu-hero-pill { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 2px 10px; border-radius: var(--ab-radio-full); font-size: 12px; font-weight: 700; }
+.cu-hero-pill ion-icon { font-size: 14px; }
+.cu-hero-pill.is-debt { background: #fde8e8; color: #b3261e; }
+.cu-hero-pill.is-ok { background: #e3f3e8; color: #166534; }
+.cu-hero-debt { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.2); }
+.cu-hero-debt span { font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.85); }
+.cu-hero-debt strong { font-family: var(--ab-font-display); font-size: 42px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; text-align: right; overflow-wrap: anywhere; }
+
+/* 2. Crédito */
+.cu-credit { display: flex; flex-direction: column; gap: 12px; padding: 16px 20px; border: 1px solid #e5e8ef; border-radius: 18px; background: #f4f6fa; }
+.cu-credit-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.cu-credit-row span { font-size: 14px; font-weight: 600; color: #5f6672; }
+.cu-credit-row strong { font-family: var(--ab-font-display); font-size: 26px; font-weight: 700; line-height: 32px; color: var(--ab-marino-900); }
+.cu-bar { display: block; height: 10px; border-radius: var(--ab-radio-full); background: var(--ab-blanco); box-shadow: inset 0 0 0 1px #e5e8ef; overflow: hidden; }
+.cu-bar > span { display: block; height: 100%; border-radius: var(--ab-radio-full); background: #15803d; transition: width 0.3s; }
+.cu-bar.is-high > span { background: #ffb020; }
+.cu-bar.is-full > span { background: #d32f2f; }
+.cu-credit-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin: 0; font-size: 13px; line-height: 18px; color: #5f6672; }
+.cu-credit-foot strong { font-weight: 600; color: var(--ab-marino-900); }
+
+/* 3. Datos de contacto */
+.cu-facts { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.cu-facts li { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.cu-fact-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; background: #e8eef8; color: #123f8c; font-size: 19px; }
+.cu-fact-value { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; line-height: 20px; color: var(--ab-marino-900); text-decoration: none; overflow-wrap: anywhere; }
+a.cu-fact-value { color: #123f8c; }
+a.cu-fact-value:hover { text-decoration: underline; }
+a.cu-fact-value:focus-visible { outline: 2px solid #123f8c; outline-offset: 2px; border-radius: 4px; }
+.cu-fact-label { flex: none; font-size: 13px; color: #5f6672; }
+
+/* Movimientos: el encabezado de la columna se queda fijo y la lista hace scroll */
+.cu-history { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.cu-history-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.cu-history-head h3 { margin: 0; font-family: var(--ab-font-display); font-size: 18px; font-weight: 700; line-height: 26px; color: var(--ab-marino-900); }
+.cu-count { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: var(--ab-radio-full); background: #e8eef8; color: #123f8c; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.cu-moves { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.cu-moves li { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid #e5e8ef; border-radius: 16px; background: var(--ab-blanco); }
+.cu-move-icon { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 14px; font-size: 24px; }
+.is-payment .cu-move-icon { background: #e3f3e8; color: #15803d; }
+.is-charge .cu-move-icon { background: #fde8e8; color: #d32f2f; }
+.cu-move-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cu-move-text strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 16px; font-weight: 600; line-height: 22px; color: var(--ab-marino-900); overflow-wrap: anywhere; }
+.cu-move-text span { font-size: 13px; line-height: 18px; color: #5f6672; overflow-wrap: anywhere; }
+.cu-move-amt { flex: none; font-family: var(--ab-font-display); font-size: 20px; font-weight: 700; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Abono (baja la deuda) en verde; compra a crédito (la sube) en rojo */
+.is-payment .cu-move-amt { color: #15803d; }
+.is-charge .cu-move-amt { color: #d32f2f; }
+
+.cu-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 36px 24px; border: 1.5px dashed #e5e8ef; border-radius: 18px; text-align: center; }
+.cu-empty-icon { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 4px; border-radius: 50%; background: #e3f3e8; color: #15803d; font-size: 30px; }
+.cu-empty strong { font-family: var(--ab-font-display); font-size: 16px; font-weight: 700; color: var(--ab-marino-900); }
+.cu-empty p { margin: 0; max-width: 320px; font-size: 14px; line-height: 20px; color: #5f6672; }
+
+/* Pie: «Cerrar» a la izquierda, «Editar» y «Registrar abono» a la derecha */
+ion-modal.amodal .pmodal-foot.cu-foot { padding: 16px 28px; }
+ion-modal.amodal .cu-foot ion-button { height: 52px; min-height: 52px; font-size: 16px; font-weight: 600; --border-radius: 14px; }
+ion-modal.amodal .cu-foot ion-button[fill='outline'] { --border-color: #e5e8ef; --border-width: 1px; --color: var(--ab-marino-900); }
+ion-modal.amodal .cu-foot ion-button.cu-pay { --background: #e5e8ef; --color: #5f6672; }
+ion-modal.amodal .cu-foot ion-button.cu-pay.button-disabled { opacity: 1; }
+ion-modal.amodal .cu-foot ion-button.cu-pay.is-ready { --background: #123f8c; --background-hover: #0e3370; --background-activated: #0e3370; --color: var(--ab-blanco); --box-shadow: 0 10px 24px rgba(18, 63, 140, 0.35); }
+ion-modal.amodal .cu-foot ion-button.ion-focused { outline: 2px solid #123f8c; outline-offset: 2px; border-radius: 14px; }
+
+/* Escritorio con altura fija: cada columna con su propio scroll y el título de los movimientos fijo */
+@media (min-width: 720px) {
+  ion-modal.amodal.cu-modal { --height: min(740px, calc(100dvh - 48px)); }
+  ion-modal.amodal.cu-modal .ion-page { height: min(740px, calc(100dvh - 48px)); }
+  ion-modal.amodal .pmodal-body.cu-body { align-items: stretch; grid-template-rows: minmax(0, 1fr); overflow: hidden; }
+  .cu-col { min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: -4px; padding: 4px; }
+  .cu-history { min-height: 0; }
+  .cu-moves { flex: 1 1 auto; min-height: 0; margin-right: -10px; padding-right: 10px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+}
+@media (min-width: 720px) and (max-width: 899px) {
+  /* Columnas más angostas: los nombres largos ocupan más líneas, así que el modal crece si la pantalla lo permite */
+  ion-modal.amodal.cu-modal { --height: min(820px, calc(100dvh - 48px)); }
+  ion-modal.amodal.cu-modal .ion-page { height: min(820px, calc(100dvh - 48px)); }
+  ion-modal.amodal .pmodal-body.cu-body { grid-template-columns: 320px minmax(0, 1fr); gap: 20px; padding: 22px; }
+  .cu-hero-debt strong { font-size: 34px; }
+}
+
+/* Celular: una columna (cliente, crédito, datos y movimientos) */
+@media (max-width: 719px) {
+  ion-modal.amodal .pmodal-body.cu-body { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 16px 20px 20px; }
+  ion-modal.amodal.cu-modal .amodal-title h2 { font-size: 20px; line-height: 28px; }
+  .cu-hero { gap: 14px; padding: 18px; }
+  .cu-hero-avatar { width: 44px; height: 44px; font-size: 15px; }
+  .cu-hero-who strong { font-size: 17px; line-height: 23px; }
+  .cu-hero-debt strong { font-size: 36px; }
+  .cu-credit-row strong { font-size: 22px; }
+  /* Pie: «Registrar abono» a todo el ancho arriba; «Editar» y «Cerrar» lado a lado abajo */
+  ion-modal.amodal .pmodal-foot.cu-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 14px 20px calc(14px + env(safe-area-inset-bottom)); }
+  ion-modal.amodal .cu-foot ion-button.cu-pay { grid-column: 1 / -1; grid-row: 1; height: 52px; }
+  ion-modal.amodal .cu-foot ion-button.cu-edit { grid-column: 1; grid-row: 2; height: 48px; min-height: 48px; }
+  ion-modal.amodal .cu-foot ion-button.cu-close { grid-column: 2; grid-row: 2; height: 48px; min-height: 48px; }
+}
+@media (max-width: 379px) {
+  /* El monto baja debajo del título */
+  .cu-moves li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 4px; padding: 12px 14px; }
+  .cu-move-icon { grid-row: 1 / 3; align-self: start; width: 40px; height: 40px; border-radius: 12px; font-size: 22px; }
+  .cu-move-amt { grid-column: 2; text-align: left; font-size: 18px; }
+  .cu-fact-label { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .cu-bar > span { transition: none; } }
 
 .cu-avail { display: flex; align-items: center; min-height: 48px; font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; color: var(--ion-color-success-shade); }
 .cu-avail.is-bad { color: var(--ion-color-danger-shade); }

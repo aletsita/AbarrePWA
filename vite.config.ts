@@ -29,6 +29,20 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff,woff2,webmanifest}'],
         navigateFallback: 'index.html',
         navigateFallbackDenylist: [/^\/__sync/, /^\/api\//, /^\/hubs\//, /^\/archivos\//],
+        // Fotos de los productos: se guardan al verlas, así el inventario, la caja y las ventas las muestran sin conexión.
+        // Los datos (productos, ventas, clientes) ya viven en este equipo (AppContext, localStorage).
+        runtimeCaching: [
+          {
+            urlPattern: ({ url, request }) => request.destination === 'image' && url.pathname.startsWith('/archivos/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'abarre-fotos',
+              expiration: { maxEntries: 400, maxAgeSeconds: 60 * 24 * 60 * 60 },
+              // 0: respuesta de otro dominio (la API en Railway) sin CORS; también sirve para mostrarla
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+        ],
       },
     }),
   ],

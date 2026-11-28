@@ -7,16 +7,20 @@ import {
   bagHandleOutline,
   calendarOutline,
   callOutline,
+  checkmark,
+  checkmarkCircle,
   createOutline,
   documentTextOutline,
+  lockClosedOutline,
   peopleOutline,
   walletOutline,
 } from 'ionicons/icons';
 import { useState } from 'react';
 import { EmptyState } from '../../../components/EmptyState';
+import { IsotipoMark } from '../../../components/IsotipoMark';
 import { StatCard } from '../../../components/StatCard';
 import { useApp } from '../../../context/AppContext';
-import { availableCredit, initials, money, normalize, PAYMENT_LABEL, shortDate, time, type Customer } from '../../../data/models';
+import { availableCredit, initials, money, normalize, PAYMENT_LABEL, shortDate, time, type CreditMovement, type Customer } from '../../../data/models';
 import { PanelHeader } from '../../components/PanelHeader';
 import { CreditPaymentModal } from './CreditPaymentModal';
 import { CustomerModal } from './CustomerModal';
@@ -27,92 +31,136 @@ import { PanelModal } from '../../../components/PanelModal';
 type Filter = 'todos' | 'deben' | 'limite';
 
 // Qué tanto del crédito ya está usado: verde, amarillo al pasar del 75 %, rojo al llegar al límite
+const creditUsed = (c: Customer) => (c.creditLimit ? Math.min(1, c.balance / c.creditLimit) : c.balance > 0 ? 1 : 0);
+const meterTone = (used: number) => (used >= 1 ? 'is-full' : used >= 0.75 ? 'is-high' : '');
+
 function CreditMeter({ c }: { c: Customer }) {
-  const used = c.creditLimit ? Math.min(1, c.balance / c.creditLimit) : c.balance > 0 ? 1 : 0;
-  const tone = used >= 1 ? 'is-full' : used >= 0.75 ? 'is-high' : '';
+  const used = creditUsed(c);
   return (
-    <span className={`cu-meter ${tone}`} title={`${Math.round(used * 100)} % del crédito usado`}>
+    <span className={`cu-meter ${meterTone(used)}`} title={`${Math.round(used * 100)} % del crédito usado`}>
       <span style={{ width: `${used * 100}%` }} />
     </span>
   );
 }
 
+// Título del movimiento sin repetir texto («Compra a crédito · Compra a crédito» → «Compra a crédito»)
+const moveTitle = (m: CreditMovement) => {
+  const parts = (m.type === 'cargo' ? ['Compra a crédito', m.note] : [m.note]).map((p) => p?.trim()).filter(Boolean) as string[];
+  return parts.filter((p, i) => parts.findIndex((q) => normalize(q) === normalize(p)) === i).join(' · ');
+};
+
 function CustomerDetail({ customer, onClose, onEdit, onPay }: { customer?: Customer; onClose: () => void; onEdit: () => void; onPay: () => void }) {
   const { creditMovements, sales } = useApp();
   const moves = customer ? creditMovements.filter((m) => m.customerId === customer.id) : [];
   const bought = customer ? sales.filter((s) => s.customerId === customer.id) : [];
-  const used = customer ? (customer.creditLimit ? Math.min(1, customer.balance / customer.creditLimit) : customer.balance > 0 ? 1 : 0) : 0;
+  const used = customer ? creditUsed(customer) : 0;
+  const owes = !!customer && customer.balance > 0;
 
   return (
-    <PanelModal isOpen={!!customer} onClose={onClose} size="detail" title={customer?.name ?? ''} className="cu-modal">
+    <PanelModal isOpen={!!customer} onClose={onClose} size="detail" title="Detalle del cliente" className="cu-modal">
       {customer && (
         <>
           <div className="pmodal-body cu-body">
-            {/* Resumen: lo que debe y lo que le queda de crédito, con el avance del límite */}
-            <section className="cu-overview">
-              <div className="cu-summary">
-                <div className={customer.balance > 0 ? 'is-debt' : ''}>
+            <div className="cu-col">
+              {/* Quién es y cuánto debe */}
+              <section className="cu-hero" aria-label="Cliente">
+                <IsotipoMark className="cu-hero-mark" />
+                <div className="cu-hero-top">
+                  <span className="cu-hero-avatar" aria-hidden="true">{initials(customer.name)}</span>
+                  <div className="cu-hero-who">
+                    <strong>{customer.name}</strong>
+                    <span className={`cu-hero-pill ${owes ? 'is-debt' : 'is-ok'}`}>
+                      {!owes && <IonIcon icon={checkmark} aria-hidden="true" />}
+                      {owes ? 'Con saldo pendiente' : 'Al corriente'}
+                    </span>
+                  </div>
+                </div>
+                <div className="cu-hero-debt">
                   <span>Debe</span>
-                  <strong>{money(customer.balance)}</strong>
+                  <strong className="money">{money(customer.balance)}</strong>
                 </div>
-                <div>
-                  <span>Crédito disponible</span>
-                  <strong>{money(availableCredit(customer))}</strong>
-                </div>
-              </div>
-              <div className="cu-progress">
-                <CreditMeter c={customer} />
-                <p>
-                  <strong>{Math.round(used * 100)} % del crédito usado</strong>
-                  <span>
-                    {money(customer.balance)} de {money(customer.creditLimit)}
-                  </span>
-                </p>
-              </div>
-            </section>
+              </section>
 
-            <ul className="cu-facts">
-              {customer.phone && (
+              {/* Lo que le queda de crédito y cuánto del límite ya usó */}
+              <section className="cu-credit" aria-label="Crédito">
+                <div className="cu-credit-row">
+                  <span>Crédito disponible</span>
+                  <strong className="money">{money(availableCredit(customer))}</strong>
+                </div>
+                <span
+                  className={`cu-bar ${meterTone(used)}`}
+                  role="progressbar"
+                  aria-label="Crédito usado"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(used * 100)}
+                >
+                  <span style={{ width: `${used * 100}%` }} />
+                </span>
+                <p className="cu-credit-foot">
+                  <strong>{Math.round(used * 100)} % del crédito usado</strong>
+                  <span>{money(customer.balance)} de {money(customer.creditLimit)}</span>
+                </p>
+              </section>
+
+              <ul className="cu-facts">
+                {customer.phone && (
+                  <li>
+                    <span className="cu-fact-icon"><IonIcon icon={callOutline} aria-hidden="true" /></span>
+                    <a className="cu-fact-value" href={`tel:${customer.phone.replace(/[^\d+]/g, '')}`}>{customer.phone}</a>
+                    <span className="cu-fact-label">Teléfono</span>
+                  </li>
+                )}
                 <li>
-                  <IonIcon icon={callOutline} aria-hidden="true" />
-                  {customer.phone}
+                  <span className="cu-fact-icon"><IonIcon icon={bagHandleOutline} aria-hidden="true" /></span>
+                  <span className="cu-fact-value">{bought.length} {bought.length === 1 ? 'compra' : 'compras'}</span>
+                  <span className="cu-fact-label">Historial</span>
                 </li>
-              )}
-              <li>
-                <IonIcon icon={bagHandleOutline} aria-hidden="true" />
-                {bought.length} {bought.length === 1 ? 'compra' : 'compras'}
-              </li>
-              <li>
-                <IonIcon icon={calendarOutline} aria-hidden="true" />
-                Cliente desde {shortDate(customer.createdAt)}
-              </li>
-              {customer.note && (
-                <li>
-                  <IonIcon icon={documentTextOutline} aria-hidden="true" />
-                  {customer.note}
-                </li>
-              )}
-            </ul>
+                {customer.createdAt && (
+                  <li>
+                    <span className="cu-fact-icon"><IonIcon icon={calendarOutline} aria-hidden="true" /></span>
+                    <span className="cu-fact-value">{shortDate(customer.createdAt)}</span>
+                    <span className="cu-fact-label">Cliente desde</span>
+                  </li>
+                )}
+                {customer.note && (
+                  <li>
+                    <span className="cu-fact-icon"><IonIcon icon={documentTextOutline} aria-hidden="true" /></span>
+                    <span className="cu-fact-value">{customer.note}</span>
+                    <span className="cu-fact-label">Nota</span>
+                  </li>
+                )}
+              </ul>
+            </div>
 
             <section className="cu-history" aria-labelledby="cu-moves-title">
-              <h3 className="cu-h3" id="cu-moves-title">Movimientos de crédito</h3>
+              <div className="cu-history-head">
+                <h3 id="cu-moves-title">Movimientos de crédito</h3>
+                {moves.length > 0 && (
+                  <span className="cu-count">{moves.length} {moves.length === 1 ? 'movimiento' : 'movimientos'}</span>
+                )}
+              </div>
               {moves.length === 0 ? (
-                <p className="muted">Todavía no ha comprado a crédito.</p>
+                <div className="cu-empty">
+                  <span className="cu-empty-icon"><IonIcon icon={checkmarkCircle} aria-hidden="true" /></span>
+                  <strong>Sin movimientos de crédito</strong>
+                  <p>Cuando venda a crédito o registre un abono, aparecerá aquí.</p>
+                </div>
               ) : (
                 <ul className="cu-moves">
                   {moves.map((m) => (
-                    <li key={m.id}>
-                      <span className={`cu-move-icon ${m.type === 'cargo' ? 'is-charge' : 'is-payment'}`}>
+                    <li key={m.id} className={m.type === 'cargo' ? 'is-charge' : 'is-payment'}>
+                      <span className="cu-move-icon">
                         <IonIcon icon={m.type === 'cargo' ? arrowUpCircleOutline : arrowDownCircleOutline} aria-hidden="true" />
                       </span>
                       <span className="cu-move-text">
-                        <strong>{m.type === 'cargo' ? `Compra a crédito · ${m.note}` : m.note}</strong>
+                        <strong>{moveTitle(m)}</strong>
                         <span>
                           {shortDate(m.date)} · {time(m.date)} · {m.employee}
                           {m.method && ` · ${PAYMENT_LABEL[m.method]}`}
                         </span>
                       </span>
-                      <span className={`cu-move-amt ${m.type === 'cargo' ? 'is-charge' : 'is-payment'}`}>
+                      <span className="cu-move-amt money">
                         {m.type === 'cargo' ? '+' : '−'}{money(m.amount)}
                       </span>
                     </li>
@@ -121,17 +169,17 @@ function CustomerDetail({ customer, onClose, onEdit, onPay }: { customer?: Custo
               )}
             </section>
           </div>
-          <div className="pmodal-foot">
-            <IonButton fill="outline" className="amodal-start" onClick={onClose}>
+          <div className="pmodal-foot cu-foot">
+            <IonButton fill="outline" className="amodal-start cu-close" onClick={onClose}>
               Cerrar
             </IonButton>
-            <IonButton fill="outline" onClick={onEdit}>
+            <IonButton fill="outline" className="cu-edit" onClick={onEdit}>
               <IonIcon slot="start" icon={createOutline} />
               Editar
             </IonButton>
-            <IonButton disabled={customer.balance <= 0} onClick={onPay}>
-              <IonIcon slot="start" icon={walletOutline} />
-              Registrar abono
+            <IonButton className={`cu-pay ${owes ? 'is-ready' : ''}`} disabled={customer.balance <= 0} onClick={onPay}>
+              <IonIcon slot="start" icon={owes ? walletOutline : lockClosedOutline} />
+              {owes ? 'Registrar abono' : 'Sin saldo por abonar'}
             </IonButton>
           </div>
         </>

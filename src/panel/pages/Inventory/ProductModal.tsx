@@ -5,7 +5,9 @@ import {
   arrowForward,
   arrowUp,
   barcodeOutline,
+  checkmark,
   constructOutline,
+  eyeOutline,
   phonePortraitOutline,
   pricetagOutline,
   pricetagsOutline,
@@ -22,6 +24,7 @@ import { AreaField, FormSection, MoneyField, SwitchField, TextField } from '../.
 import { Notice } from '../../../components/Notice';
 import { SaleTypeField } from '../../../components/SaleTypeField';
 import { PhotoPicker } from '../../../components/PhotoPicker';
+import { ProductThumb } from '../../../components/ProductThumb';
 import { useApp, type ProductView } from '../../../context/AppContext';
 import { money, shortDate, uid, type MovementType, type Product } from '../../../data/models';
 import { generateInternalEan13 } from '../../../domain/ean13';
@@ -216,8 +219,19 @@ export function ProductModal({ isOpen, product, barcode, onClose, onSaved }: Pro
   };
 
   const moves = !isNew ? movementsFor(draft.id) : [];
+  // Paso del código: si lo escrito ya es de un producto, se muestra antes de continuar
+  const existing = step === 'codigo' && code.trim() ? findByBarcode(code.trim()) : undefined;
 
-  const title = step === 'codigo' ? 'Agregar producto' : isNew ? 'Producto nuevo' : 'Editar producto';
+  const title =
+    step === 'codigo' ? (
+      <>
+        Agregar producto <span className="pm-step">Paso 1 de 2</span>
+      </>
+    ) : isNew ? (
+      'Producto nuevo'
+    ) : (
+      'Editar producto'
+    );
   const unit = weighed ? 'kg' : 'pzas';
   const description = draft.description ?? '';
 
@@ -229,7 +243,7 @@ export function ProductModal({ isOpen, product, barcode, onClose, onSaved }: Pro
       dirty={dirty}
       onDidPresent={() => step === 'codigo' && codeInput.current?.focus()}
       size={step === 'form' ? 'wide' : 'form'}
-      mobile={step === 'form' ? 'full' : 'sheet'}
+      mobile="full"
       title={title}
       subtitle={step === 'form' ? 'Los cambios se ven al instante en la tienda y en la app' : undefined}
       className="pm-modal"
@@ -243,40 +257,94 @@ export function ProductModal({ isOpen, product, barcode, onClose, onSaved }: Pro
               lookup(code);
             }}
           >
-            <div className="pm-hero">
-              <span className="pm-hero-icon">
-                <IonIcon icon={barcodeOutline} aria-hidden="true" />
+            {/* Código de barras con la línea del lector, solo decorativo */}
+            <div className="pm-art" aria-hidden="true">
+              <span className="pm-art-bars">
+                {[3, 1, 2, 1, 3, 2, 1].map((w, i) => (
+                  <i key={i} style={{ width: w * 3 }} />
+                ))}
               </span>
-              <h2>¿Qué código tiene?</h2>
+              <span className="pm-art-line" />
+            </div>
+            <div className="pm-hero">
+              <h3>¿Qué código tiene?</h3>
               <p>Escanéalo con el lector o escríbelo. Si el producto ya existe, te llevamos a sus datos.</p>
             </div>
-            <TextField
-              className="pm-code"
-              label="Código de barras"
-              icon={barcodeOutline}
-              inputRef={codeInput}
-              inputMode="numeric"
-              autoComplete="off"
-              placeholder="Ej. 7501234567890"
-              value={code}
-              onChange={(v) => setCode(v.replace(/\s/g, ''))}
-            />
+
+            <div className="pm-code">
+              <label className="pm-code-label" htmlFor="pm-code">Código de barras</label>
+              <div className={`pm-code-box ${existing ? 'is-found' : ''}`}>
+                <IonIcon className="pm-code-icon" icon={barcodeOutline} aria-hidden="true" />
+                <input
+                  id="pm-code"
+                  ref={codeInput}
+                  inputMode="numeric"
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder="Ej. 7501234567890"
+                  aria-label="Código de barras"
+                  aria-describedby="pm-code-status"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\s/g, ''))}
+                />
+                {existing ? (
+                  <span className="pm-code-ok"><IonIcon icon={checkmark} aria-hidden="true" /></span>
+                ) : (
+                  <span className="pm-code-ready"><i aria-hidden="true" />Lector listo</span>
+                )}
+              </div>
+              <span id="pm-code-status" className="sr-only" aria-live="polite">
+                {existing ? `Ya tienes registrado ${existing.name}` : ''}
+              </span>
+            </div>
+
+            {existing && (
+              <div className="pm-found">
+                <ProductThumb product={existing} size={56} />
+                <span className="pm-found-text">
+                  <small>Ya lo tienes registrado</small>
+                  <strong>{existing.name}</strong>
+                  <span>
+                    {isWeighed(existing) ? qtyText(existing.stock, 'peso') : `${existing.stock} pzas`} en tienda · <span className="money">{money(existing.price)}</span>
+                    {isWeighed(existing) ? ' por kg' : ''}
+                  </span>
+                </span>
+              </div>
+            )}
+
             <div className="pm-or">
               <span>o</span>
             </div>
-            <button type="button" className="pm-internal" onClick={() => lookup(generateInternalEan13((c) => !!findByBarcode(c)))}>
-              <IonIcon icon={sparklesOutline} aria-hidden="true" />
+            <button
+              type="button"
+              className="pm-internal"
+              disabled={!!existing}
+              onClick={() => lookup(generateInternalEan13((c) => !!findByBarcode(c)))}
+            >
+              <span className="pm-internal-icon"><IonIcon icon={sparklesOutline} aria-hidden="true" /></span>
               <span>
                 <strong>No tiene código</strong>
                 <small>Generamos uno interno para imprimirlo o escribirlo en caja</small>
               </span>
             </button>
           </form>
-          <div className="pmodal-foot">
-            <IonButton fill="outline" className="btn-lg" onClick={close}>Cancelar</IonButton>
-            <IonButton className="btn-lg" disabled={!code.trim()} onClick={() => lookup(code)}>
-              Continuar
-              <IonIcon slot="end" icon={arrowForward} />
+          <div className="pmodal-foot pm-code-foot">
+            <p className="pm-code-help">
+              {existing ? 'Te llevamos a sus datos para editarlo' : code.trim() ? 'Producto nuevo: en el siguiente paso pones sus datos' : 'Escanea o escribe el código'}
+            </p>
+            <IonButton fill="outline" className="pm-code-cancel" onClick={close}>Cancelar</IonButton>
+            <IonButton className={`pm-code-next ${code.trim() ? 'is-ready' : ''}`} disabled={!code.trim()} onClick={() => lookup(code)}>
+              {existing ? (
+                <>
+                  <IonIcon slot="start" icon={eyeOutline} />
+                  Ver producto
+                </>
+              ) : (
+                <>
+                  Continuar
+                  <IonIcon slot="end" icon={arrowForward} />
+                </>
+              )}
             </IonButton>
           </div>
         </>
