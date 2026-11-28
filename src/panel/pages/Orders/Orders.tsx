@@ -2,18 +2,21 @@ import { IonButton, IonContent, IonIcon, IonPage, IonSkeletonText, useIonRouter 
 import { useAppAlert } from '../../../components/AppAlert';
 import {
   alertCircleOutline,
+  arrowForward,
   bagCheckOutline,
+  checkmark,
   createOutline,
   globeOutline,
   flameOutline,
   fileTrayOutline,
+  funnelOutline,
   hourglassOutline,
   qrCodeOutline,
   storefrontOutline,
   timeOutline,
   warningOutline,
 } from 'ionicons/icons';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { EmptyState } from '../../../components/EmptyState';
 import { useApp } from '../../../context/AppContext';
 import { initials, isToday, money, time } from '../../../data/models';
@@ -35,12 +38,28 @@ const PREVIEW_ITEMS = 3;
 
 type View = 'curso' | 'entregado' | 'cancelado';
 
-// Tablero: una columna por etapa, del pedido que lleva más tiempo esperando al más nuevo
-const COLUMNS: { status: Exclude<OrderStatus, 'entregado' | 'cancelado'>; title: string; empty: string; help: string; icon: string }[] = [
-  { status: 'pendiente', title: 'Pendientes', empty: 'Sin pedidos nuevos', help: 'Cuando un cliente pida, aparece aquí.', icon: timeOutline },
-  { status: 'preparando', title: 'Haciendo', empty: 'Nada en preparación', help: 'Los pedidos que empieces a preparar aparecen aquí.', icon: flameOutline },
-  { status: 'listo', title: 'Pedido listo', empty: 'Nada esperando al cliente', help: 'Los pedidos listos para recoger aparecen aquí.', icon: bagCheckOutline },
+type Stage = Exclude<OrderStatus, 'entregado' | 'cancelado'>;
+// Etapas del flujo, del pedido nuevo al listo para recoger; cada una se puede usar como filtro
+const STAGES: { status: Stage; label: string; param: string; empty: string; icon: string }[] = [
+  { status: 'pendiente', label: 'Pendiente', param: 'pendiente', empty: 'Sin pedidos nuevos', icon: timeOutline },
+  { status: 'preparando', label: 'Haciendo', param: 'haciendo', empty: 'Nada en preparación', icon: flameOutline },
+  { status: 'listo', label: 'Listo', param: 'listo', empty: 'Nadie por recoger', icon: bagCheckOutline },
 ];
+
+// El filtro vive en la URL (?estado=haciendo,listo) para conservarlo al recargar
+const readStages = (): Stage[] => {
+  const raw = new URLSearchParams(window.location.search).get('estado')?.split(',') ?? [];
+  return STAGES.filter((s) => raw.includes(s.param)).map((s) => s.status);
+};
+const writeStages = (stages: Stage[]) => {
+  const params = new URLSearchParams(window.location.search);
+  params.delete('estado');
+  const rest = params.toString();
+  // La coma se deja tal cual (?estado=haciendo,listo), sin %2C
+  const estado = STAGES.filter((s) => stages.includes(s.status)).map((s) => s.param).join(',');
+  const search = [rest, estado && `estado=${estado}`].filter(Boolean).join('&');
+  window.history.replaceState(window.history.state, '', `${window.location.pathname}${search ? `?${search}` : ''}${window.location.hash}`);
+};
 
 function ago(iso: string, now: number) {
   const min = Math.floor((now - Date.parse(iso)) / 60000);
@@ -56,6 +75,7 @@ const closedAt = (o: PickupOrder) => o.deliveredAt ?? o.updatedAt;
 export default function Orders() {
   const { ready, orders, products, sales, store, ticketConfig, advanceOrder, deliverOrder, cancelOrder, reportShortage } = useApp();
   const [view, setView] = useState<View>('curso');
+  const [stages, setStages] = useState<Stage[]>(readStages);
   const [openId, setOpenId] = useState<string>();
   // Entrega en dos pasos: primero el código del cliente, después el cobro
   const [verifying, setVerifying] = useState<{ order?: PickupOrder } | null>(null);
@@ -74,12 +94,13 @@ export default function Orders() {
     return () => window.clearInterval(t);
   }, []);
 
+  useEffect(() => writeStages(stages), [stages]);
+
   const column = (st: OrderStatus) => orders.filter((o) => o.status === st).sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
   const history = (st: 'entregado' | 'cancelado') =>
     orders.filter((o) => o.status === st && isToday(closedAt(o))).sort((a, b) => Date.parse(closedAt(b)) - Date.parse(closedAt(a)));
   const sumOf = (l: PickupOrder[]) => l.reduce((n, o) => n + o.total, 0);
   const active = orders.filter((o) => ACTIVE_STATUSES.includes(o.status));
-  const waiting = active.filter((o) => o.issue);
   const delivered = history('entregado');
   const cancelled = history('cancelado');
   const open = orders.find((o) => o.id === openId);
@@ -117,6 +138,29 @@ export default function Orders() {
   const sale = open?.saleId ? sales.find((s) => s.id === open.saleId) : undefined;
   const openMissing = open ? shortages(open) : [];
 
+  // Filtro por estado (tarjetas del flujo y selector «Estado» comparten esta lista); vacío = todos
+  const toggle = (st: Stage) => setStages((cur) => (cur.includes(st) ? cur.filter((x) => x !== st) : STAGES.map((s) => s.status).filter((x) => x === st || cur.includes(x))));
+  const shown = active
+    .filter((o) => !stages.length || stages.includes(o.status as Stage))
+    .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
+  const stageNames = stages.map((st) => STAGES.find((s) => s.status === st)!.label).join(' y ');
+  const announce = stages.length
+    ? `${shown.length} ${shown.length === 1 ? 'pedido' : 'pedidos'} en ${stageNames}`
+    : `${shown.length} ${shown.length === 1 ? 'pedido' : 'pedidos'} en curso`;
+
+  // Línea de apoyo de cada etapa: monto y avisos, o un texto cuando está vacía
+  const stageHint = (st: Stage, empty: string) => {
+    const list = column(st);
+    if (!list.length) return <span>{empty}</span>;
+    const issues = list.filter((o) => o.issue).length;
+    return (
+      <span>
+        <strong className="money">{money(sumOf(list))}</strong>
+        {issues > 0 && ` · ${issues} con aviso`}
+      </span>
+    );
+  };
+
   const card = (o: PickupOrder) => {
     const fresh = o.status === 'pendiente' && now - Date.parse(o.createdAt) < NEW_MS;
     const missing = !o.issue && shortages(o).length > 0;
@@ -125,26 +169,45 @@ export default function Orders() {
     const n = itemCount(o.items);
     // Lo que recibiría el cliente si acepta solo lo disponible
     const available = o.issue ? fromCents(sumCents(o.items.filter((i) => !out(i.productId)))) : 0;
+    const step = STAGES.findIndex((s) => s.status === o.status);
     return (
       <li key={o.id} className={`ob-card ${o.issue || missing ? 'is-attention' : ''} ${fresh ? 'is-new' : ''}`}>
         <button type="button" className="ob-card-main" onClick={() => setOpenId(o.id)} aria-label={`${o.folio}, ${o.customer.name}, ${money(o.total)}`}>
           <span className="ob-card-top">
-            <strong className="ob-folio">
-              {fresh && <span className="ord-dot" aria-hidden="true" />}
-              {o.folio}
-            </strong>
-            <span className="ob-ago"><IonIcon icon={timeOutline} aria-hidden="true" />{ago(o.createdAt, now)}</span>
-          </span>
-          <span className="ob-who">
             <span className="ob-avatar" aria-hidden="true">{initials(o.customer.name)}</span>
-            <span className="ob-name">{o.customer.name}</span>
+            <span className="ob-who">
+              <span className="ob-folio-row">
+                <strong className="ob-folio">
+                  {fresh && <span className="ord-dot" aria-hidden="true" />}
+                  {o.folio}
+                </strong>
+                <span className="ob-ago"><IonIcon icon={timeOutline} aria-hidden="true" />{ago(o.createdAt, now)}</span>
+              </span>
+              <span className="ob-name">{o.customer.name}</span>
+            </span>
+            {isPaidOnline(o) ? (
+              <span className="ob-pay is-paid"><IonIcon icon={globeOutline} aria-hidden="true" />Pagado en línea</span>
+            ) : (
+              <span className="ob-pay"><IonIcon icon={storefrontOutline} aria-hidden="true" />Pago en tienda</span>
+            )}
           </span>
+
+          {/* Paso del pedido: Pendiente → Haciendo → Listo */}
+          <span className="ob-steps" role="img" aria-label={`Estado: ${STAGES[step].label}, paso ${step + 1} de ${STAGES.length}`}>
+            {STAGES.map((s, k) => (
+              <span key={s.status} className={`ob-step ${k < step ? 'is-done' : k === step ? 'is-current' : ''}`}>
+                <span className="ob-step-dot">{k < step && <IonIcon icon={checkmark} aria-hidden="true" />}</span>
+                <span className="ob-step-label">{s.label}</span>
+              </span>
+            ))}
+          </span>
+
           <ul className="ob-items">
             {o.items.slice(0, PREVIEW_ITEMS).map((i) => (
               <li key={i.productId} className={out(i.productId) ? 'is-out' : ''}>
                 <b>{i.saleType === 'peso' ? qtyText(i.qty, i.saleType) : `${i.qty}×`}</b>
                 <span className="ob-item-name">{i.name}</span>
-                {out(i.productId) ? <span className="ob-out">Agotado</span> : <span className="ob-item-price">{money(lineTotal(i.qty, i.price, i.saleType))}</span>}
+                {out(i.productId) ? <span className="ob-out">Agotado</span> : <span className="ob-item-price money">{money(lineTotal(i.qty, i.price, i.saleType))}</span>}
               </li>
             ))}
             {rest > 0 && <li className="ob-more">y {rest} {rest === 1 ? 'producto más' : 'productos más'}</li>}
@@ -162,14 +225,7 @@ export default function Orders() {
             </span>
           )}
           <span className="ob-card-foot">
-            <span className="ob-card-meta">
-              <span>{n} {n === 1 ? 'pieza' : 'piezas'}</span>
-              {isPaidOnline(o) ? (
-                <span className="ob-pay is-paid"><IonIcon icon={globeOutline} aria-hidden="true" />Pagado en línea</span>
-              ) : (
-                <span className="ob-pay"><IonIcon icon={storefrontOutline} aria-hidden="true" />Pago en tienda</span>
-              )}
-            </span>
+            <span className="ob-pieces">{n} {n === 1 ? 'pieza' : 'piezas'}</span>
             <span className="ob-card-total">
               <small>Total</small>
               <strong className="money">{money(o.total)}</strong>
@@ -183,22 +239,23 @@ export default function Orders() {
               Esperando respuesta
             </IonButton>
           ) : (
-            <IonButton fill={o.status === 'listo' ? 'solid' : 'outline'} color={o.status === 'listo' ? 'success' : undefined} className="ob-act" disabled={busy === o.id} onClick={() => void act(o)}>
+            <IonButton className="ob-act" disabled={busy === o.id} onClick={() => void act(o)}>
               {o.status === 'listo' ? 'Entregar' : ORDER_NEXT_ACTION[o.status as keyof typeof ORDER_NEXT_ACTION]}
             </IonButton>
           )}
           <IonButton fill="outline" className="ob-problem" onClick={() => askProblem(o)} aria-label={`Problema con el pedido ${o.folio}`} title="Producto agotado o cancelar">
-            <IonIcon slot="icon-only" icon={alertCircleOutline} />
+            <IonIcon slot="start" icon={alertCircleOutline} />
+            Problema
           </IonButton>
         </div>
       </li>
     );
   };
 
-  // Mientras llegan los datos: dos tarjetas de la misma altura por columna
+  // Mientras llegan los datos: tres tarjetas de la misma altura
   const skeleton = (
     <ul className="ob-cards" aria-hidden="true">
-      {[0, 1].map((k) => (
+      {[0, 1, 2].map((k) => (
         <li key={k} className="ob-card is-skeleton">
           <IonSkeletonText animated className="sk-row" />
           <IonSkeletonText animated className="sk-who" />
@@ -210,6 +267,13 @@ export default function Orders() {
     </ul>
   );
 
+  const codeButton = (cls: string) => (
+    <IonButton className={cls} fill={cls === 'ob-code' ? 'solid' : 'outline'} onClick={() => setVerifying({})}>
+      <IonIcon slot="start" icon={qrCodeOutline} />
+      Entregar con código
+    </IonButton>
+  );
+
   return (
     <IonPage>
       <PanelHeader title="Pedidos" />
@@ -217,60 +281,109 @@ export default function Orders() {
         <div className="ppage ob-page">
           <div className="ppage-head">
             <div>
-              <h1>Pedidos</h1>
-              <p>
-                {active.length ? `${active.length} por entregar · ${money(sumOf(active))}` : 'Nada por entregar'}
-                {waiting.length > 0 && ` · ${waiting.length} esperando al cliente`}
-              </p>
+              <h1>Tablero de pedidos</h1>
+              <p>Toca un estado para ver solo esos pedidos.</p>
             </div>
-            <div className="ppage-actions">
-              <IonButton className="ob-code" onClick={() => setVerifying({})}>
-                <IonIcon slot="start" icon={qrCodeOutline} />
-                Entregar con código
-              </IonButton>
-            </div>
+            <div className="ppage-actions">{codeButton('ob-code')}</div>
           </div>
 
-          <div className="ob-views" role="tablist" aria-label="Pedidos">
-            {([
-              ['curso', 'En curso', active.length],
-              ['entregado', 'Entregados hoy', delivered.length],
-              ['cancelado', 'Cancelados hoy', cancelled.length],
-            ] as [View, string, number][]).map(([id, label, n]) => (
-              <button key={id} type="button" role="tab" aria-selected={view === id} className={`ob-view ${view === id ? 'is-active' : ''}`} onClick={() => setView(id)}>
-                {label}
-                <span className="ob-count">{n}</span>
-              </button>
-            ))}
+          {/* Flujo de estados: también es el filtro rápido */}
+          {view === 'curso' && (
+            <div className="ob-flow" role="group" aria-label="Filtrar por estado">
+              {STAGES.map((s, k) => (
+                <Fragment key={s.status}>
+                  {k > 0 && (
+                    <span className="ob-flow-arrow" aria-hidden="true">
+                      <IonIcon icon={arrowForward} />
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    className={`ob-stage is-${s.status} ${stages.includes(s.status) ? 'is-active' : ''}`}
+                    aria-pressed={stages.includes(s.status)}
+                    onClick={() => toggle(s.status)}
+                  >
+                    <span className="ob-stage-icon"><IonIcon icon={s.icon} aria-hidden="true" /></span>
+                    <span className="ob-stage-text">
+                      <span className="ob-stage-label">{s.label}</span>
+                      <strong className="ob-stage-count">{ready ? column(s.status).length : '–'}</strong>
+                    </span>
+                    {ready && <span className="ob-stage-hint">{stageHint(s.status, s.empty)}</span>}
+                  </button>
+                </Fragment>
+              ))}
+            </div>
+          )}
+
+          {/* Pestañas de periodo a la izquierda y filtro por estado a la derecha */}
+          <div className="ob-bar">
+            <div className="ob-views" role="tablist" aria-label="Pedidos">
+              {([
+                ['curso', 'En curso', active.length],
+                ['entregado', 'Entregados hoy', delivered.length],
+                ['cancelado', 'Cancelados hoy', cancelled.length],
+              ] as [View, string, number][]).map(([id, label, n]) => (
+                <button key={id} type="button" role="tab" aria-selected={view === id} className={`ob-view ${view === id ? 'is-active' : ''}`} onClick={() => setView(id)}>
+                  {label}
+                  <span className="ob-count">{n}</span>
+                </button>
+              ))}
+            </div>
+            {view === 'curso' && (
+              <div className="ob-filter">
+                <span className="ob-filter-label">
+                  <IonIcon icon={funnelOutline} aria-hidden="true" />
+                  Estado
+                </span>
+                <div className="ob-views" role="group" aria-label="Filtrar por estado">
+                  <button type="button" className={`ob-view ${stages.length ? '' : 'is-active'}`} aria-pressed={!stages.length} onClick={() => setStages([])}>
+                    Todos
+                    <span className="ob-count">{active.length}</span>
+                  </button>
+                  {STAGES.map((s) => (
+                    <button key={s.status} type="button" className={`ob-view ${stages.includes(s.status) ? 'is-active' : ''}`} aria-pressed={stages.includes(s.status)} onClick={() => toggle(s.status)}>
+                      {s.label}
+                      <span className="ob-count">{column(s.status).length}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {view === 'curso' ? (
-            <div className="ob-board">
-              {COLUMNS.map((c) => {
-                const list = column(c.status);
-                return (
-                  <section key={c.status} className={`ob-col is-${c.status}`} aria-label={c.title}>
-                    <header className="ob-col-head">
-                      <span className="ob-col-icon"><IonIcon icon={c.icon} aria-hidden="true" /></span>
-                      <h2>{c.title}</h2>
-                      <span className="ob-col-count">{ready ? list.length : '–'}</span>
-                      {ready && list.length > 0 && <span className="ob-col-sum money">{money(sumOf(list))}</span>}
-                    </header>
-                    {!ready ? (
-                      skeleton
-                    ) : list.length === 0 ? (
-                      <div className="ob-empty">
-                        <span className="ob-empty-icon"><IonIcon icon={fileTrayOutline} aria-hidden="true" /></span>
-                        <strong>{c.empty}</strong>
-                        <small>{c.help}</small>
-                      </div>
-                    ) : (
-                      <ul className="ob-cards">{list.map(card)}</ul>
-                    )}
-                  </section>
-                );
-              })}
-            </div>
+            <>
+              <p className="sr-only" aria-live="polite">{ready ? announce : ''}</p>
+              {!ready ? (
+                skeleton
+              ) : shown.length === 0 && stages.length ? (
+                <section className="pcard ob-none">
+                  <EmptyState
+                    art="search"
+                    title={`No hay pedidos en ${stageNames}`}
+                    text="Cambia el filtro para ver los demás."
+                    action={
+                      <IonButton fill="outline" className="ob-clear" onClick={() => setStages([])}>
+                        Quitar filtro
+                      </IonButton>
+                    }
+                  />
+                </section>
+              ) : (
+                <ul className="ob-cards">
+                  {shown.map(card)}
+                  {/* Con pocos pedidos, un recuadro punteado llena el espacio y recuerda cómo entregar */}
+                  {!stages.length && shown.length < 3 && (
+                    <li className={`ob-rest ${shown.length === 0 ? 'is-alone' : ''}`}>
+                      <span className="ob-empty-icon"><IonIcon icon={fileTrayOutline} aria-hidden="true" /></span>
+                      <strong>{shown.length ? 'Sin más pedidos en curso' : 'Sin pedidos en curso'}</strong>
+                      <small>Cuando un cliente pida, aparecerá aquí de inmediato.</small>
+                      {codeButton('ob-code-alt')}
+                    </li>
+                  )}
+                </ul>
+              )}
+            </>
           ) : (
             <section className="pcard">
               {(view === 'entregado' ? delivered : cancelled).length === 0 ? (
