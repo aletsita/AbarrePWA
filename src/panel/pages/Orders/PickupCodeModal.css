@@ -1,11 +1,11 @@
 /* Entregar pedido: a la izquierda el pedido (panel azul) y a la derecha el código, el resultado y el escaneo.
    En celular es hoja inferior (PanelModal) y el pedido pasa a una tarjeta compacta arriba del código. */
 ion-modal.amodal.pc-modal {
-  --width: min(900px, calc(100% - 48px));
-  --height: min(600px, calc(100dvh - 48px));
+  --width: min(780px, calc(100% - 48px));
+  --height: min(540px, calc(100dvh - 48px));
 }
-ion-modal.amodal.pc-modal .ion-page { height: min(600px, calc(100dvh - 48px)); overflow: hidden; }
-ion-modal.amodal.pc-modal .amodal-aside { width: 330px; }
+ion-modal.amodal.pc-modal .ion-page { height: min(540px, calc(100dvh - 48px)); overflow: hidden; }
+ion-modal.amodal.pc-modal .amodal-aside { width: 290px; }
 
 /* Encabezado del panel derecho: sin línea, el texto de ayuda debajo del título */
 ion-modal.amodal.pc-modal .amodal-head { padding: 20px 16px 0 28px; border-bottom: 0; }

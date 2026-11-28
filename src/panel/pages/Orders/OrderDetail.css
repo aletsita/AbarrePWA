@@ -3,7 +3,7 @@ ion-modal.amodal.od-modal { --box-shadow: 0 24px 64px rgba(14, 37, 71, 0.35); }
 ion-modal.od-modal .amodal-head { align-items: center; padding: 20px 18px 20px 28px; }
 ion-modal.od-modal .amodal-title { padding-top: 0; }
 ion-modal.od-modal .amodal-title h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 22px; line-height: 30px; }
-ion-modal.amodal.od-modal .pmodal-body { gap: 22px; padding: 28px; }
+ion-modal.amodal.od-modal .pmodal-body { gap: 18px; padding: 22px 24px; }
 ion-modal.amodal.od-modal .pmodal-foot { justify-content: space-between; padding: 20px 28px; }
 ion-modal.od-modal ion-button.ion-focused { outline: 2px solid var(--ab-azul-500); outline-offset: 2px; border-radius: var(--ab-radio-md); }
 

@@ -129,7 +129,7 @@
 .sales-folio { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .sales-folio-text { display: flex; flex-direction: column; min-width: 0; }
 .sales-folio-text strong { font-size: 16px; font-weight: 700; color: var(--ab-marino-900); font-variant-numeric: tabular-nums; }
-.sales-folio-text small { font-size: 13px; line-height: 18px; color: #5f6672; overflow-wrap: anywhere; }
+.sales-folio-text small { font-size: 13px; line-height: 18px; color: #5f6672; overflow-wrap: break-word; }
 .sales-day-name { display: inline-flex; align-items: center; gap: 8px; font-family: var(--ab-font-display); font-size: 15px; font-weight: 700; color: var(--ab-marino-900); }
 .sales-day-name ion-icon { font-size: 18px; color: #123f8c; }
 .sales-day-sum { font-size: 14px; font-weight: 500; color: #5f6672; white-space: nowrap; }
@@ -155,7 +155,7 @@
 .sales-row.is-unsynced { background: #fffaeb; }
 .sales-row td { height: 72px; padding: 10px 12px; border-bottom: 1px solid #e5e8ef; vertical-align: middle; font-size: 15px; color: #454b55; }
 .sales-table tbody:last-child .sales-row:last-child td { border-bottom: 0; }
-.sales-row td.c-emp { font-weight: 500; color: var(--ab-marino-900); overflow-wrap: anywhere; }
+.sales-row td.c-emp { font-weight: 500; color: var(--ab-marino-900); overflow-wrap: break-word; }
 .sales-row td.c-items { color: var(--ab-marino-900); }
 .sales-row td.c-total { font-family: var(--ab-font-display); font-size: 18px; font-weight: 700; color: var(--ab-marino-900); white-space: nowrap; }
 .sales-row td.c-chev { text-align: right; color: #cbd3e0; font-size: 18px; }
@@ -176,18 +176,21 @@
 .sale-card-items { font-size: 13px; color: #5f6672; }
 .sale-card-emp { font-size: 12.5px; color: #5f6672; overflow-wrap: anywhere; }
 
-/* 1100–1439: sin la columna «Atendió» (el empleado va bajo el folio) */
+/* 1280–1439: sin la columna «Atendió» (el empleado va bajo el folio) */
 @media (max-width: 1439px) {
   .sales-table .c-emp { display: none; }
   .sales-folio-emp { display: block; }
 }
-/* Menos de 1100: tarjetas en lugar de la tabla; filtros con scroll horizontal */
-@media (max-width: 1099px) {
+/* Menos de 1280 (con el menú lateral la tabla ya no cabe): tarjetas en lugar de la tabla */
+@media (max-width: 1279px) {
   .sales-table { display: none; }
   .sales-cards { display: block; }
   .sales-card { overflow: visible; background: transparent; box-shadow: none; }
   .sales-cards-day { border-radius: 22px; background: var(--ab-blanco); box-shadow: var(--sales-shadow); overflow: clip; }
   .sales-cards-day + .sales-cards-day { margin-top: 14px; }
+}
+/* Menos de 1100: filtros con scroll horizontal */
+@media (max-width: 1099px) {
   .sales-filters { flex-direction: column; align-items: stretch; flex-wrap: nowrap; }
   .sales-segment, .sales-selects { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .sales-segment::-webkit-scrollbar, .sales-selects::-webkit-scrollbar { display: none; }
@@ -218,7 +221,7 @@
 /* ---------- Detalle de la venta (components/PanelModal) ----------
    Escritorio: a la izquierda el folio, el total, los totales y el pago; a la derecha los productos con su propio scroll.
    Celular: hoja inferior y todo en una columna. */
-ion-modal.amodal.is-detail.sd-modal { --width: min(900px, calc(100% - 48px)); }
+ion-modal.amodal.is-detail.sd-modal { --width: min(780px, calc(100% - 48px)); }
 ion-modal.amodal.sd-modal .amodal-title h2 { font-size: 22px; line-height: 30px; }
 ion-modal.amodal .pmodal-body.sd-body { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 28px; align-items: start; padding: 26px 28px; }
 .sd-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
@@ -295,8 +298,8 @@ ion-modal.amodal .sd-foot ion-button.sd-print { --background: #123f8c; --backgro
 ion-modal.amodal .sd-foot ion-button.ion-focused { outline: 2px solid #123f8c; outline-offset: 2px; border-radius: 14px; }
 
 @media (min-width: 720px) {
-  ion-modal.amodal.sd-modal { --height: min(720px, calc(100dvh - 48px)); }
-  ion-modal.amodal.sd-modal .ion-page { height: min(720px, calc(100dvh - 48px)); }
+  ion-modal.amodal.sd-modal { --height: min(640px, calc(100dvh - 48px)); }
+  ion-modal.amodal.sd-modal .ion-page { height: min(640px, calc(100dvh - 48px)); }
   ion-modal.amodal .pmodal-body.sd-body { align-items: stretch; grid-template-rows: minmax(0, 1fr); overflow: hidden; }
   .sd-col { min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: -4px; padding: 4px; }
   .sd-products { min-height: 0; }

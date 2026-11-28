@@ -14,9 +14,9 @@
 /* ---------- Detalle del cliente (components/PanelModal) ----------
    Escritorio: a la izquierda el cliente, el crédito y sus datos; a la derecha los movimientos con su propio scroll.
    Celular: hoja inferior y todo en una columna. */
-ion-modal.amodal.is-detail.cu-modal { --width: min(900px, calc(100% - 48px)); }
+ion-modal.amodal.is-detail.cu-modal { --width: min(780px, calc(100% - 48px)); }
 ion-modal.amodal.cu-modal .amodal-title h2 { font-size: 22px; line-height: 30px; }
-ion-modal.amodal .pmodal-body.cu-body { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 28px; align-items: start; padding: 26px 28px; }
+ion-modal.amodal .pmodal-body.cu-body { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 22px; align-items: start; padding: 22px 24px; }
 .cu-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .cu-col > * { flex-shrink: 0; }
 
@@ -103,8 +103,8 @@ ion-modal.amodal .cu-foot ion-button.ion-focused { outline: 2px solid #123f8c; o
 
 /* Escritorio con altura fija: cada columna con su propio scroll y el título de los movimientos fijo */
 @media (min-width: 720px) {
-  ion-modal.amodal.cu-modal { --height: min(740px, calc(100dvh - 48px)); }
-  ion-modal.amodal.cu-modal .ion-page { height: min(740px, calc(100dvh - 48px)); }
+  ion-modal.amodal.cu-modal { --height: min(660px, calc(100dvh - 48px)); }
+  ion-modal.amodal.cu-modal .ion-page { height: min(660px, calc(100dvh - 48px)); }
   ion-modal.amodal .pmodal-body.cu-body { align-items: stretch; grid-template-rows: minmax(0, 1fr); overflow: hidden; }
   .cu-col { min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: -4px; padding: 4px; }
   .cu-history { min-height: 0; }
@@ -112,8 +112,8 @@ ion-modal.amodal .cu-foot ion-button.ion-focused { outline: 2px solid #123f8c; o
 }
 @media (min-width: 720px) and (max-width: 899px) {
   /* Columnas más angostas: los nombres largos ocupan más líneas, así que el modal crece si la pantalla lo permite */
-  ion-modal.amodal.cu-modal { --height: min(820px, calc(100dvh - 48px)); }
-  ion-modal.amodal.cu-modal .ion-page { height: min(820px, calc(100dvh - 48px)); }
+  ion-modal.amodal.cu-modal { --height: min(720px, calc(100dvh - 48px)); }
+  ion-modal.amodal.cu-modal .ion-page { height: min(720px, calc(100dvh - 48px)); }
   ion-modal.amodal .pmodal-body.cu-body { grid-template-columns: 320px minmax(0, 1fr); gap: 20px; padding: 22px; }
   .cu-hero-debt strong { font-size: 34px; }
 }

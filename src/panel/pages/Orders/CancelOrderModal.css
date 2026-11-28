@@ -1,13 +1,13 @@
 /* ---------- Problema con un pedido (components/PanelModal) ----------
    Escritorio: panel de 680 px. Celular: hoja inferior con las opciones apiladas. */
-ion-modal.amodal.oc-modal { --width: min(680px, calc(100vw - 48px)); --max-height: calc(100dvh - 48px); --border-radius: 24px; --backdrop-opacity: 0.55; }
-ion-modal.amodal.oc-modal .amodal-head { align-items: center; padding: 20px 16px 20px 28px; }
+ion-modal.amodal.oc-modal { --width: min(580px, calc(100vw - 48px)); --max-height: calc(100dvh - 48px); --border-radius: 24px; --backdrop-opacity: 0.55; }
+ion-modal.amodal.oc-modal .amodal-head { align-items: center; padding: 16px 14px 16px 24px; }
 ion-modal.amodal.oc-modal .amodal-icon { background: #fff4d6; color: #b45309; }
-ion-modal.amodal.oc-modal .amodal-title h2 { font-size: 22px; line-height: 30px; }
+ion-modal.amodal.oc-modal .amodal-title h2 { font-size: 20px; line-height: 28px; }
 /* El folio no se parte en el guion */
 .oc-folio { white-space: nowrap; }
 ion-modal.amodal.oc-modal .amodal-title p strong { font-weight: 700; color: var(--ab-marino-900); }
-ion-modal.amodal.oc-modal .pmodal-body.oc-body { display: flex; flex-direction: column; gap: 18px; padding: 24px 28px; overscroll-behavior: contain; }
+ion-modal.amodal.oc-modal .pmodal-body.oc-body { display: flex; flex-direction: column; gap: 16px; padding: 20px 24px; overscroll-behavior: contain; }
 .oc-body > * { margin: 0; }
 .oc-body :is(button, input, textarea):focus-visible { outline: 2px solid #123f8c; outline-offset: 2px; }
 
@@ -84,8 +84,8 @@ ion-modal.amodal.oc-modal .pmodal-body.oc-body { display: flex; flex-direction: 
 .oc-notice.is-info { background: #e8eef8; color: #0e3370; }
 
 /* Pie: Volver y la acción principal */
-ion-modal.amodal.oc-modal .pmodal-foot.oc-foot { padding: 16px 28px; }
-ion-modal.amodal.oc-modal .oc-foot ion-button { height: 52px; min-height: 52px; margin: 0; font-size: 16px; font-weight: 600; --border-radius: 14px; }
+ion-modal.amodal.oc-modal .pmodal-foot.oc-foot { padding: 14px 24px; }
+ion-modal.amodal.oc-modal .oc-foot ion-button { height: 48px; min-height: 48px; margin: 0; font-size: 16px; font-weight: 600; --border-radius: 14px; }
 ion-modal.amodal.oc-modal .oc-foot ion-button.oc-back { --border-color: #e5e8ef; --border-width: 1px; --color: var(--ab-marino-900); --background-hover: #f4f6fa; --background-hover-opacity: 1; }
 ion-modal.amodal.oc-modal .oc-foot ion-button.oc-go { --padding-start: 22px; --padding-end: 22px; --color: var(--ab-blanco); }
 ion-modal.amodal.oc-modal .oc-foot ion-button.oc-go.is-cancel { --background: #d32f2f; --background-hover: #b3261e; --background-activated: #b3261e; --box-shadow: 0 10px 24px rgba(211, 47, 47, 0.32); }
