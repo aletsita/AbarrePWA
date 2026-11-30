@@ -238,7 +238,7 @@ export function PickupCodeModal({ isOpen, order, onClose, onVerified }: Props) {
   return (
     <PanelModal
       isOpen={isOpen}
-      size="form"
+      size="wide"
       title="Entregar pedido"
       subtitle="Pide el código al cliente: está en su app, en el pedido listo para recoger."
       className="pc-modal"

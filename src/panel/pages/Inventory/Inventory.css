@@ -1,11 +1,8 @@
 /* Inventario: resumen con el valor, barra de herramientas y la tabla de productos.
    Fondo: azul muy claro arriba que se funde con el gris de la página a los 300 px. */
-ion-content.inv-content { --background: linear-gradient(180deg, #e7eef9 0, #f4f6fa 300px) #f4f6fa; }
 .inv-page { display: flex; flex-direction: column; gap: 24px; }
 @media (min-width: 768px) { .ppage.inv-page { padding: 36px 44px; } }
 .inv-page > .ppage-head { margin-bottom: 0; }
-.inv-page .ppage-head h1 { font-family: var(--ab-font-display); font-size: 34px; font-weight: 700; line-height: 42px; letter-spacing: -0.01em; color: var(--ab-marino-900); }
-.inv-page .ppage-head p { margin-top: 4px; font-size: 15px; line-height: 22px; color: var(--ab-gris-500); }
 .inv-page ion-button.inv-add {
   height: 52px;
   min-height: 52px;
@@ -20,14 +17,16 @@ ion-content.inv-content { --background: linear-gradient(180deg, #e7eef9 0, #f4f6
 .inv-page ion-button.ion-focused { outline: 2px solid var(--ab-azul-500); outline-offset: 2px; border-radius: 15px; }
 
 /* Resumen */
-.inv-kpis { display: grid; grid-template-columns: 1.7fr 1fr 1fr 1fr; grid-auto-rows: 210px; gap: 16px; }
+/* Resumen: el valor del inventario a la izquierda y las tres tarjetas compactas apiladas a la derecha (como en Corte) */
+.inv-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+.inv-kpis > .inv-hero { grid-row: span 3; }
 .inv-hero {
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 6px;
-  padding: 22px 28px;
+  padding: 18px 22px;
   border-radius: 20px;
   background: linear-gradient(135deg, #1a4fae 0%, #123f8c 45%, #0e2547 100%);
   box-shadow: 0 14px 34px rgba(18, 63, 140, 0.32);
@@ -36,11 +35,11 @@ ion-content.inv-content { --background: linear-gradient(180deg, #e7eef9 0, #f4f6
 }
 .inv-hero > :not(.inv-hero-mark) { position: relative; }
 /* Un poco más abajo que -34 px para que el rayo no pase detrás de «Ganancia posible» */
-.inv-hero-mark { position: absolute; right: -26px; bottom: -76px; width: 260px; height: 260px; pointer-events: none; }
+.inv-hero-mark { position: absolute; right: -24px; bottom: -58px; width: 200px; height: 200px; opacity: 0.5; pointer-events: none; }
 .inv-hero-head { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.85); }
-.inv-hero-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: rgba(255, 255, 255, 0.16); color: var(--ab-blanco); font-size: 22px; }
+.inv-hero-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: rgba(255, 255, 255, 0.16); color: var(--ab-blanco); font-size: 22px; }
 .inv-hero-value { display: flex; flex-direction: column; }
-.inv-hero-value strong { font-size: 46px; line-height: 1; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.inv-hero-value strong { font-size: 34px; line-height: 1; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .inv-hero-value small { font-size: 13px; color: rgba(255, 255, 255, 0.75); }
 .inv-hero-foot { display: flex; gap: 32px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.18); }
 .inv-hero-foot > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -50,25 +49,18 @@ ion-content.inv-content { --background: linear-gradient(180deg, #e7eef9 0, #f4f6
 
 /* Tarjetas 2 a 4 (StatCard): blancas, sin borde, el número abajo */
 .stat-card.inv-kpi {
-  justify-content: flex-start;
-  gap: 0;
-  padding: 22px;
   border: 0;
-  border-radius: 20px;
+  border-radius: 18px;
   background: var(--ab-blanco);
   box-shadow: 0 1px 2px rgba(14, 37, 71, 0.05), 0 10px 28px rgba(14, 37, 71, 0.07);
 }
 .stat-card.inv-kpi.is-click:hover { border-color: transparent; box-shadow: 0 2px 4px rgba(14, 37, 71, 0.06), 0 14px 32px rgba(14, 37, 71, 0.1); }
 .stat-card.inv-kpi.is-active { box-shadow: 0 0 0 2px var(--stat-color), 0 10px 28px rgba(14, 37, 71, 0.07); }
 .stat-card.inv-kpi:focus-visible { outline: 2px solid var(--ab-azul-500); outline-offset: 2px; }
-.inv-kpi .stat-head { gap: 12px; }
-.inv-kpi .stat-icon { width: 40px; height: 40px; border-radius: 12px; font-size: 22px; }
 .inv-kpi.tone-primary .stat-icon { background: var(--ab-azul-100); color: var(--ab-azul-500); }
 .inv-kpi.tone-warning .stat-icon { background: #fff4d6; color: #b45309; }
 .inv-kpi.tone-danger .stat-icon { background: #fde8e8; color: #b3261e; }
-.inv-kpi .stat-label { font-size: 14px; font-weight: 600; color: var(--ab-gris-700); }
-.inv-kpi .stat-value { margin-top: auto; font-family: var(--ab-font-display); font-size: 40px; font-weight: 700; line-height: 48px; letter-spacing: -0.01em; color: var(--ab-marino-900); }
-.inv-kpi .stat-hint { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 13px; line-height: 18px; color: var(--ab-gris-500); }
+.inv-kpi .stat-hint { display: inline-flex; align-items: center; gap: 4px; color: var(--ab-gris-500); }
 .inv-kpi .stat-hint ion-icon { font-size: 16px; }
 .inv-kpi.is-ok .stat-hint { color: #166534; font-weight: 600; }
 .inv-kpi.is-warn .stat-hint { color: #7a4b00; font-weight: 600; }
@@ -125,6 +117,11 @@ ion-searchbar.inv-search.searchbar-has-focus .searchbar-input-container { outlin
 .inv-row { min-height: 84px; border-top: 1px solid var(--ab-gris-200); cursor: pointer; transition: background 0.12s; }
 .inv-row:hover { background: #f8fafd; }
 .inv-row:focus-visible { outline: 2px solid var(--ab-azul-500); outline-offset: -2px; }
+/* Poco stock en amarillo y agotado en rojo: la fila entera se tiñe y lleva una barra del color a la izquierda */
+.inv-row.is-poco { background: #fffaeb; box-shadow: inset 4px 0 0 #ffb020; }
+.inv-row.is-poco:hover { background: #fff4d6; }
+.inv-row.is-sin { background: #fef4f4; box-shadow: inset 4px 0 0 #d32f2f; }
+.inv-row.is-sin:hover { background: #fde8e8; }
 .inv-row.is-unsynced { background: var(--t-unsynced-bg); }
 .inv-row.is-skeleton { cursor: default; }
 .inv-row.is-skeleton:hover { background: none; }
@@ -145,15 +142,17 @@ ion-searchbar.inv-search.searchbar-has-focus .searchbar-input-container { outlin
 .inv-margin.is-low { background: #fff4d6; color: #7a4b00; }
 .inv-margin-none { color: var(--ab-gris-500); }
 
-.inv-stock-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: var(--ab-marino-900); white-space: nowrap; }
+.inv-stock-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: var(--ab-marino-900); white-space: nowrap; }
 .inv-level { font-size: 12px; font-weight: 600; }
 .inv-level.is-ok { color: #166534; }
-.inv-level.is-poco { color: #b45309; }
-.inv-level.is-sin { color: #b3261e; }
+/* La etiqueta de poco stock y agotado va en cápsula para leerse de lejos */
+.inv-level.is-poco, .inv-level.is-sin { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font-weight: 700; white-space: nowrap; }
+.inv-level.is-poco { background: #fff4d6; color: #7a4b00; }
+.inv-level.is-sin { background: #fde8e8; color: #b3261e; }
 .inv-bar { display: block; height: 6px; border-radius: var(--ab-radio-full); background: var(--ab-gris-200); overflow: hidden; }
 .inv-bar > span { display: block; height: 100%; border-radius: inherit; }
 .inv-bar.is-ok > span { background: #22a55b; }
-.inv-bar.is-poco > span { background: #f59e0b; }
+.inv-bar.is-poco > span { background: #ffb020; }
 .inv-bar.is-sin > span { background: #d32f2f; }
 
 .inv-table td.is-end { display: flex; justify-content: flex-end; }
@@ -163,7 +162,7 @@ ion-searchbar.inv-search.searchbar-has-focus .searchbar-input-container { outlin
 .inv-row.is-skeleton .sk-thumb { flex: none; width: 56px; height: 56px; --border-radius: 16px; }
 .inv-row.is-skeleton .sk-name { width: 60%; }
 
-.inv-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; padding: 0 28px; border-top: 1px solid var(--ab-gris-200); font-size: 13px; color: var(--ab-gris-500); }
+.inv-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; min-height: 54px; padding: 8px 28px; border-top: 1px solid var(--ab-gris-200); font-size: 13px; color: var(--ab-gris-500); }
 .inv-legend { display: inline-flex; align-items: center; gap: 8px; }
 .inv-legend i { width: 12px; height: 12px; border-radius: 4px; background: #fff4d6; box-shadow: inset 0 0 0 1px #f2d48a; }
 
@@ -176,12 +175,6 @@ ion-searchbar.inv-search.searchbar-has-focus .searchbar-input-container { outlin
 
 /* Menos de 1100 px: resumen 2x2 (el valor arriba a lo ancho), herramientas en dos filas, sin Categoría ni Margen */
 @media (max-width: 1099px) {
-  .inv-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; }
-  .inv-hero { min-height: 210px; }
-  .stat-card.inv-kpi { min-height: 150px; }
-  .inv-kpi .stat-value { margin-top: auto; padding-top: 16px; }
-  .inv-hero { grid-column: 1 / -1; }
-  .stat-card.inv-kpi:last-child { grid-column: 1 / -1; }
   .inv-tools { flex-wrap: wrap; }
   ion-searchbar.inv-search { flex: 1 1 100%; }
   .inv-table tr { grid-template-columns: minmax(0, 1fr) 96px 96px 168px 96px; }
@@ -190,11 +183,11 @@ ion-searchbar.inv-search.searchbar-has-focus .searchbar-input-container { outlin
 
 /* Menos de 720 px: lista de tarjetas (foto, nombre, existencia y precio, con editar) */
 @media (max-width: 719px) {
-  .inv-kpis { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
-  .inv-hero { gap: 14px; }
-  .inv-hero, .stat-card.inv-kpi, .stat-card.inv-kpi:last-child { grid-column: auto; min-height: 0; }
+  /* El valor del inventario a lo ancho, dos tarjetas lado a lado y la última a lo ancho */
+  /* Celular: el valor a lo ancho y las tarjetas compactas una debajo de otra */
+  .inv-kpis { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .inv-kpis > .inv-hero { grid-row: auto; gap: 14px; }
   .inv-hero-value strong { font-size: 38px; }
-  .inv-kpi .stat-value { margin-top: 14px; font-size: 32px; line-height: 40px; }
   .inv-page .ppage-actions { width: 100%; }
   .inv-page .ppage-actions ion-button.inv-add { width: 100%; }
   .inv-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
@@ -215,4 +208,5 @@ ion-searchbar.inv-search.searchbar-has-focus .searchbar-input-container { outlin
   .inv-table td.is-price { grid-area: price; align-self: end; }
   .inv-table td.is-cost { display: none; }
   .inv-foot { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; padding: 12px 16px; }
+  .inv-foot .pager-nav { align-self: stretch; justify-content: space-between; margin-top: 4px; }
 }

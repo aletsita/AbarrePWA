@@ -1,0 +1,15 @@
+/* Paginado de las listas largas: resumen a la izquierda y anterior / página / siguiente a la derecha (botones de 44 px) */
+.pager { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; min-height: 60px; box-sizing: border-box; padding: 8px 20px; border-top: 1px solid var(--ab-gris-200); }
+.pager-sum { font-size: 13px; color: var(--ab-gris-500); }
+.pager-nav { display: inline-flex; align-items: center; gap: 8px; }
+.pager-now { min-width: 104px; font-size: 13px; font-weight: 600; color: var(--ab-marino-900); text-align: center; white-space: nowrap; }
+.pager-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 44px; height: 44px; padding: 0 12px; border: 1px solid var(--ab-gris-200); border-radius: 14px; background: var(--ab-blanco); color: #123f8c; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.pager-btn ion-icon { font-size: 18px; }
+.pager-btn:hover:not(:disabled) { border-color: #123f8c; background: #e8eef8; }
+.pager-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.pager-btn:focus-visible { outline: 2px solid #123f8c; outline-offset: 2px; }
+
+@media (max-width: 719px) {
+  .pager { flex-direction: column; align-items: stretch; padding: 12px 16px; }
+  .pager-nav { justify-content: space-between; }
+}

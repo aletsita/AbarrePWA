@@ -30,6 +30,7 @@ import {
   walletOutline,
 } from 'ionicons/icons';
 import { useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Pager, usePaged } from '../../../components/Pager';
 import { IsotipoMark } from '../../../components/IsotipoMark';
 import { StatCard } from '../../../components/StatCard';
 import { useApp } from '../../../context/AppContext';
@@ -173,10 +174,16 @@ export default function CashCut() {
         map.set(i.productId, { ...cur, qty: roundQty(cur.qty + i.qty), amount: cur.amount + lineTotal(i.qty, i.price, i.saleType) });
       }),
     );
-    return [...map.values()].sort((a, b) => b.qty - a.qty || b.amount - a.amount).slice(0, 5);
-  }, [sales, shift.openedAt]);
+    // Por lo vendido en dinero: piezas y kilos no se pueden comparar entre sí
+    return [...map.values()].sort((a, b) => b.amount - a.amount || b.qty - a.qty).slice(0, 5);
+  }, [sales, shift.id, shift.openedAt]);
 
   const closed = cuts.find((c) => c.id === closedCutId);
+  // Listas de 15 en 15: entradas y salidas del turno y cortes anteriores
+  const movesTop = useRef<HTMLElement>(null);
+  const cutsTop = useRef<HTMLElement>(null);
+  const { shown: shownCash, ...cashPaged } = usePaged(cashMovements);
+  const { shown: shownCuts, ...cutsPaged } = usePaged(cuts);
   // Caja sin turno abierto ni corte reciente (por ejemplo, recién creada)
   const noShift = !shift.id && !closed;
 
@@ -387,7 +394,7 @@ export default function CashCut() {
                     </p>
                   </section>
 
-                  <section className="pcard cut-card o-moves">
+                  <section className="pcard cut-card o-moves" ref={movesTop}>
                     <div className="cut-card-head">
                       <h2>Movimientos de efectivo</h2>
                       <IonButton className="cut-add" onClick={() => setMoveOpen(true)}>
@@ -402,7 +409,7 @@ export default function CashCut() {
                       </div>
                     ) : (
                       <ul className="cash-moves">
-                        {cashMovements.map((c) => (
+                        {shownCash.map((c) => (
                           <li key={c.id}>
                             <span className={`cm-icon ${c.type === 'entrada' ? 'is-in' : 'is-out'}`}>
                               <IonIcon icon={c.type === 'entrada' ? arrowDownOutline : arrowUpOutline} aria-hidden="true" />
@@ -418,6 +425,7 @@ export default function CashCut() {
                         ))}
                       </ul>
                     )}
+                    <Pager paged={cashPaged} noun="movimientos" scrollTo={movesTop} />
                   </section>
 
                   <section className="pcard cut-card cut-close o-close">
@@ -436,7 +444,7 @@ export default function CashCut() {
             </>
           )}
 
-          <section className="pcard cut-history">
+          <section className="pcard cut-history" ref={cutsTop}>
             <div className="pcard-head"><h2>Cortes anteriores</h2></div>
             <div className="ptable-scroll">
               <table className="ptable is-cards">
@@ -452,7 +460,7 @@ export default function CashCut() {
                   </tr>
                 </thead>
                 <tbody>
-                  {cuts.map((c) => (
+                  {shownCuts.map((c) => (
                     <tr key={c.id} className="is-click" onClick={() => setViewCut(c)}>
                       <td className="is-main strong">#{c.folio}</td>
                       <td data-label="Fecha">{shortDate(c.date)} · {time(c.date)}</td>
@@ -466,6 +474,7 @@ export default function CashCut() {
                 </tbody>
               </table>
             </div>
+            <Pager paged={cutsPaged} noun="cortes" scrollTo={cutsTop} />
           </section>
         </div>
       </IonContent>

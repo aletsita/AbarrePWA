@@ -1,16 +1,14 @@
 /* Entregar pedido: a la izquierda el pedido (panel azul) y a la derecha el código, el resultado y el escaneo.
    En celular es hoja inferior (PanelModal) y el pedido pasa a una tarjeta compacta arriba del código. */
 ion-modal.amodal.pc-modal {
-  --width: min(900px, calc(100% - 48px));
-  --height: min(600px, calc(100dvh - 48px));
+  --height: min(540px, calc(100dvh - 48px));
 }
-ion-modal.amodal.pc-modal .ion-page { height: min(600px, calc(100dvh - 48px)); overflow: hidden; }
-ion-modal.amodal.pc-modal .amodal-aside { width: 330px; }
+ion-modal.amodal.pc-modal .ion-page { height: min(540px, calc(100dvh - 48px)); overflow: hidden; }
+ion-modal.amodal.pc-modal .amodal-aside { width: 290px; }
 
 /* Encabezado del panel derecho: sin línea, el texto de ayuda debajo del título */
 ion-modal.amodal.pc-modal .amodal-head { padding: 20px 16px 0 28px; border-bottom: 0; }
 ion-modal.amodal.pc-modal .amodal-title { padding-top: 4px; }
-ion-modal.amodal.pc-modal .amodal-title h2 { font-size: 22px; line-height: 30px; }
 ion-modal.amodal.pc-modal .amodal-title p { margin-top: 4px; color: #5f6672; }
 .pc-form { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 ion-modal.amodal .pmodal-body.pc-body { gap: 22px; padding: 26px 28px; }
@@ -170,8 +168,6 @@ ion-modal.amodal .pmodal-body.pc-body { gap: 22px; padding: 26px 28px; }
 .pc-camera-close { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(14, 37, 71, 0.6); color: var(--ab-blanco); font-size: 22px; cursor: pointer; }
 
 /* Pie: «Cancelar» y la acción principal */
-ion-modal.amodal .pmodal-foot.pc-foot { padding: 16px 28px; }
-ion-modal.amodal .pc-foot ion-button { height: 52px; min-height: 52px; font-size: 16px; font-weight: 600; --border-radius: 14px; }
 ion-modal.amodal .pc-foot ion-button.pc-cancel { --border-color: #e5e8ef; --border-width: 1px; --color: var(--ab-marino-900); }
 ion-modal.amodal .pc-foot ion-button.pc-verify { --background: #e5e8ef; --color: #5f6672; opacity: 1; }
 ion-modal.amodal .pc-foot ion-button.pc-verify.is-ready { --background: #123f8c; --background-hover: #0e3370; --background-activated: #0e3370; --color: var(--ab-blanco); --box-shadow: 0 10px 24px rgba(18, 63, 140, 0.35); }
@@ -193,12 +189,8 @@ ion-modal.amodal .pc-foot ion-button.ion-focused { outline: 2px solid #123f8c; o
 
 /* Celular: hoja inferior (PanelModal); el pedido va en una tarjeta compacta dentro del cuerpo */
 @media (max-width: 719px) {
-  ion-modal.amodal.pc-modal { --height: auto; }
-  ion-modal.amodal.pc-modal .ion-page { height: auto; }
-  ion-modal.amodal.pc-modal .amodal-head { padding: 10px 12px 12px 20px; border-bottom: 1px solid #e5e8ef; }
-  ion-modal.amodal.pc-modal .amodal-title h2 { font-size: 20px; line-height: 28px; }
-  ion-modal.amodal.pc-modal .amodal-title p { font-size: 13px; line-height: 18px; }
-  ion-modal.amodal .pmodal-body.pc-body { gap: 18px; padding: 16px 20px 20px; }
+  ion-modal.amodal.pc-modal .amodal-head { padding: 24px 20px 14px; border-bottom: 1px solid #e5e8ef; }
+  ion-modal.amodal .pmodal-body.pc-body { gap: 18px; padding: 18px 20px; }
 
   .pc-mini { display: block; }
   .pc-sum.is-compact { padding: 16px; border-radius: 20px; }
@@ -223,9 +215,6 @@ ion-modal.amodal .pc-foot ion-button.ion-focused { outline: 2px solid #123f8c; o
   .pc-scan-icon { width: 40px; height: 40px; }
   .pc-camera { aspect-ratio: 4 / 3; }
 
-  /* Pie: principal arriba (52 px) y «Cancelar» abajo (48 px) */
-  ion-modal.amodal .pmodal-foot.pc-foot { padding: 14px 20px calc(14px + env(safe-area-inset-bottom)); }
-  ion-modal.amodal .pc-foot ion-button.pc-cancel { height: 48px; min-height: 48px; }
 }
 /* Si «Lector» y «Cámara» no caben lado a lado, se apilan */
 @media (max-width: 379px) {

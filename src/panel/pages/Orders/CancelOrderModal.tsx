@@ -1,9 +1,19 @@
 import { IonButton, IonIcon } from '@ionic/react';
-import { alertCircleOutline, chatbubbleEllipsesOutline, cubeOutline, notificationsOutline, trashOutline } from 'ionicons/icons';
-import { useEffect, useState } from 'react';
-import { AreaField } from '../../../components/Form';
+import {
+  alertCircleOutline,
+  arrowBack,
+  chatbubbleEllipsesOutline,
+  checkmark,
+  cubeOutline,
+  informationCircleOutline,
+  notificationsOutline,
+  sendOutline,
+  trashOutline,
+} from 'ionicons/icons';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import type { PickupOrder } from '../../../data/pickup';
 import { PanelModal, PanelModalCancel } from '../../../components/PanelModal';
+import './CancelOrderModal.css';
 
 type Choice = 'agotado' | 'cancelar';
 
@@ -17,12 +27,23 @@ interface Props {
   onCancel: (note: string) => void;
 }
 
+const OPTIONS: { id: Choice; icon: string; title: string; text: string }[] = [
+  { id: 'agotado', icon: cubeOutline, title: 'Se agotó un producto', text: 'El pedido sigue. El cliente elige otro producto o lo quita.' },
+  { id: 'cancelar', icon: chatbubbleEllipsesOutline, title: 'Cancelar el pedido', text: 'Por otro motivo. Las piezas apartadas vuelven al inventario.' },
+];
+// Atajos para escribir el motivo: solo rellenan el campo
+const QUICK = ['Cerramos temprano', 'Sin inventario', 'Se pidió por error'];
+const MAX_NOTE = 200;
+
 // Problema con un pedido que aún no se entrega: avisar que se agotó un producto o cancelarlo por otro motivo
 export function CancelOrderModal({ order, shortages, onClose, onShortage, onCancel }: Props) {
   const [choice, setChoice] = useState<Choice>('agotado');
   const [missing, setMissing] = useState<string[]>([]);
   const [note, setNote] = useState('');
   const [tried, setTried] = useState(false);
+  const noteId = useId();
+  const noteRef = useRef<HTMLTextAreaElement>(null);
+  const optionRefs = useRef<Record<Choice, HTMLButtonElement | null>>({ agotado: null, cancelar: null });
 
   useEffect(() => {
     if (!order) return;
@@ -49,68 +70,133 @@ export function CancelOrderModal({ order, shortages, onClose, onShortage, onCanc
     } else if (note.trim()) onCancel(note);
   };
 
+  // Opciones como radio: las flechas cambian la opción y mueven el foco
+  const onOptionKey = (e: KeyboardEvent) => {
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    e.preventDefault();
+    const next: Choice = choice === 'agotado' ? 'cancelar' : 'agotado';
+    setChoice(next);
+    optionRefs.current[next]?.focus();
+  };
+  // Respuesta rápida: reemplaza el motivo y deja el foco en el campo
+  const quick = (text: string) => {
+    setNote(text);
+    noteRef.current?.focus();
+  };
+
   return (
-    <PanelModal isOpen={!!order} onClose={onClose} dirty={dirty} size="form" title={order ? `Problema con ${order.folio}` : ''}>
+    <PanelModal
+      isOpen={!!order}
+      onClose={onClose}
+      dirty={dirty}
+      size="detail"
+      className="oc-modal"
+      icon={informationCircleOutline}
+      title={order ? <>Problema con <span className="oc-folio">{order.folio}</span></> : ''}
+      subtitle={order && <>Pedido de <strong>{order.customer.name}</strong></>}
+      onDidPresent={() => optionRefs.current[choice]?.focus()}
+    >
       {order && (
         <>
-          <div className="pmodal-body">
-            <p className="oc-lead">
-              Pedido de <strong>{order.customer.name}</strong>. Le avisaremos en su app.
-            </p>
-
-            <div className="oc-reasons" role="radiogroup" aria-label="Qué pasó">
-              <button type="button" role="radio" aria-checked={choice === 'agotado'} className={`oc-reason is-warn ${choice === 'agotado' ? 'is-active' : ''}`} onClick={() => setChoice('agotado')}>
-                <IonIcon icon={cubeOutline} />
-                <span>
-                  <strong>Se agotó un producto</strong>
-                  <small>El pedido sigue. El cliente elige otro producto o lo quita</small>
-                </span>
-              </button>
-              <button type="button" role="radio" aria-checked={choice === 'cancelar'} className={`oc-reason ${choice === 'cancelar' ? 'is-active' : ''}`} onClick={() => setChoice('cancelar')}>
-                <IonIcon icon={chatbubbleEllipsesOutline} />
-                <span>
-                  <strong>Cancelar el pedido</strong>
-                  <small>Por otro motivo. Las piezas apartadas vuelven al inventario</small>
-                </span>
-              </button>
+          <div className="pmodal-body oc-body">
+            <p className="oc-q" id={`${noteId}-q`}>¿Qué pasó?</p>
+            <div className="oc-options" role="radiogroup" aria-labelledby={`${noteId}-q`}>
+              {OPTIONS.map((o) => (
+                <button
+                  key={o.id}
+                  ref={(el) => {
+                    optionRefs.current[o.id] = el;
+                  }}
+                  type="button"
+                  role="radio"
+                  aria-checked={choice === o.id}
+                  tabIndex={choice === o.id ? 0 : -1}
+                  className={`oc-option is-${o.id} ${choice === o.id ? 'is-active' : ''}`}
+                  onClick={() => setChoice(o.id)}
+                  onKeyDown={onOptionKey}
+                >
+                  <span className="oc-option-icon" aria-hidden="true"><IonIcon icon={o.icon} /></span>
+                  <span className="oc-option-text">
+                    <strong>{o.title}</strong>
+                    <small>{o.text}</small>
+                  </span>
+                  <span className="oc-radio" aria-hidden="true" />
+                </button>
+              ))}
             </div>
 
             {choice === 'agotado' ? (
-              <fieldset className="oc-items">
-                <legend>¿Qué se agotó?</legend>
-                {order.items.map((i) => (
-                  <label key={i.productId} className={missing.includes(i.productId) ? 'is-on' : ''}>
-                    <input type="checkbox" checked={missing.includes(i.productId)} onChange={() => toggle(i.productId)} />
-                    <span><strong>{i.qty}</strong> {i.name}</span>
-                    {shortages.includes(i.productId) && <em>No alcanza</em>}
-                  </label>
-                ))}
-                {missingError && (
-                  <p className="oc-error"><IonIcon icon={alertCircleOutline} />Marca al menos un producto agotado.</p>
-                )}
-              </fieldset>
+              <>
+                <fieldset className="oc-items">
+                  <legend>¿Qué producto se agotó?</legend>
+                  {order.items.map((i) => {
+                    const on = missing.includes(i.productId);
+                    return (
+                      <label key={i.productId} className={`oc-item ${on ? 'is-on' : ''}`}>
+                        <input type="checkbox" checked={on} onChange={() => toggle(i.productId)} />
+                        <span className="oc-check" aria-hidden="true"><IonIcon icon={checkmark} /></span>
+                        <span className="oc-item-qty">{i.qty}×</span>
+                        <span className="oc-item-name">{i.name}</span>
+                        {on ? <em className="oc-out">Se agotó</em> : shortages.includes(i.productId) && <em className="oc-short">No alcanza</em>}
+                      </label>
+                    );
+                  })}
+                  {missingError && (
+                    <p className="oc-error" role="alert"><IonIcon icon={alertCircleOutline} aria-hidden="true" />Marca al menos un producto agotado.</p>
+                  )}
+                </fieldset>
+                <p className="oc-notice is-info">
+                  <IonIcon icon={notificationsOutline} aria-hidden="true" />
+                  <span>El pedido sigue en curso. Le avisaremos al cliente en su app para que elija otro producto o lo quite.</span>
+                </p>
+              </>
             ) : (
-              <AreaField
-                label="Motivo para el cliente"
-                placeholder="Ej. Hoy cerramos temprano por inventario."
-                maxLength={200}
-                value={note}
-                onChange={setNote}
-                error={noteError && 'Escribe el motivo.'}
-              />
+              <>
+                <div className="oc-note">
+                  <div className="oc-note-head">
+                    <label htmlFor={noteId}>Motivo para el cliente</label>
+                    <span className="oc-counter">{note.length} / {MAX_NOTE}</span>
+                  </div>
+                  <textarea
+                    ref={noteRef}
+                    id={noteId}
+                    className={noteError ? 'is-error' : ''}
+                    placeholder="Ej. Hoy cerramos temprano por inventario."
+                    maxLength={MAX_NOTE}
+                    rows={3}
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    aria-invalid={noteError || undefined}
+                    aria-describedby={noteError ? `${noteId}-err` : undefined}
+                  />
+                  {noteError && (
+                    <p className="oc-error" id={`${noteId}-err`} role="alert"><IonIcon icon={alertCircleOutline} aria-hidden="true" />Escribe el motivo.</p>
+                  )}
+                  <div className="oc-quick" role="group" aria-label="Respuestas rápidas">
+                    {QUICK.map((q) => (
+                      <button key={q} type="button" onClick={() => quick(q)}>{q}</button>
+                    ))}
+                  </div>
+                </div>
+                <p className="oc-notice is-warn">
+                  <IonIcon icon={informationCircleOutline} aria-hidden="true" />
+                  <span>Le avisaremos al cliente en su app con este motivo. Las piezas apartadas vuelven al inventario.</span>
+                </p>
+              </>
             )}
           </div>
-          <div className="pmodal-foot">
-            <PanelModalCancel className="btn-lg">
+          <div className="pmodal-foot oc-foot">
+            <PanelModalCancel className="oc-back">
+              <IonIcon slot="start" icon={arrowBack} />
               Volver
             </PanelModalCancel>
             {choice === 'agotado' ? (
-              <IonButton className="btn-lg" onClick={confirm}>
-                <IonIcon slot="start" icon={notificationsOutline} />
+              <IonButton className="oc-go is-notify" disabled={!missing.length} onClick={confirm}>
+                <IonIcon slot="start" icon={sendOutline} />
                 {order.issue ? 'Actualizar aviso' : 'Avisar al cliente'}
               </IonButton>
             ) : (
-              <IonButton color="danger" className="btn-lg" onClick={confirm}>
+              <IonButton className="oc-go is-cancel" onClick={confirm}>
                 <IonIcon slot="start" icon={trashOutline} />
                 Cancelar pedido
               </IonButton>

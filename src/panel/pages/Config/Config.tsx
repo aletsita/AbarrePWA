@@ -159,7 +159,7 @@ export default function Config() {
                             <strong>{u.name}{self && <span className="muted"> (tú)</span>}</strong>
                           </span>
                         </td>
-                        <td data-label="Correo">{u.email}</td>
+                        <td data-label="Correo">{u.email || <span className="muted">Sin correo</span>}</td>
                         <td data-label="Rol">
                           <select
                             className="fselect"

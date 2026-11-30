@@ -70,7 +70,7 @@ export function CreditPaymentModal({ customer, onClose }: { customer?: Customer;
   const resultTone = settles ? 'is-done' : valid ? 'is-calc' : 'is-idle';
 
   return (
-    <PanelModal isOpen={!!customer} onClose={onClose} dirty={dirty} discardTitle="¿Descartar este abono?" size="form" title="Registrar abono" className="is-abono">
+    <PanelModal isOpen={!!customer} onClose={onClose} dirty={dirty} discardTitle="¿Descartar este abono?" size="wide" title="Registrar abono" className="is-abono">
       <form
         onSubmit={(e) => {
           e.preventDefault();

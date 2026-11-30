@@ -10,9 +10,10 @@ import {
   trendingDownOutline,
   walletOutline,
 } from 'ionicons/icons';
-import { useState, type KeyboardEvent } from 'react';
+import { useRef, useState, type KeyboardEvent } from 'react';
 import { BrandMark } from '../../../components/Brand';
 import { IsotipoMark } from '../../../components/IsotipoMark';
+import { PAGE_SIZE, Pager, usePaged } from '../../../components/Pager';
 import { StatCard } from '../../../components/StatCard';
 import { SyncBadge } from '../../../components/SyncBadge';
 import { useApp, type ProductView } from '../../../context/AppContext';
@@ -63,6 +64,10 @@ export default function Inventory() {
   const list = products.filter(
     (p) => (!q || normalize(p.name).includes(q) || p.barcode.includes(q)) && match(p, filter) && (!category || p.category === category),
   );
+  // Paginado: al cambiar la búsqueda, el filtro o la categoría se vuelve a la primera página
+  const card = useRef<HTMLElement>(null);
+  const { shown, ...paged } = usePaged(list, `${query}|${filter}|${category}`);
+  const current = paged.page;
   const value = products.reduce((n, p) => n + p.stock * p.cost, 0);
   const pendingCount = count('pendientes');
   const toggle = (f: Filter) => setFilter((cur) => (cur === f ? 'todos' : f));
@@ -159,7 +164,7 @@ export default function Inventory() {
             </label>
           </div>
 
-          <section className="inv-card">
+          <section className="inv-card" ref={card}>
             {ready && list.length === 0 ? (
               <div className="inv-empty">
                 <BrandMark size={72} className="inv-empty-mark" />
@@ -194,11 +199,11 @@ export default function Inventory() {
                             <td className="is-end" />
                           </tr>
                         ))
-                      : list.map((p) => {
+                      : shown.map((p) => {
                           const level = stockLevel(p);
                           const margin = marginOf(p);
                           return (
-                            <tr key={p.id} className={`inv-row ${p.sync ? 'is-unsynced' : ''}`} tabIndex={0}
+                            <tr key={p.id} className={`inv-row is-${level} ${p.sync ? 'is-unsynced' : ''}`} tabIndex={0}
                               onClick={() => setEditing(p)} onKeyDown={(e) => onRowKey(e, p)}>
                               <td className="is-main">
                                 <span className="cell-product">
@@ -239,7 +244,11 @@ export default function Inventory() {
                 </table>
                 {ready && (
                   <div className="inv-foot">
-                    <span>Mostrando {list.length} de {products.length} productos</span>
+                    <span>
+                      Mostrando {list.length ? `${current * PAGE_SIZE + 1}–${current * PAGE_SIZE + shown.length}` : 0} de {list.length}
+                      {' '}productos{list.length !== products.length && ` · ${products.length} en total`}
+                    </span>
+                    <Pager paged={paged} noun="productos" scrollTo={card} bare />
                     <span className="inv-legend"><i aria-hidden="true" />Margen menor a {Math.round(LOW_MARGIN * 100)} %</span>
                   </div>
                 )}
