@@ -46,15 +46,48 @@ ion-modal.pm-modal .pmodal-body.pm-body { background: var(--ab-gris-100); }
   .pm-top-fields { width: 100%; }
 }
 
-/* «Escanear» dentro del campo del código, a la derecha */
-.pm-barcode .fld-box { padding-right: 4px; }
-.pm-barcode .fld-adorn { display: flex; }
-.pm-scan { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 var(--ab-espacio-3); border: 0; border-radius: var(--ab-radio-sm); background: var(--ab-azul-500); color: var(--ab-blanco); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-.pm-scan:hover { background: var(--ab-azul-600); }
-.pm-scan ion-icon { font-size: 18px; }
-/* El botón mide 38 px dentro del campo de 46; su área táctil llega a 44 */
-.pm-scan { position: relative; }
-.pm-scan::after { content: ''; position: absolute; inset: -3px 0; }
+/* Código de barras: campo flexible y «Buscar» a la derecha (abajo y a todo el ancho en celular) */
+.pm-code-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: start; min-width: 0; }
+/* La etiqueta del campo mide 20 px más 6 de separación: el botón queda a la altura de la caja */
+.pm-find { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; margin-top: 26px; padding: 0 18px; border: 0; border-radius: 14px; background: #123f8c; color: #fff; font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background 0.15s; }
+.pm-find:hover:not(:disabled) { background: #0e3370; }
+.pm-find:disabled { opacity: 0.5; cursor: not-allowed; }
+.pm-find:focus-visible, .pm-find-retry:focus-visible { outline: 2px solid #123f8c; outline-offset: 2px; }
+.pm-find ion-icon { font-size: 18px; }
+.pm-find ion-spinner { width: 18px; height: 18px; color: #fff; }
+
+.pm-find-status { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin: 8px 0 0; padding: 8px 12px; border-radius: 12px; font-size: 13px; font-weight: 500; line-height: 18px; }
+.pm-find-status ion-icon { flex: none; font-size: 18px; }
+.pm-find-status.is-encontrado { background: #e3f3e8; color: #166534; }
+.pm-find-status.is-no-encontrado { background: #fff4d6; color: #7a4b00; }
+.pm-find-status.is-error { background: #fde8e8; color: #b3261e; }
+.pm-find-retry { position: relative; flex: none; margin-left: auto; padding: 0 4px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+/* El texto mide 18 px; su área táctil llega a 44 */
+.pm-find-retry::after { content: ''; position: absolute; inset: -13px -4px; }
+
+/* Etiqueta «Autocompletado»: debajo del nombre y sobre la foto; se quita al editar */
+.pm-photo { position: relative; min-width: 0; }
+.pm-auto-tag { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; background: #e8eef8; color: #123f8c; font-size: 11px; font-weight: 600; line-height: 1; white-space: nowrap; pointer-events: none; }
+.pm-photo > .pm-auto-tag { position: absolute; bottom: 6px; left: 6px; }
+
+/* Esqueleto mientras busca: los campos que se van a llenar brillan suave y no se editan */
+.pm-filling .fld-box { position: relative; overflow: hidden; }
+/* La foto usa el aviso «Buscando…» del propio selector */
+.pm-filling .fld-box::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, #eef1f6 25%, #f7f8fb 50%, #eef1f6 75%); background-size: 200% 100%; animation: pm-shimmer 1.2s linear infinite; pointer-events: none; }
+@keyframes pm-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pm-filling .fld-box::after { animation: none; }
+}
+
+@media (max-width: 719px) {
+  .pm-code-row { grid-template-columns: minmax(0, 1fr); row-gap: 10px; }
+  .pm-find { width: 100%; height: 52px; margin-top: 0; }
+  .pm-find-status { margin-top: 0; }
+  .pm-code-row .pm-barcode input { font-size: 16px; }
+}
 
 .pm-saletype { display: flex; flex-direction: column; gap: var(--ab-espacio-2); }
 

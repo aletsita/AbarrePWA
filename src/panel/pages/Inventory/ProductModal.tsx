@@ -3,15 +3,18 @@ import { IonButton, IonIcon, IonSpinner } from '@ionic/react';
 import {
   arrowDown,
   arrowForward,
+  alertCircleOutline,
   arrowUp,
   barcodeOutline,
   checkmark,
+  checkmarkCircle,
   constructOutline,
   eyeOutline,
+  informationCircleOutline,
   phonePortraitOutline,
   pricetagOutline,
   pricetagsOutline,
-  scanOutline,
+  searchOutline,
   swapVerticalOutline,
   saveOutline,
   sparklesOutline,
@@ -31,6 +34,8 @@ import { generateInternalEan13 } from '../../../domain/ean13';
 import { PanelModal } from '../../../components/PanelModal';
 import './ProductModal.css';
 import { useAviso } from '../../../components/Aviso';
+import { canSearchBarcode, cleanBarcode, isSearchableBarcode, useProductAutofill } from '../../../hooks/useProductAutofill';
+import { readPhoto } from '../../../lib/photo';
 
 const MOVE_ICON: Record<MovementType, string> = { venta: arrowDown, entrada: arrowUp, ajuste: constructOutline, alta: sparklesOutline };
 const MOVE_LABEL: Record<MovementType, string> = { venta: 'Venta', entrada: 'Entrada', ajuste: 'Ajuste', alta: 'Alta' };
@@ -81,6 +86,16 @@ export function ProductModal({ isOpen, product, barcode, onClose, onSaved }: Pro
   const initial = useRef('');
   // Texto de los campos numéricos tal como se escribe ("14." no debe volverse 14 a medio teclear)
   const [nums, setNums] = useState({ cost: '', price: '', stock: '', minStock: '' });
+  // Búsqueda del código en la base pública de productos, la misma que usa la app móvil al escanear
+  const finder = useProductAutofill();
+  // Lo que llenó la búsqueda y nadie ha tocado: lleva la etiqueta «Autocompletado»
+  const [auto, setAuto] = useState<{ name?: string; photo?: string }>({});
+  // Último código que se buscó solo; si el código cambia, se vuelve a evaluar
+  const autoTried = useRef('');
+  const nameInput = useRef<HTMLInputElement>(null);
+  const priceInput = useRef<HTMLInputElement>(null);
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
 
   useEffect(() => {
     setNums({
@@ -110,6 +125,13 @@ export function ProductModal({ isOpen, product, barcode, onClose, onSaved }: Pro
       setIsNew(true);
       setStep('codigo');
     }
+  }, [isOpen, product, barcode]);
+
+  // Cada vez que se abre o se cierra, la búsqueda empieza de cero (sin respuestas guardadas ni etiquetas)
+  useEffect(() => {
+    finder.reset();
+    setAuto({});
+    autoTried.current = '';
   }, [isOpen, product, barcode]);
 
   const start = (p: Product) => {
@@ -168,6 +190,81 @@ export function ProductModal({ isOpen, product, barcode, onClose, onSaved }: Pro
   const valid = !errors.name && !errors.price && !errors.barcode;
   const margin = draft.price - draft.cost;
   const dirty = step === 'form' && canEdit && JSON.stringify(draft) !== initial.current;
+
+  // Busca el código y llena solo los campos vacíos, con el mismo mapeo que la app móvil: el nombre sugerido
+  // (nombre, marca y presentación) y la foto. Precio, costo y existencia siempre los captura la persona.
+  const findCode = async (raw: string) => {
+    const c = cleanBarcode(raw);
+    autoTried.current = c;
+    const r = await finder.search(c);
+    if (!r || r.status !== 'listo') return;
+    const filled: { name?: string } = {};
+    if (!draftRef.current.name.trim()) {
+      filled.name = r.draft.name;
+      set('name', r.draft.name);
+    }
+    setAuto(filled);
+    const image = r.draft.image;
+    if (image && !draftRef.current.photo) {
+      readPhoto(new File([image], 'foto', { type: image.type }))
+        .then((photo) => {
+          if (cleanBarcode(draftRef.current.barcode) !== c || draftRef.current.photo) return;
+          set('photo', photo);
+          setAuto((a) => ({ ...a, photo }));
+        })
+        .catch(() => undefined);
+    }
+    // El foco pasa al primer dato obligatorio que falta (casi siempre el precio), salvo que la persona ya esté escribiendo en otro campo
+    requestAnimationFrame(() => {
+      const active = document.activeElement;
+      if (active && active !== barcodeInput.current && active.matches('input, textarea, select')) return;
+      const d = draftRef.current;
+      // El nombre recién puesto puede no estar todavía en `draftRef`
+      (!d.name.trim() && !filled.name ? nameInput.current : !(d.price > 0) ? priceInput.current : null)?.focus();
+    });
+  };
+
+  // Un código comercial completo se busca solo tras 400 ms sin escribir, una vez por código.
+  // Si el código ya es de otro producto, manda el aviso de siempre y no se busca.
+  useEffect(() => {
+    if (!isOpen || step !== 'form' || !isNew || !canEdit) return;
+    const c = cleanBarcode(draft.barcode);
+    if (!isSearchableBarcode(c) || c === autoTried.current || findByBarcode(draft.barcode)) return;
+    const t = setTimeout(() => void findCode(c), 400);
+    return () => clearTimeout(t);
+  }, [isOpen, step, isNew, draft.barcode]);
+
+  // Si cambia el código: se cancela lo que estaba buscando y se quita lo que trajo la búsqueda anterior
+  // y nadie tocó; lo escrito a mano se queda
+  useEffect(() => {
+    if (!finder.code || cleanBarcode(draft.barcode) === finder.code) return;
+    finder.cancel();
+    setDraft((d) => {
+      const next = { ...d };
+      if (auto.name !== undefined && d.name === auto.name) next.name = '';
+      if (auto.photo !== undefined && d.photo === auto.photo) delete next.photo;
+      return next;
+    });
+    setAuto({});
+  }, [draft.barcode]);
+
+  // Al editar un campo autocompletado, pierde la etiqueta
+  useEffect(() => {
+    if (auto.name !== undefined && draft.name !== auto.name) setAuto((a) => ({ ...a, name: undefined }));
+    if (auto.photo !== undefined && draft.photo !== auto.photo) setAuto((a) => ({ ...a, photo: undefined }));
+  }, [draft.name, draft.photo]);
+
+  const searching = finder.status === 'buscando';
+  const canFind = canEdit && canSearchBarcode(draft.barcode) && !dupOther && !searching;
+  // Mientras busca, los campos que va a llenar (los vacíos) se ven como esqueleto y no se editan
+  const fillingName = searching && !draft.name.trim();
+  const fillingPhoto = searching && !draft.photo;
+  const FIND_TEXT = {
+    encontrado: 'Producto encontrado',
+    'no-encontrado': 'No encontramos este código. Llena los datos a mano.',
+    error: 'No pudimos buscar ahora.',
+  } as const;
+  const findText = finder.status === 'encontrado' || finder.status === 'no-encontrado' || finder.status === 'error' ? FIND_TEXT[finder.status] : '';
 
   // Cancelar cierra como la X: con cambios sin guardar, PanelModal pregunta antes (al guardar o borrar se cierra sin preguntar)
   const close = () => void modal.current?.dismiss(undefined, 'cancel');
@@ -371,11 +468,19 @@ export function ProductModal({ isOpen, product, barcode, onClose, onSaved }: Pro
               <div className="pm-col">
                 <FormSection title="Datos del producto" icon={pricetagsOutline}>
                   <div className="pm-top is-wide">
-                    <PhotoPicker value={draft.photo} onChange={(photo) => set('photo', photo)} busy={uploading ? 'Subiendo…' : undefined} withButton />
+                    <div className={`pm-photo ${fillingPhoto ? 'is-filling' : ''}`}>
+                      <PhotoPicker value={draft.photo} onChange={(photo) => set('photo', photo)} busy={uploading ? 'Subiendo…' : fillingPhoto ? 'Buscando…' : undefined} withButton />
+                      {auto.photo !== undefined && <span className="pm-auto-tag">Autocompletado</span>}
+                    </div>
                     <div className="pm-top-fields">
                       <TextField
+                        className={fillingName ? 'pm-filling' : undefined}
                         label="Nombre del producto"
                         placeholder="Ej. Café Legal 200 g"
+                        inputRef={nameInput}
+                        readOnly={fillingName}
+                        aria-busy={fillingName || undefined}
+                        hint={auto.name !== undefined ? <span className="pm-auto-tag">Autocompletado</span> : undefined}
                         value={draft.name}
                         error={tried && errors.name}
                         onChange={(v) => set('name', v)}
@@ -387,28 +492,45 @@ export function ProductModal({ isOpen, product, barcode, onClose, onSaved }: Pro
                     </div>
                   </div>
 
-                  <TextField
-                    className="is-wide pm-barcode"
-                    label="Código de barras"
-                    icon={barcodeOutline}
-                    inputMode="numeric"
-                    inputRef={barcodeInput}
-                    value={draft.barcode}
-                    error={tried || dupOther ? errors.barcode : undefined}
-                    onChange={(v) => set('barcode', v.replace(/\s/g, ''))}
-                    suffix={
-                      // El lector de códigos escribe donde está el cursor: «Escanear» deja el campo listo para leer
-                      <button
-                        type="button"
-                        className="pm-scan"
-                        onClick={() => barcodeInput.current?.select()}
-                        title="Pasa el producto por el lector de códigos"
-                      >
-                        <IonIcon icon={scanOutline} aria-hidden="true" />
-                        Escanear
-                      </button>
-                    }
-                  />
+                  {/* Código de barras con «Buscar»: trae el nombre y la foto como la app móvil al escanear */}
+                  <div className="is-wide pm-code-row">
+                    <TextField
+                      className="pm-barcode"
+                      label="Código de barras"
+                      icon={barcodeOutline}
+                      inputMode="numeric"
+                      inputRef={barcodeInput}
+                      value={draft.barcode}
+                      error={tried || dupOther ? errors.barcode : undefined}
+                      onChange={(v) => set('barcode', v.replace(/\s/g, ''))}
+                      onKeyDown={(e) => {
+                        if (e.key !== 'Enter') return;
+                        e.preventDefault();
+                        if (canFind) void findCode(draft.barcode);
+                      }}
+                    />
+                    <button type="button" className="pm-find" disabled={!canFind} onClick={() => void findCode(draft.barcode)}>
+                      {searching ? <IonSpinner name="crescent" aria-hidden="true" /> : <IonIcon icon={searchOutline} aria-hidden="true" />}
+                      {searching ? 'Buscando…' : 'Buscar'}
+                    </button>
+                    {findText && (
+                      <p className={`pm-find-status is-${finder.status}`}>
+                        <IonIcon
+                          icon={finder.status === 'encontrado' ? checkmarkCircle : finder.status === 'error' ? alertCircleOutline : informationCircleOutline}
+                          aria-hidden="true"
+                        />
+                        <span>{findText}</span>
+                        {finder.status === 'error' && (
+                          <button type="button" className="pm-find-retry" onClick={() => void findCode(finder.code)}>
+                            Reintentar
+                          </button>
+                        )}
+                      </p>
+                    )}
+                    <span className="sr-only" aria-live="polite">
+                      {finder.status === 'no-encontrado' ? 'No encontramos este código' : findText}
+                    </span>
+                  </div>
 
                   <div className="is-wide pm-saletype">
                     <span className="fld-label">Se vende por</span>
@@ -424,6 +546,7 @@ export function ProductModal({ isOpen, product, barcode, onClose, onSaved }: Pro
                 <FormSection title="Precio e inventario" icon={pricetagOutline}>
                   <MoneyField label="Precio de compra" hint="Lo que te cuesta" value={nums.cost} onChange={(v) => setNum('cost', v)} />
                   <MoneyField
+                    inputRef={priceInput}
                     label={weighed ? 'Precio de venta por kg' : 'Precio de venta'}
                     hint="Lo que cobras"
                     value={nums.price}
