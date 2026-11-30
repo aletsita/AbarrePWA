@@ -12,7 +12,8 @@ import {
   storefrontOutline,
   trendingUpOutline,
 } from 'ionicons/icons';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
+import { Pager, usePaged } from '../../../components/Pager';
 import { EmptyState } from '../../../components/EmptyState';
 import { IsotipoMark } from '../../../components/IsotipoMark';
 import { METHOD_ICON, SaleDetail } from './SaleDetail';
@@ -116,15 +117,22 @@ export default function Sales() {
   const unsynced = list.filter((s) => s.pending).length;
   const employees = [...new Set([...users.map((u) => u.name), ...sales.map((s) => s.employee)])].filter(Boolean);
 
-  // Ventas agrupadas por día (la lista ya va de la más nueva a la más vieja)
-  const days: { key: string; sales: Sale[]; total: number }[] = [];
+  // Paginado: 15 ventas por página; al cambiar el periodo o un filtro vuelve a la primera
+  const listTop = useRef<HTMLElement>(null);
+  const { shown, ...paged } = usePaged(list, `${range}|${method}|${employee}|${origin}`);
+  // Resumen de cada día con todas sus ventas, aunque el día quede repartido entre dos páginas
+  const dayTotals = new Map<string, { count: number; total: number }>();
   for (const s of list) {
+    const t = dayTotals.get(dayKey(s.date)) ?? { count: 0, total: 0 };
+    dayTotals.set(dayKey(s.date), { count: t.count + 1, total: t.total + s.total });
+  }
+  // Ventas de esta página agrupadas por día (la lista ya va de la más nueva a la más vieja)
+  const days: { key: string; sales: Sale[]; total: number }[] = [];
+  for (const s of shown) {
     const key = dayKey(s.date);
     const last = days[days.length - 1];
-    if (last?.key === key) {
-      last.sales.push(s);
-      last.total += s.total;
-    } else days.push({ key, sales: [s], total: s.total });
+    if (last?.key === key) last.sales.push(s);
+    else days.push({ key, sales: [s], total: dayTotals.get(key)!.total });
   }
 
   const clear = () => {
@@ -141,7 +149,7 @@ export default function Sales() {
   };
   const daySum = (d: (typeof days)[number]) => (
     <span className="sales-day-sum">
-      {plural(d.sales.length, 'venta', 'ventas')} · <strong className="money">{money(d.total)}</strong>
+      {plural(dayTotals.get(d.key)!.count, 'venta', 'ventas')} · <strong className="money">{money(d.total)}</strong>
     </span>
   );
 
@@ -227,7 +235,7 @@ export default function Sales() {
             </p>
           )}
 
-          <section className="sales-card" aria-label="Lista de ventas">
+          <section className="sales-card" aria-label="Lista de ventas" ref={listTop}>
             {list.length === 0 ? (
               sales.length === 0 ? (
                 <EmptyState art="cart" title="Aún no hay ventas" text="Las ventas que cobres en la caja aparecen aquí, también sin conexión." />
@@ -342,6 +350,7 @@ export default function Sales() {
                     </section>
                   ))}
                 </div>
+                <Pager paged={paged} noun="ventas" scrollTo={listTop} />
               </>
             )}
           </section>

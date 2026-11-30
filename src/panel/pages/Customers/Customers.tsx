@@ -16,7 +16,8 @@ import {
   peopleOutline,
   walletOutline,
 } from 'ionicons/icons';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Pager, usePaged } from '../../../components/Pager';
 import { EmptyState } from '../../../components/EmptyState';
 import { IsotipoMark } from '../../../components/IsotipoMark';
 import { StatCard } from '../../../components/StatCard';
@@ -64,6 +65,9 @@ const moveTitle = (m: CreditMovement) => {
 function CustomerDetail({ customer, onClose, onEdit, onPay }: { customer?: Customer; onClose: () => void; onEdit: () => void; onPay: () => void }) {
   const { creditMovements, sales } = useApp();
   const moves = customer ? creditMovements.filter((m) => m.customerId === customer.id) : [];
+  // Movimientos de 15 en 15; al abrir otro cliente vuelve a la primera página
+  const movesTop = useRef<HTMLElement>(null);
+  const { shown: shownMoves, ...movesPaged } = usePaged(moves, customer?.id);
   const bought = customer ? sales.filter((s) => s.customerId === customer.id) : [];
   const used = customer ? creditUsed(customer) : 0;
   const owes = !!customer && customer.balance > 0;
@@ -145,7 +149,7 @@ function CustomerDetail({ customer, onClose, onEdit, onPay }: { customer?: Custo
               </ul>
             </div>
 
-            <section className="cu-history" aria-labelledby="cu-moves-title">
+            <section className="cu-history" aria-labelledby="cu-moves-title" ref={movesTop}>
               <div className="cu-history-head">
                 <h3 id="cu-moves-title">Movimientos de crédito</h3>
                 {moves.length > 0 && (
@@ -160,7 +164,7 @@ function CustomerDetail({ customer, onClose, onEdit, onPay }: { customer?: Custo
                 </div>
               ) : (
                 <ul className="cu-moves">
-                  {moves.map((m) => (
+                  {shownMoves.map((m) => (
                     <li key={m.id} className={m.type === 'cargo' ? 'is-charge' : 'is-payment'}>
                       <span className="cu-move-icon">
                         <IonIcon icon={m.type === 'cargo' ? arrowUpCircleOutline : arrowDownCircleOutline} aria-hidden="true" />
@@ -179,6 +183,7 @@ function CustomerDetail({ customer, onClose, onEdit, onPay }: { customer?: Custo
                   ))}
                 </ul>
               )}
+              <Pager paged={movesPaged} noun="movimientos" scrollTo={movesTop} className="cu-pager" />
             </section>
           </div>
           <div className="pmodal-foot cu-foot">
@@ -253,6 +258,9 @@ export default function Customers() {
   const list = customers
     .filter((c) => (!q || normalize(c.name).includes(q) || c.phone.includes(query.trim())) && match(c, filter))
     .sort((a, b) => b.balance - a.balance || a.name.localeCompare(b.name));
+  // Paginado: 15 clientes por página; al buscar o filtrar vuelve a la primera
+  const listTop = useRef<HTMLElement>(null);
+  const { shown, ...paged } = usePaged(list, `${query}|${filter}`);
   const owed = customers.reduce((n, c) => n + c.balance, 0);
   const available = customers.reduce((n, c) => n + availableCredit(c), 0);
   const owing = count('con-deuda');
@@ -340,7 +348,7 @@ export default function Customers() {
           </div>
           <p className="sr-only" aria-live="polite">{announce}</p>
 
-          <section className="cl-card" aria-label="Lista de clientes">
+          <section className="cl-card" aria-label="Lista de clientes" ref={listTop}>
             {list.length === 0 ? (
               customers.length === 0 ? (
                 <EmptyState art="cart" title="Aún no hay clientes" text="Da de alta a quien te compra fiado para llevar su cuenta." />
@@ -372,7 +380,7 @@ export default function Customers() {
                     </tr>
                   </thead>
                   <tbody>
-                    {list.map((c) => (
+                    {shown.map((c) => (
                       <tr key={c.id} className="cl-row" tabIndex={0} onClick={() => setDetailId(c.id)} onKeyDown={openKey(c)}>
                         <td>
                           <span className="cl-who">
@@ -397,7 +405,7 @@ export default function Customers() {
 
                 {/* Tablet y celular: tarjetas */}
                 <ul className="cl-cards">
-                  {list.map((c) => (
+                  {shown.map((c) => (
                     <li key={c.id}>
                       <div className="cl-item" role="button" tabIndex={0} aria-label={`Ver a ${c.name}`} onClick={() => setDetailId(c.id)} onKeyDown={openKey(c)}>
                         <span className="cl-who">
@@ -424,6 +432,7 @@ export default function Customers() {
                     </li>
                   ))}
                 </ul>
+                <Pager paged={paged} noun="clientes" scrollTo={listTop} />
               </>
             )}
           </section>

@@ -16,7 +16,8 @@ import {
   timeOutline,
   warningOutline,
 } from 'ionicons/icons';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { Pager, usePaged } from '../../../components/Pager';
 import { EmptyState } from '../../../components/EmptyState';
 import { useApp } from '../../../context/AppContext';
 import { initials, isToday, money, time } from '../../../data/models';
@@ -103,6 +104,9 @@ export default function Orders() {
   const active = orders.filter((o) => ACTIVE_STATUSES.includes(o.status));
   const delivered = history('entregado');
   const cancelled = history('cancelado');
+  // Entregados y cancelados de 15 en 15; al cambiar de pestaña vuelve a la primera página
+  const historyTop = useRef<HTMLElement>(null);
+  const { shown: shownHistory, ...historyPaged } = usePaged(view === 'entregado' ? delivered : view === 'cancelado' ? cancelled : [], view);
   const open = orders.find((o) => o.id === openId);
 
   // Existencia que hoy le falta a un pedido (por ejemplo, si se vendió en mostrador después)
@@ -385,7 +389,7 @@ export default function Orders() {
               )}
             </>
           ) : (
-            <section className="pcard">
+            <section className="pcard" ref={historyTop}>
               {(view === 'entregado' ? delivered : cancelled).length === 0 ? (
                 <EmptyState
                   art="cart"
@@ -394,7 +398,7 @@ export default function Orders() {
                 />
               ) : (
                 <ul className="ord-list">
-                  {(view === 'entregado' ? delivered : cancelled).map((o) => (
+                  {shownHistory.map((o) => (
                     <li key={o.id} className="ord-row">
                       <button type="button" className="ord-row-main" onClick={() => setOpenId(o.id)}>
                         <span className="ord-row-folio">{o.folio}</span>
@@ -411,6 +415,7 @@ export default function Orders() {
                   ))}
                 </ul>
               )}
+              <Pager paged={historyPaged} noun="pedidos" scrollTo={historyTop} />
             </section>
           )}
         </div>

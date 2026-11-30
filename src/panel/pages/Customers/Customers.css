@@ -332,3 +332,6 @@ ion-button.cl-pay.ion-focused { outline: 2px solid #123f8c; outline-offset: 2px;
   .cl-filter { align-self: stretch; }
   .cl-cards { padding: 10px; }
 }
+
+/* Paginado de los movimientos: alineado con la lista, sin margen propio */
+.cu-history .pager.cu-pager { margin-top: 12px; padding: 12px 0 0; }
