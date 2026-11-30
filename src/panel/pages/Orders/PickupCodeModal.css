@@ -189,7 +189,7 @@ ion-modal.amodal .pc-foot ion-button.ion-focused { outline: 2px solid #123f8c; o
 
 /* Celular: hoja inferior (PanelModal); el pedido va en una tarjeta compacta dentro del cuerpo */
 @media (max-width: 719px) {
-  ion-modal.amodal.pc-modal .amodal-head { padding: 14px 20px; border-bottom: 1px solid #e5e8ef; }
+  ion-modal.amodal.pc-modal .amodal-head { padding: 24px 20px 14px; border-bottom: 1px solid #e5e8ef; }
   ion-modal.amodal .pmodal-body.pc-body { gap: 18px; padding: 18px 20px; }
 
   .pc-mini { display: block; }

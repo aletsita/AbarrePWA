@@ -101,10 +101,26 @@ ion-modal.amodal .pmodal-foot .amodal-start { margin-right: auto; }
   /* En celular el panel lateral no se muestra: la pantalla pone su resumen dentro del cuerpo */
   ion-modal.amodal.has-aside .amodal-aside { display: none; }
   ion-modal.amodal.has-aside .amodal-split, ion-modal.amodal.has-aside .amodal-main { display: contents; }
-  /* Asa decorativa (no hay gesto de arrastre) */
-  ion-modal.amodal .amodal-grip { display: block; flex: none; width: 40px; height: 4px; margin: 10px auto 0; border-radius: 999px; background: #d9dee8; }
+  /* Asa: zona de arrastre de 44 px a todo el ancho con la barra de 40 × 4 centrada arriba */
+  ion-modal.amodal .amodal-grip { position: relative; z-index: 3; display: flex; justify-content: center; flex: none; height: 24px; padding-top: 10px; box-sizing: border-box; margin-bottom: -20px; cursor: grab; touch-action: none; outline: none; }
+  ion-modal.amodal .amodal-grip-bar { width: 40px; height: 4px; border-radius: 999px; background: #d9dee8; }
+  ion-modal.amodal .amodal-grip:focus-visible .amodal-grip-bar { outline: 2px solid #123f8c; outline-offset: 4px; }
+  /* El encabezado también arrastra (la X sigue siendo un botón); el cuerpo conserva su scroll */
+  ion-modal.amodal .amodal-head { touch-action: none; }
+  /* Mientras se arrastra: sin transiciones ni selección de texto */
+  ion-modal.amodal.is-dragging { -webkit-user-select: none; user-select: none; }
+  ion-modal.amodal.is-dragging .amodal-grip { cursor: grabbing; }
 
-  .amodal-head { gap: 12px; padding: 14px 20px; }
+  /* Pantalla completa: 100dvh, sin esquinas ni fondo oscuro, respetando la muesca del teléfono */
+  ion-modal.amodal.is-sheet-full {
+    --height: calc(100dvh - var(--kb)) !important;
+    --max-height: calc(100dvh - var(--kb)) !important;
+    --border-radius: 0 !important;
+    --backdrop-opacity: 0;
+  }
+  ion-modal.amodal.is-sheet-full .ion-page { box-sizing: border-box; height: calc(100dvh - var(--kb)) !important; max-height: none; padding-top: env(safe-area-inset-top); }
+
+  .amodal-head { gap: 12px; padding: 24px 20px 14px; }
   .amodal-title h1 { font-size: 20px; line-height: 28px; }
   .amodal-title p { font-size: 13px; line-height: 18px; }
   ion-modal.amodal .pmodal-body { padding: 18px 20px; }

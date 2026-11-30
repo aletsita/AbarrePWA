@@ -4,7 +4,6 @@ import {
   IonFooter,
   IonIcon,
   IonPage,
-  useIonRouter,
   useIonViewDidEnter,
   useIonViewWillLeave,
 } from '@ionic/react';
@@ -12,21 +11,20 @@ import {
   add,
   alertCircleOutline,
   cashOutline,
+  checkmark,
   closeCircleOutline,
   createOutline,
-  linkOutline,
   personAddOutline,
   personOutline,
   phonePortraitOutline,
   remove,
   scaleOutline,
+  scanOutline,
   trashOutline,
-  trendingUpOutline,
 } from 'ionicons/icons';
 import { useMemo, useRef, useState } from 'react';
 import { useAppAlert } from '../../../components/AppAlert';
 import { BarcodeSearch, type BarcodeSearchHandle } from '../../../components/BarcodeSearch';
-import { BrandMark } from '../../../components/Brand';
 import { IsotipoMark } from '../../../components/IsotipoMark';
 import { ProductThumb } from '../../../components/ProductThumb';
 import { useApp, type ProductView } from '../../../context/AppContext';
@@ -34,7 +32,6 @@ import { availableCredit, money, type Product } from '../../../data/models';
 import { availableLabel, clampToAvailable, piecesLabel } from '../../../domain/stock';
 import { isWeighed, lineTotal, qtyText, roundQty } from '../../../domain/weight';
 import { WeightModal } from '../../../components/WeightModal';
-import { ago, useNow } from '../../../hooks/useNow';
 import { PanelHeader } from '../../components/PanelHeader';
 import { PromptModal } from '../../components/PromptModal';
 import { CustomerPicker } from '../Customers/CustomerPicker';
@@ -43,45 +40,8 @@ import { CheckoutModal } from './CheckoutModal';
 import './Register.css';
 import { useAviso } from '../../../components/Aviso';
 
-// Atajos de «Más vendidos»: dos filas de 4 en escritorio
-const QUICK_PICKS = 8;
-
-function LiveDevice() {
-  const { devices, lastScan, isLive } = useApp();
-  const router = useIonRouter();
-  const now = useNow(1000);
-  const connected = devices.filter((d) => isLive(d.id));
-  const scanning = lastScan && now - lastScan.at < 6000;
-  const lastName = lastScan && devices.find((d) => d.id === lastScan.deviceId)?.name;
-
-  return (
-    <section className={`live-device ${scanning && connected.length ? 'is-live' : ''} ${connected.length ? 'is-on' : 'is-off'}`}>
-      <div className="live-head">
-        <span className="live-icon">
-          <IonIcon icon={phonePortraitOutline} aria-hidden="true" />
-          {connected.length > 0 && <span className="live-pulse" />}
-        </span>
-        <div>
-          <strong>
-            {connected.length === 0 ? 'Ningún celular conectado' : connected.length === 1 ? connected[0].name : `${connected.length} celulares conectados`}
-          </strong>
-          <span>{connected.length === 0 ? 'Abre Abarré en el celular vinculado' : scanning ? 'Escaneando…' : 'Listo para escanear'}</span>
-        </div>
-      </div>
-      {lastScan && (
-        <p className="live-last">
-          Último escaneo: <strong>{lastScan.name}</strong> · {ago(lastScan.at, now)}
-          {lastName && connected.length > 1 ? ` · ${lastName}` : ''}
-        </p>
-      )}
-      {devices.length === 0 && (
-        <button type="button" className="live-link" onClick={() => router.push('/panel/dispositivos')}>
-          <IonIcon icon={linkOutline} aria-hidden="true" /> Vincular un celular
-        </button>
-      )}
-    </section>
-  );
-}
+// Atajos de «Más vendidos»: cuatro, en la columna de la derecha (nunca más grandes que la cuenta)
+const QUICK_PICKS = 4;
 
 // Los productos que más salen, para agregarlos con un toque (pan, tortillas, refrescos…)
 function QuickPicks({ onPick }: { onPick: (p: ProductView) => void }) {
@@ -95,10 +55,7 @@ function QuickPicks({ onPick }: { onPick: (p: ProductView) => void }) {
 
   return (
     <section className="quick" aria-labelledby="quick-title">
-      <div className="quick-head">
-        <span className="quick-label" id="quick-title"><IonIcon icon={trendingUpOutline} aria-hidden="true" /> Atajos · Más vendidos</span>
-        <span className="quick-help">Toca para agregar</span>
-      </div>
+      <h2 className="quick-title" id="quick-title">Atajos</h2>
       <div className="quick-grid" role="list">
         {picks.map((p) => {
           const inTicket = ticket.find((l) => l.product.id === p.id)?.qty;
@@ -112,7 +69,7 @@ function QuickPicks({ onPick }: { onPick: (p: ProductView) => void }) {
               onClick={() => onPick(p)}
               aria-label={out ? `${p.name}: sin stock` : `Agregar ${p.name}${inTicket ? `, ya hay ${isWeighed(p) ? qtyText(inTicket, 'peso') : inTicket} en la cuenta` : ''}`}
             >
-              <ProductThumb product={p} size={44} />
+              <ProductThumb product={p} size={52} />
               <span className="quick-text">
                 <strong>{p.name}</strong>
                 {out ? <span className="stock-out">Sin stock</span> : <span className="money">{money(p.price)}</span>}
@@ -143,7 +100,7 @@ function AccountTabs({ canAdd }: { canAdd: boolean }) {
             onClick={() => !a.active && switchAccount(a.id)}
           >
             <strong>{a.name}</strong>
-            <span className="money">{a.count ? `${a.count} ${a.count === 1 ? 'artículo' : 'artículos'} · ${money(a.total)}` : 'Vacía'}</span>
+            <span className="money">{a.count ? money(a.total) : 'Vacía'}</span>
           </button>
         ))}
         <button type="button" className="acc-new" disabled={!canAdd} onClick={newAccount} title="Deja esta cuenta en espera y abre otra">
@@ -238,22 +195,41 @@ export default function Register() {
       secondary: 'No, seguir',
     }).then((yes) => yes && ticketClear());
 
-  const iva = ticketTotal - ticketTotal / 1.16;
+  // Último producto agregado: la línea con la marca de tiempo (flashAt) más reciente
+  const lastAdded = ticket.reduce<(typeof ticket)[number] | undefined>((a, l) => (!a || l.flashAt > a.flashAt ? l : a), undefined);
+  const items = `${ticketCount} ${ticketCount === 1 ? 'artículo' : 'artículos'}`;
 
   return (
     <IonPage>
       <PanelHeader title="Caja" />
       <IonContent className="reg-content">
         <div className="ppage reg-grid">
-          {/* Título como en las demás pantallas, a todo el ancho */}
-          <div className="ppage-head reg-page-head">
-            <div>
-              <h1>Caja</h1>
-              <p>Escanea o elige un producto y cobra. Puedes atender varias cuentas a la vez.</p>
-            </div>
-          </div>
+          {/* El nombre de la pantalla solo para lectores de pantalla (y en la pestaña del navegador) */}
+          <h1 className="sr-only">Caja</h1>
           <section className="reg-main" aria-label="Venta">
-            <AccountTabs canAdd={canAddAccount} />
+            <div className="reg-top">
+              <AccountTabs canAdd={canAddAccount} />
+              <div className="reg-top-end">
+                <span className="reg-ready"><span className="reg-ready-dot" aria-hidden="true" />Lector listo</span>
+                <button type="button" className={`reg-acc-customer ${customer ? 'is-set' : ''}`} onClick={() => setPicking(true)}>
+                  <IonIcon icon={customer ? personOutline : personAddOutline} aria-hidden="true" />
+                  {customer ? (
+                    <span>
+                      <span className="reg-long">
+                        {customer.name !== account.name && `${customer.name} · `}
+                        <span className="money">{money(availableCredit(customer))}</span> de crédito disponible
+                      </span>
+                      <span className="reg-short">{customer.name}</span>
+                    </span>
+                  ) : (
+                    <span>
+                      <span className="reg-long">Asignar cliente</span>
+                      <span className="reg-short">Cliente</span>
+                    </span>
+                  )}
+                </button>
+              </div>
+            </div>
 
             <div className="reg-reader">
               <BarcodeSearch
@@ -262,13 +238,12 @@ export default function Register() {
                 availableFor={availableFor}
                 onPick={addProduct}
                 onMissing={setNewCode}
-                placeholder="Escanea o escribe el código"
+                placeholder="Escanea un código o escríbelo…"
                 autoFocus
                 allowQty
                 size="lg"
               />
-              <span className="reg-ready" aria-hidden="true"><span className="reg-ready-dot" />Lector listo</span>
-              <p className="reg-hint">Para varias piezas escribe la cantidad y un asterisco antes del código, por ejemplo <b>3*7501055300075</b>.</p>
+              <span className="reg-hint" aria-hidden="true"><b>3*7501055300075</b> agrega 3 piezas</span>
             </div>
 
             {/* La cuenta actual: lo principal de la pantalla */}
@@ -276,106 +251,114 @@ export default function Register() {
               <div className="reg-head">
                 <div className="reg-acc">
                   <h2 id="reg-acc-title">{account.name}</h2>
+                  <span className="reg-count">· {items}</span>
                   <button type="button" className="reg-rename" onClick={() => setRenaming(true)} aria-label="Cambiar el nombre de la cuenta" title="Cambiar el nombre de la cuenta">
                     <IonIcon icon={createOutline} aria-hidden="true" />
                   </button>
-                  <button type="button" className={`reg-acc-customer ${customer ? 'is-set' : ''}`} onClick={() => setPicking(true)}>
-                    <IonIcon icon={customer ? personOutline : personAddOutline} aria-hidden="true" />
-                    {customer ? (
-                      <span>
-                        {customer.name !== account.name && `${customer.name} · `}
-                        <span className="money">{money(availableCredit(customer))}</span> de crédito disponible
-                      </span>
-                    ) : (
-                      <span>Asignar cliente</span>
-                    )}
-                  </button>
                 </div>
-                <span className="reg-count">{ticketCount} {ticketCount === 1 ? 'artículo' : 'artículos'}</span>
+                {/* Menos de 1100 px: «Cancelar venta» vive aquí (el cobro va en la barra de abajo) */}
+                <button type="button" className="reg-head-cancel" disabled={!ticket.length} onClick={cancel}>
+                  <IonIcon icon={closeCircleOutline} aria-hidden="true" />
+                  Cancelar venta
+                </button>
               </div>
 
-              {ticket.length === 0 ? (
-                <div className="reg-empty">
-                  <BrandMark size={64} className="reg-empty-mark" />
-                  <p>Escanea un producto o elige uno de los atajos</p>
-                </div>
-              ) : (
-                <ul className="reg-lines" aria-label="Productos de la cuenta">
-                  {ticket.map((l) => (
-                    <li key={`${l.product.id}-${l.flashAt}`} className={`reg-line is-${l.source} ${shortOf(l.product.id) ? 'is-short' : ''}`}>
-                      <span className="reg-prod">
-                        <ProductThumb product={l.product} size={64} />
-                        <span className="reg-prod-text">
-                          <strong>{l.product.name}</strong>
-                          <span className="unit">{money(l.product.price)} {isWeighed(l.product) ? 'por kg' : 'c/u'} · {l.product.barcode}</span>
-                          {shortOf(l.product.id) && (
-                            <span className="src-tag is-short" role="alert">
-                              <IonIcon icon={alertCircleOutline} aria-hidden="true" /> Solo hay {availableLabel(shortOf(l.product.id)!.available, l.product.saleType)}
+              <div className="reg-scroll">
+                {ticket.length === 0 ? (
+                  <div className="reg-empty">
+                    <IonIcon icon={scanOutline} aria-hidden="true" />
+                    <strong>Escanea tu primer producto</strong>
+                    <p>O búscalo en los atajos</p>
+                  </div>
+                ) : (
+                  <>
+                    <ul className="reg-lines" aria-label="Productos de la cuenta">
+                      {ticket.map((l) => {
+                        const isNew = l === lastAdded;
+                        return (
+                          <li key={`${l.product.id}-${l.flashAt}`} className={`reg-line is-${l.source} ${isNew ? 'is-new' : ''} ${shortOf(l.product.id) ? 'is-short' : ''}`}>
+                            <span className="reg-prod">
+                              <ProductThumb product={l.product} size={58} />
+                              <span className="reg-prod-text">
+                                <span className="reg-name">
+                                  <strong title={l.product.name}>{l.product.name}</strong>
+                                  {isNew && <span className="reg-new"><IonIcon icon={checkmark} aria-hidden="true" />Nuevo</span>}
+                                </span>
+                                <span className="unit">
+                                  {money(l.product.price)} {isWeighed(l.product) ? 'por kg' : 'c/u'}
+                                  <span className="unit-code"> · {l.product.barcode}</span>
+                                </span>
+                                {shortOf(l.product.id) && (
+                                  <span className="src-tag is-short" role="alert">
+                                    <IonIcon icon={alertCircleOutline} aria-hidden="true" /> Solo hay {availableLabel(shortOf(l.product.id)!.available, l.product.saleType)}
+                                  </span>
+                                )}
+                                {l.source === 'movil' && (
+                                  <span className="src-tag is-movil"><IonIcon icon={phonePortraitOutline} aria-hidden="true" /> Escaneado desde el celular</span>
+                                )}
+                              </span>
                             </span>
-                          )}
-                          {l.source === 'movil' && (
-                            <span className="src-tag is-movil"><IonIcon icon={phonePortraitOutline} aria-hidden="true" /> Escaneado desde el celular</span>
-                          )}
-                        </span>
-                      </span>
-                      <span className="reg-qty">
-                        {isWeighed(l.product) ? (
-                          <button
-                            type="button"
-                            className="qty-weight"
-                            onClick={() => setWeighing({ product: l.product, kg: l.qty })}
-                            aria-label={`Cambiar el peso de ${l.product.name}`}
-                          >
-                            <IonIcon icon={scaleOutline} aria-hidden="true" />
-                            {qtyText(l.qty, 'peso')}
-                          </button>
-                        ) : (
-                          <span className="qty-step" role="group" aria-label={`Cantidad de ${l.product.name}`}>
-                            <button type="button" onClick={() => ticketQty(l.product.id, -1)} aria-label={`Uno menos de ${l.product.name}`}>
-                              <IonIcon icon={remove} aria-hidden="true" />
+                            <span className="reg-qty">
+                              {isWeighed(l.product) ? (
+                                <button
+                                  type="button"
+                                  className="qty-weight"
+                                  onClick={() => setWeighing({ product: l.product, kg: l.qty })}
+                                  aria-label={`Cambiar el peso de ${l.product.name}`}
+                                >
+                                  <IonIcon icon={scaleOutline} aria-hidden="true" />
+                                  {qtyText(l.qty, 'peso')}
+                                </button>
+                              ) : (
+                                <span className="qty-step" role="group" aria-label={`Cantidad de ${l.product.name}`}>
+                                  <button type="button" onClick={() => ticketQty(l.product.id, -1)} aria-label={`Uno menos de ${l.product.name}`}>
+                                    <IonIcon icon={remove} aria-hidden="true" />
+                                  </button>
+                                  <span aria-live="polite">{l.qty}</span>
+                                  <button type="button" className="is-plus" onClick={() => more(l.product)} aria-label={`Uno más de ${l.product.name}`}>
+                                    <IonIcon icon={add} aria-hidden="true" />
+                                  </button>
+                                </span>
+                              )}
+                            </span>
+                            <span className="reg-sub money">{money(lineTotal(l.qty, l.product.price, l.product.saleType))}</span>
+                            <button type="button" className="reg-del" onClick={() => ticketRemove(l.product.id)} aria-label={`Quitar ${l.product.name}`}>
+                              <IonIcon icon={trashOutline} aria-hidden="true" />
                             </button>
-                            <span aria-live="polite">{l.qty}</span>
-                            <button type="button" className="is-plus" onClick={() => more(l.product)} aria-label={`Uno más de ${l.product.name}`}>
-                              <IonIcon icon={add} aria-hidden="true" />
-                            </button>
-                          </span>
-                        )}
-                      </span>
-                      <span className="reg-sub money">{money(lineTotal(l.qty, l.product.price, l.product.saleType))}</span>
-                      <button type="button" className="reg-del" onClick={() => ticketRemove(l.product.id)} aria-label={`Quitar ${l.product.name}`}>
-                        <IonIcon icon={trashOutline} aria-hidden="true" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    {/* Espacio que sobra: invita a escanear otro; desaparece cuando la lista llena el alto */}
+                    <div className="reg-fill-wrap" aria-hidden="true">
+                      <div className="reg-fill">
+                        <IonIcon icon={scanOutline} />
+                        Escanea otro producto para agregarlo
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
             </section>
-
-            <QuickPicks onPick={(p) => addProduct(p, 1)} />
           </section>
 
           <aside className="reg-side">
-            <section className="reg-summary" aria-label="Resumen de la venta">
-              <dl>
-                <div><dt>Artículos</dt><dd>{ticketCount}</dd></div>
-                <div><dt>Subtotal</dt><dd className="money">{money(ticketTotal - iva)}</dd></div>
-                <div><dt>IVA 16 % incluido</dt><dd className="money">{money(iva)}</dd></div>
-              </dl>
-              <div className="reg-total">
-                <IsotipoMark className="reg-total-mark" />
-                <span>Total</span>
-                <strong className="money" key={ticketTotal}>{money(ticketTotal)}</strong>
-              </div>
+            {/* Cobro: abre el modal de Cobrar; aquí no se cobra */}
+            <section className="reg-total" aria-label="Total de la venta">
+              <IsotipoMark className="reg-total-mark" />
+              <span className="reg-total-label">Total a cobrar</span>
+              <strong className="money" key={ticketTotal}>{money(ticketTotal)}</strong>
+              <span className="reg-total-meta">{items} · IVA incluido</span>
               <IonButton expand="block" className="reg-pay" disabled={!ticket.length} onClick={() => setPayOpen(true)}>
                 <IonIcon slot="start" icon={cashOutline} />
-                Cobrar {money(ticketTotal)}
+                Cobrar
               </IonButton>
-              <IonButton expand="block" fill="clear" color="danger" className="reg-cancel" disabled={!ticket.length} onClick={cancel}>
-                <IonIcon slot="start" icon={closeCircleOutline} />
+              <button type="button" className="reg-cancel" disabled={!ticket.length} onClick={cancel}>
+                <IonIcon icon={closeCircleOutline} aria-hidden="true" />
                 Cancelar venta
-              </IonButton>
+              </button>
             </section>
-            <LiveDevice />
+            <QuickPicks onPick={(p) => addProduct(p, 1)} />
           </aside>
         </div>
         <WeightModal product={weighing?.product ?? null} initialKg={weighing?.kg} max={weighMax} onConfirm={onWeight} onClose={() => setWeighing(null)} />
@@ -384,8 +367,9 @@ export default function Register() {
       {/* Menos de 1100 px: el total y «Cobrar» quedan fijos abajo */}
       <IonFooter className="reg-footer ion-no-border">
         <div className="reg-foot">
+          <IsotipoMark className="reg-foot-mark" />
           <div className="reg-foot-total">
-            <span>Total · {ticketCount} {ticketCount === 1 ? 'artículo' : 'artículos'}</span>
+            <span>Total a cobrar</span>
             <strong className="money">{money(ticketTotal)}</strong>
           </div>
           <IonButton className="reg-pay" disabled={!ticket.length} onClick={() => setPayOpen(true)}>

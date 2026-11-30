@@ -137,7 +137,7 @@ function LinkModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }
                   <i className="lk-corner is-bl" aria-hidden="true" />
                   <i className="lk-corner is-br" aria-hidden="true" />
                   <div className="lk-qr-card">
-                    {pairing && <QrCode value={server ? buildLinkQr(pairing.code, server) : pairing.qr ?? buildLinkQr(pairing.code, null)} size={236} />}
+                    {pairing && <QrCode value={server ? buildLinkQr(pairing.code, server) : pairing.qr ?? buildLinkQr(pairing.code, null)} size={200} />}
                   </div>
                   {expired && (
                     <IonButton className="lk-renew" onClick={() => void renew()}>
