@@ -213,7 +213,7 @@ export default function Inventory() {
                           const level = stockLevel(p);
                           const margin = marginOf(p);
                           return (
-                            <tr key={p.id} className={`inv-row ${p.sync ? 'is-unsynced' : ''}`} tabIndex={0}
+                            <tr key={p.id} className={`inv-row is-${level} ${p.sync ? 'is-unsynced' : ''}`} tabIndex={0}
                               onClick={() => setEditing(p)} onKeyDown={(e) => onRowKey(e, p)}>
                               <td className="is-main">
                                 <span className="cell-product">

@@ -117,6 +117,11 @@ ion-searchbar.inv-search.searchbar-has-focus .searchbar-input-container { outlin
 .inv-row { min-height: 84px; border-top: 1px solid var(--ab-gris-200); cursor: pointer; transition: background 0.12s; }
 .inv-row:hover { background: #f8fafd; }
 .inv-row:focus-visible { outline: 2px solid var(--ab-azul-500); outline-offset: -2px; }
+/* Poco stock en amarillo y agotado en rojo: la fila entera se tiñe y lleva una barra del color a la izquierda */
+.inv-row.is-poco { background: #fffaeb; box-shadow: inset 4px 0 0 #ffb020; }
+.inv-row.is-poco:hover { background: #fff4d6; }
+.inv-row.is-sin { background: #fef4f4; box-shadow: inset 4px 0 0 #d32f2f; }
+.inv-row.is-sin:hover { background: #fde8e8; }
 .inv-row.is-unsynced { background: var(--t-unsynced-bg); }
 .inv-row.is-skeleton { cursor: default; }
 .inv-row.is-skeleton:hover { background: none; }
@@ -137,15 +142,17 @@ ion-searchbar.inv-search.searchbar-has-focus .searchbar-input-container { outlin
 .inv-margin.is-low { background: #fff4d6; color: #7a4b00; }
 .inv-margin-none { color: var(--ab-gris-500); }
 
-.inv-stock-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: var(--ab-marino-900); white-space: nowrap; }
+.inv-stock-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: var(--ab-marino-900); white-space: nowrap; }
 .inv-level { font-size: 12px; font-weight: 600; }
 .inv-level.is-ok { color: #166534; }
-.inv-level.is-poco { color: #b45309; }
-.inv-level.is-sin { color: #b3261e; }
+/* La etiqueta de poco stock y agotado va en cápsula para leerse de lejos */
+.inv-level.is-poco, .inv-level.is-sin { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font-weight: 700; white-space: nowrap; }
+.inv-level.is-poco { background: #fff4d6; color: #7a4b00; }
+.inv-level.is-sin { background: #fde8e8; color: #b3261e; }
 .inv-bar { display: block; height: 6px; border-radius: var(--ab-radio-full); background: var(--ab-gris-200); overflow: hidden; }
 .inv-bar > span { display: block; height: 100%; border-radius: inherit; }
 .inv-bar.is-ok > span { background: #22a55b; }
-.inv-bar.is-poco > span { background: #f59e0b; }
+.inv-bar.is-poco > span { background: #ffb020; }
 .inv-bar.is-sin > span { background: #d32f2f; }
 
 .inv-table td.is-end { display: flex; justify-content: flex-end; }
