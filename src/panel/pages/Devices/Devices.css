@@ -1,5 +1,5 @@
 /* ---------- Dispositivos ----------
-   Encabezado azul con los contadores; abajo la lista de celulares y, a la derecha, la guía para vincular.
+   Título como en las demás pantallas, encabezado azul con los contadores; abajo la lista de celulares y, a la derecha, la guía para vincular.
    Menos de 1100 px: la guía pasa debajo con los pasos en fila. Menos de 720 px: todo en una columna. */
 .ppage.dev-page { display: flex; flex-direction: column; gap: 20px; padding: 24px 28px; }
 .dev-page :is(button, ion-button):focus-visible,
@@ -18,33 +18,23 @@
 .dev-hero > :not(.dev-hero-mark) { position: relative; z-index: 1; }
 /* Marca de agua: la canasta en la esquina inferior derecha, cortada por el borde */
 .dev-hero-mark { position: absolute; z-index: 0; right: -40px; bottom: -70px; width: 210px; height: 210px; opacity: 0.9; pointer-events: none; }
-.dev-hero-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px 20px; }
-.dev-hero-title { min-width: 0; }
-.dev-hero-title h1 { margin: 0; font-family: var(--ab-font-display); font-size: 30px; font-weight: 700; line-height: 38px; letter-spacing: -0.01em; color: var(--ab-blanco); }
-.dev-hero-title p { margin: 2px 0 0; font-size: 14px; line-height: 20px; color: rgba(255, 255, 255, 0.85); }
-.dev-page ion-button.dev-hero-btn {
-  height: 48px;
-  min-height: 48px;
+.dev-page > .ppage-head { margin-bottom: 0; }
+/* «Vincular nuevo celular»: el mismo botón azul que «Agregar producto» en Inventario */
+.dev-page ion-button.dev-link-btn {
+  height: 52px;
+  min-height: 52px;
   margin: 0;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 600;
   text-transform: none;
-  --border-radius: 14px;
-  --padding-start: 18px;
-  --padding-end: 20px;
-  --background: var(--ab-blanco);
-  --background-hover: #e8eef8;
-  --background-hover-opacity: 1;
-  --background-activated: #e8eef8;
-  --color: #123f8c;
-  --box-shadow: 0 10px 24px rgba(14, 37, 71, 0.25);
+  --border-radius: 15px;
+  --padding-start: 20px;
+  --padding-end: 22px;
 }
-.dev-hero-btn ion-icon { font-size: 20px; color: #123f8c; }
-/* Sobre el azul, el anillo de foco va en blanco para que se vea */
-.dev-page ion-button.dev-hero-btn.ion-focused { outline-color: var(--ab-blanco); }
+.dev-link-btn ion-icon { font-size: 20px; }
 
 /* Cápsulas de cristal */
-.dev-pills { display: flex; gap: 12px; margin: 18px 0 0; padding: 0; list-style: none; }
+.dev-pills { display: flex; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .dev-pills li { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; height: 60px; padding: 0 16px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 16px; background: rgba(255, 255, 255, 0.14); }
 .dev-pill-icon { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 12px; background: rgba(255, 255, 255, 0.18); font-size: 20px; }
 .dev-pills strong { font-family: var(--ab-font-display); font-size: 24px; font-weight: 700; line-height: 30px; font-variant-numeric: tabular-nums; }
@@ -151,12 +141,10 @@ button.dev-add:hover { border-color: #123f8c; background: #e8eef8; }
   .ppage.dev-page { gap: 16px; padding: 16px; }
   .dev-hero { padding: 18px; border-radius: 20px; }
   .dev-hero-mark { right: -36px; bottom: -54px; width: 160px; height: 160px; }
-  .dev-hero-top { flex-direction: column; align-items: stretch; gap: 14px; }
-  .dev-hero-title h1 { font-size: 24px; line-height: 32px; }
-  .dev-hero-title p { font-size: 14px; line-height: 20px; }
-  .dev-page ion-button.dev-hero-btn { width: 100%; }
+  .dev-page .ppage-actions { width: 100%; }
+  .dev-page .ppage-actions ion-button.dev-link-btn { width: 100%; }
   /* Cápsulas: tres columnas iguales, número arriba y etiqueta abajo, sin el cuadro del ícono */
-  .dev-pills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+  .dev-pills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 0; }
   .dev-pills li { flex-direction: column; justify-content: center; gap: 2px; height: auto; min-height: 64px; padding: 8px 6px; border-radius: 14px; text-align: center; }
   .dev-pill-icon { display: none; }
   .dev-pills strong { font-size: 21px; line-height: 26px; }

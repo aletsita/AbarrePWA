@@ -241,19 +241,23 @@ export default function Devices() {
       <PanelHeader title="Dispositivos" />
       <IonContent>
         <div className="ppage dev-page">
-          {/* Encabezado azul: título, «Vincular nuevo celular» y los contadores */}
-          <section className="dev-hero">
-            <IsotipoMark className="dev-hero-mark" />
-            <div className="dev-hero-top">
-              <div className="dev-hero-title">
-                <h1>Dispositivos</h1>
-                <p>Celulares que escanean para esta caja.</p>
-              </div>
-              <IonButton className="dev-hero-btn" onClick={openLink}>
+          {/* Título como en las demás pantallas, con «Vincular nuevo celular» a la derecha */}
+          <div className="ppage-head">
+            <div>
+              <h1>Dispositivos</h1>
+              <p>Celulares que escanean para esta caja.</p>
+            </div>
+            <div className="ppage-actions">
+              <IonButton className="dev-link-btn" onClick={openLink}>
                 <IonIcon slot="start" icon={add} aria-hidden="true" />
                 Vincular nuevo celular
               </IonButton>
             </div>
+          </div>
+
+          {/* Encabezado azul con los contadores */}
+          <section className="dev-hero" aria-label="Resumen de celulares">
+            <IsotipoMark className="dev-hero-mark" />
             <ul className="dev-pills">
               <li>
                 <span className="dev-pill-icon"><IonIcon icon={phonePortraitOutline} aria-hidden="true" /></span>
