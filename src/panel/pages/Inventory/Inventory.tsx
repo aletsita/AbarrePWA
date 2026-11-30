@@ -4,13 +4,15 @@ import {
   alertCircleOutline,
   barcodeOutline,
   checkmarkCircle,
+  chevronBack,
   chevronDown,
+  chevronForward,
   createOutline,
   cubeOutline,
   trendingDownOutline,
   walletOutline,
 } from 'ionicons/icons';
-import { useState, type KeyboardEvent } from 'react';
+import { useEffect, useState, type KeyboardEvent } from 'react';
 import { BrandMark } from '../../../components/Brand';
 import { IsotipoMark } from '../../../components/IsotipoMark';
 import { StatCard } from '../../../components/StatCard';
@@ -48,6 +50,9 @@ function Thumb({ product }: { product: ProductView }) {
   );
 }
 
+// Productos por página en la tabla
+const PAGE_SIZE = 15;
+
 export default function Inventory() {
   const { products, user, ready } = useApp();
   const [query, setQuery] = useState('');
@@ -63,6 +68,16 @@ export default function Inventory() {
   const list = products.filter(
     (p) => (!q || normalize(p.name).includes(q) || p.barcode.includes(q)) && match(p, filter) && (!category || p.category === category),
   );
+  // Paginado: al cambiar la búsqueda, el filtro o la categoría se vuelve a la primera página
+  const [page, setPage] = useState(0);
+  useEffect(() => setPage(0), [query, filter, category]);
+  const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  const current = Math.min(page, pages - 1);
+  const shown = list.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE);
+  const goTo = (n: number) => {
+    setPage(n);
+    document.querySelector('.inv-card')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  };
   const value = products.reduce((n, p) => n + p.stock * p.cost, 0);
   const pendingCount = count('pendientes');
   const toggle = (f: Filter) => setFilter((cur) => (cur === f ? 'todos' : f));
@@ -194,7 +209,7 @@ export default function Inventory() {
                             <td className="is-end" />
                           </tr>
                         ))
-                      : list.map((p) => {
+                      : shown.map((p) => {
                           const level = stockLevel(p);
                           const margin = marginOf(p);
                           return (
@@ -239,7 +254,22 @@ export default function Inventory() {
                 </table>
                 {ready && (
                   <div className="inv-foot">
-                    <span>Mostrando {list.length} de {products.length} productos</span>
+                    <span>
+                      Mostrando {list.length ? `${current * PAGE_SIZE + 1}–${current * PAGE_SIZE + shown.length}` : 0} de {list.length}
+                      {' '}productos{list.length !== products.length && ` · ${products.length} en total`}
+                    </span>
+                    {pages > 1 && (
+                      <nav className="inv-pager" aria-label="Páginas de productos">
+                        <button type="button" className="inv-page-btn" disabled={current === 0} onClick={() => goTo(current - 1)} aria-label="Página anterior">
+                          <IonIcon icon={chevronBack} aria-hidden="true" />
+                        </button>
+                        <span className="inv-page-now" aria-live="polite">Página {current + 1} de {pages}</span>
+                        <button type="button" className="inv-page-btn is-next" disabled={current === pages - 1} onClick={() => goTo(current + 1)}>
+                          Siguiente
+                          <IonIcon icon={chevronForward} aria-hidden="true" />
+                        </button>
+                      </nav>
+                    )}
                     <span className="inv-legend"><i aria-hidden="true" />Margen menor a {Math.round(LOW_MARGIN * 100)} %</span>
                   </div>
                 )}

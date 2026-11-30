@@ -470,7 +470,8 @@ export function ProductModal({ isOpen, product, barcode, onClose, onSaved }: Pro
                   <div className="pm-top is-wide">
                     <div className={`pm-photo ${fillingPhoto ? 'is-filling' : ''}`}>
                       <PhotoPicker value={draft.photo} onChange={(photo) => set('photo', photo)} busy={uploading ? 'Subiendo…' : fillingPhoto ? 'Buscando…' : undefined} withButton />
-                      {auto.photo !== undefined && <span className="pm-auto-tag">Autocompletado</span>}
+                      {/* Lugar fijo para la etiqueta: aparezca o no, el formulario no se mueve */}
+                      <span className="pm-photo-tag">{auto.photo !== undefined && <span className="pm-auto-tag">Autocompletado</span>}</span>
                     </div>
                     <div className="pm-top-fields">
                       <TextField
