@@ -1,172 +1,158 @@
 /* ---------- Dispositivos ----------
-   Título como en las demás pantallas, encabezado azul con los contadores; abajo la lista de celulares y, a la derecha, la guía para vincular.
-   Menos de 1100 px: la guía pasa debajo con los pasos en fila. Menos de 720 px: todo en una columna. */
-.ppage.dev-page { display: flex; flex-direction: column; gap: 20px; padding: 24px 28px; }
-.dev-page :is(button, ion-button):focus-visible,
-.dev-page ion-button.ion-focused { outline: 2px solid #123f8c; outline-offset: 2px; }
-
-/* Encabezado azul */
-.dev-hero {
-  position: relative;
-  padding: 22px 26px;
-  border-radius: 24px;
-  background: linear-gradient(135deg, #1a4fae 0%, #123f8c 45%, #0e2547 100%);
-  box-shadow: 0 16px 36px rgba(18, 63, 140, 0.28);
-  color: var(--ab-blanco);
-  overflow: hidden;
-}
-.dev-hero > :not(.dev-hero-mark) { position: relative; z-index: 1; }
-/* Marca de agua: la canasta en la esquina inferior derecha, cortada por el borde */
-.dev-hero-mark { position: absolute; z-index: 0; right: -40px; bottom: -70px; width: 210px; height: 210px; opacity: 0.9; pointer-events: none; }
-.dev-page > .ppage-head { margin-bottom: 0; }
-/* «Vincular nuevo celular»: el mismo botón azul que «Agregar producto» en Inventario */
-.dev-page ion-button.dev-link-btn {
-  height: 52px;
-  min-height: 52px;
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  text-transform: none;
-  --border-radius: 15px;
-  --padding-start: 20px;
-  --padding-end: 22px;
-}
-.dev-link-btn ion-icon { font-size: 20px; }
-
-/* Cápsulas de cristal */
-.dev-pills { display: flex; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.dev-pills li { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; height: 60px; padding: 0 16px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 16px; background: rgba(255, 255, 255, 0.14); }
-.dev-pill-icon { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 12px; background: rgba(255, 255, 255, 0.18); font-size: 20px; }
-.dev-pills strong { font-family: var(--ab-font-display); font-size: 24px; font-weight: 700; line-height: 30px; font-variant-numeric: tabular-nums; }
-.dev-pills li > span:last-child { min-width: 0; font-size: 12px; font-weight: 500; line-height: 16px; color: rgba(255, 255, 255, 0.82); }
-
-/* Cuerpo: lista a la izquierda y guía de 340 px a la derecha */
-.dev-body { display: flex; align-items: flex-start; gap: 20px; }
-.dev-list { flex: 1; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.dev-list > h2 { margin: 0; font-family: var(--ab-font-display); font-size: 16px; font-weight: 700; line-height: 22px; color: var(--ab-marino-900); }
-
-/* Tarjeta de cada celular */
-.dev-card {
-  container: devcard / inline-size;
+   Banner azul con el título, los contadores y un círculo por celular (como los atajos de Caja); debajo, una sola
+   tarjeta blanca con el detalle del seleccionado y la franja «Vincular en 3 pasos».
+   Menos de 1100 px: todo en su alto natural y los pasos apilados. Menos de 720 px: «Mostrar QR» en una barra fija abajo. */
+.ppage.dev-page {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 16px 18px 18px;
-  border-radius: 20px;
-  background: var(--ab-blanco);
-  box-shadow: 0 1px 2px rgba(14, 37, 71, 0.05), 0 10px 28px rgba(14, 37, 71, 0.07);
+  gap: 16px;
+  box-sizing: border-box;
+  max-width: none;
+  height: 100%;
+  min-height: 720px;
+  padding: 24px 32px;
 }
-.dev-top { display: flex; align-items: center; gap: 14px; min-width: 0; }
-.dev-icon { position: relative; display: grid; place-items: center; flex: none; width: 50px; height: 50px; border-radius: 15px; background: #f4f6fa; color: #5f6672; font-size: 26px; }
-.dev-card.is-on .dev-icon { background: #e8eef8; color: #123f8c; }
-.dev-dot { position: absolute; right: -3px; bottom: -3px; width: 14px; height: 14px; box-sizing: border-box; border: 3px solid var(--ab-blanco); border-radius: 50%; background: #b8c0cc; }
-.dev-card.is-on .dev-dot { background: #15803d; }
-.dev-name { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.dev-name h3 { margin: 0; font-family: var(--ab-font-display); font-size: 18px; font-weight: 700; line-height: 24px; color: var(--ab-marino-900); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dev-name small { font-size: 13px; line-height: 18px; color: #5f6672; overflow-wrap: anywhere; }
-.dev-state { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 28px; padding: 0 10px; border-radius: 999px; background: #f4f6fa; color: #5f6672; font-size: 11px; font-weight: 700; white-space: nowrap; }
-.dev-state i { width: 8px; height: 8px; border-radius: 50%; background: #b8c0cc; }
-.dev-card.is-on .dev-state { background: #e3f3e8; color: #166534; }
-.dev-card.is-on .dev-state i { background: #15803d; }
-.dev-remove { position: relative; display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 1px solid #e5e8ef; border-radius: 12px; background: var(--ab-blanco); color: #b3261e; font-size: 18px; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
-.dev-remove:hover { border-color: #f2b8b5; background: #fde8e8; }
-/* Área táctil de 44 px aunque el botón mida 40 */
-.dev-remove::after { content: ''; position: absolute; inset: -3px; }
+.dev-page button:focus-visible,
+.dev-footer button:focus-visible { outline: 2px solid #123f8c; outline-offset: 2px; }
+/* Sobre el azul, el anillo de foco va en blanco */
+.dev-banner button:focus-visible { outline-color: #fff; }
 
-/* Franja de datos */
-.dev-info { display: flex; gap: 12px; margin: 0; padding: 10px 12px; border-radius: 14px; background: #f4f6fa; list-style: none; }
-.dev-info li { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; }
-.dev-info-icon { display: grid; place-items: center; flex: none; width: 34px; height: 34px; box-sizing: border-box; border: 1px solid #e5e8ef; border-radius: 10px; background: var(--ab-blanco); color: #5f6672; font-size: 17px; }
-.dev-info-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.dev-info-text > span { font-size: 10px; font-weight: 600; line-height: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: #5f6672; }
-.dev-info-text strong { font-size: 14px; font-weight: 600; line-height: 19px; color: var(--ab-marino-900); overflow-wrap: anywhere; }
-/* Tarjeta angosta (columna estrecha junto a la guía): los datos se apilan */
-@container devcard (max-width: 500px) {
-  .dev-info { flex-direction: column; gap: 10px; }
+/* ---------- Banner ---------- */
+.dev-banner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 24px 32px 28px;
+  border-radius: 30px;
+  background: linear-gradient(135deg, #1a4fae 0%, #123f8c 45%, #0e2547 100%);
+  box-shadow: 0 18px 34px rgba(14, 37, 71, 0.22);
+  color: #fff;
+  overflow: hidden;
 }
+.dev-banner > :not(.dev-banner-mark) { position: relative; z-index: 1; }
+/* Marca de agua: la canasta abajo a la derecha, por detrás de todo */
+.dev-banner-mark { position: absolute; z-index: 0; right: -56px; bottom: -88px; width: 280px; height: 280px; pointer-events: none; }
 
-/* «Agregar otro celular»: fila punteada que abre el mismo modal */
-.dev-add { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; padding: 8px 18px; border: 2px dashed #c3cad6; border-radius: 18px; background: transparent; color: #123f8c; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
-button.dev-add:hover { border-color: #123f8c; background: #e8eef8; }
-.dev-add-icon { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 11px; background: #e8eef8; color: #123f8c; font-size: 20px; }
-/* Sin celulares: la fila crece y lleva el botón azul */
-.dev-add.is-empty { flex-wrap: wrap; min-height: 120px; padding: 18px 20px; cursor: default; color: var(--ab-marino-900); text-align: center; }
-.dev-add.is-empty strong { font-size: 15px; font-weight: 700; }
-.dev-page ion-button.dev-empty-btn,
-.dev-page ion-button.dev-guide-btn {
-  height: 48px;
-  min-height: 48px;
-  margin: 0;
-  font-size: 15px;
-  font-weight: 700;
-  text-transform: none;
-  --border-radius: 14px;
-  --padding-start: 18px;
-  --padding-end: 20px;
-  --background: #123f8c;
-  --background-hover: #0e3370;
-  --background-hover-opacity: 1;
-  --background-activated: #0e3370;
-  --color: var(--ab-blanco);
-  --box-shadow: 0 10px 24px rgba(18, 63, 140, 0.28);
-}
+.dev-banner-top { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 16px 24px; min-width: 0; }
+.dev-banner-title { min-width: 0; }
+.dev-banner-title h1 { margin: 0; font-family: var(--ab-font-display); font-size: 30px; line-height: 38px; font-weight: 700; letter-spacing: -0.01em; color: #fff; }
+.dev-banner-title p { margin: 4px 0 0; font-size: 15px; line-height: 20px; color: #c9d8f5; }
 
-/* Guía «Vincular un celular»: 34 px abajo para alinearse con la primera tarjeta (título de 22 + 12 de separación) */
-.dev-guide { flex: none; display: flex; flex-direction: column; gap: 18px; width: 300px; margin-top: 34px; padding: 20px; box-sizing: border-box; border-radius: 20px; background: var(--ab-blanco); box-shadow: 0 1px 2px rgba(14, 37, 71, 0.05), 0 10px 28px rgba(14, 37, 71, 0.07); }
-.dev-guide-head h2 { margin: 0; font-family: var(--ab-font-display); font-size: 16px; font-weight: 700; line-height: 22px; color: var(--ab-marino-900); }
-.dev-guide-head p { margin: 2px 0 0; font-size: 12px; line-height: 16px; color: #5f6672; }
-.dev-guide-steps { display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 0; list-style: none; }
-.dev-guide-steps li { position: relative; display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
-/* Línea que une cada paso con el siguiente */
-.dev-guide-steps li:not(:last-child)::after { content: ''; position: absolute; left: 16px; top: 34px; bottom: -16px; width: 2px; background: #e8eef8; }
-.dev-guide-num { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: #123f8c; color: var(--ab-blanco); font-family: var(--ab-font-display); font-size: 14px; font-weight: 700; }
-.dev-guide-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding-top: 0; }
-.dev-guide-text strong { font-size: 14px; font-weight: 700; line-height: 19px; color: var(--ab-marino-900); }
-.dev-guide-text small { font-size: 12px; line-height: 1.45; color: #5f6672; }
-.dev-page ion-button.dev-guide-btn { width: 100%; }
+.dev-counts { display: flex; gap: 8px; min-width: 0; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
+.dev-counts::-webkit-scrollbar { display: none; }
+.dev-counts li { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 16px; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 999px; background: rgba(255, 255, 255, 0.14); color: #dce6f8; font-size: 14px; white-space: nowrap; }
+.dev-counts strong { font-family: var(--ab-font-display); font-size: 15px; font-weight: 700; color: #fff; }
+.dev-counts i { width: 8px; height: 8px; border-radius: 999px; }
+.dev-counts i.is-all { background: #a9c1f0; }
+.dev-counts i.is-on { background: #4ade80; }
+.dev-counts i.is-off { background: #9fb3d9; }
 
-/* Menos de 1100 px: la guía debajo de la lista, a todo el ancho, con los pasos en fila y el botón a la derecha */
+/* Celulares: centrados; si no caben, scroll horizontal sin barra (los márgenes automáticos centran sin cortar el inicio) */
+.dev-phones { display: flex; align-items: center; gap: 48px; flex: 1 1 auto; min-height: 0; margin: -8px -32px; padding: 8px 32px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.dev-phones::-webkit-scrollbar { display: none; }
+.dev-phones > :first-child { margin-left: auto; }
+.dev-phones > :last-child { margin-right: auto; }
+.dev-phone { flex: none; display: flex; flex-direction: column; align-items: center; gap: 10px; width: 200px; padding: 8px 0; border: 0; border-radius: 24px; background: transparent; color: #fff; font: inherit; text-align: center; cursor: pointer; scroll-snap-align: center; }
+.dev-disc { position: relative; display: grid; place-items: center; width: 128px; height: 128px; margin-bottom: 4px; border-radius: 999px; background: #fff; box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22); transition: transform 0.15s, box-shadow 0.15s; }
+.dev-phone:hover .dev-disc { transform: translateY(-2px); }
+.dev-phone.is-selected .dev-disc { box-shadow: 0 0 0 4px #fff, 0 12px 26px rgba(0, 0, 0, 0.22); }
+.dev-disc-in { display: grid; place-items: center; width: 92px; height: 92px; border-radius: 999px; background: #e8eef8; color: #123f8c; font-size: 42px; }
+.dev-status { position: absolute; top: 4px; right: 4px; box-sizing: border-box; width: 30px; height: 30px; border: 3px solid #123f8c; border-radius: 999px; }
+.dev-status.is-on { background: #15803d; }
+.dev-status.is-off { background: #b8c0cc; }
+.dev-phone-name { max-width: 100%; overflow: hidden; font-size: 17px; line-height: 24px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.dev-phone-meta { max-width: 100%; margin-top: -6px; overflow: hidden; font-size: 13px; line-height: 18px; color: #c9d8f5; text-overflow: ellipsis; white-space: nowrap; }
+.dev-phone.is-add .dev-disc { border: 2.5px dashed rgba(255, 255, 255, 0.6); background: rgba(255, 255, 255, 0.08); box-shadow: none; color: #fff; font-size: 40px; box-sizing: border-box; }
+.dev-phone.is-add:hover .dev-disc { background: rgba(255, 255, 255, 0.16); }
+
+/* ---------- Tarjeta de detalle ---------- */
+.dev-detail { display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%; padding: 24px 32px; border-radius: 28px; background: #fff; box-shadow: 0 10px 28px rgba(14, 37, 71, 0.08); }
+.dev-detail-empty { margin: 0; font-size: 15px; color: #454b55; text-align: center; }
+.dev-detail-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 16px; padding-bottom: 20px; border-bottom: 2px dashed #d9dee8; }
+.dev-detail-name { display: flex; flex-direction: column; min-width: 0; }
+.dev-detail-name h2 { margin: 0; overflow: hidden; font-family: var(--ab-font-display); font-size: 24px; line-height: 32px; font-weight: 700; color: #0e2547; text-overflow: ellipsis; white-space: nowrap; }
+.dev-detail-name small { font-size: 14px; line-height: 20px; color: #5f6672; }
+.dev-detail-actions { display: flex; align-items: center; gap: 12px; }
+.dev-pill { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.dev-pill.is-on { background: #e3f3e8; color: #166534; }
+.dev-pill.is-off { background: #f4f6fa; color: #5f6672; }
+.dev-remove { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border: 1.5px solid #e5e8ef; border-radius: 999px; background: #fff; color: #c62828; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.dev-remove ion-icon { font-size: 18px; }
+.dev-remove:hover { border-color: #c62828; background: #fde8e8; }
+
+.dev-facts { display: flex; justify-content: space-between; gap: 16px 24px; margin: 0; padding: 0; list-style: none; }
+.dev-facts li { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.dev-fact-icon { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 999px; background: #f4f6fa; color: #5f6672; font-size: 22px; }
+.dev-fact-text { display: flex; flex-direction: column; min-width: 0; }
+.dev-fact-text span { font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #5f6672; }
+.dev-fact-text strong { overflow: hidden; font-family: var(--ab-font-display); font-size: 19px; line-height: 26px; font-weight: 700; color: #0e2547; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Franja «Vincular en 3 pasos» ---------- */
+.dev-steps { display: flex; align-items: center; gap: 24px; padding: 16px 20px 16px 28px; border-radius: 24px; background: #e8eef8; }
+.dev-steps h2 { flex: none; margin: 0; font-family: var(--ab-font-display); font-size: 18px; line-height: 24px; font-weight: 700; color: #0e2547; white-space: nowrap; }
+.dev-steps ol { display: flex; gap: 24px; flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.dev-steps li { display: flex; align-items: center; gap: 12px; flex: 1 1 0; min-width: 0; }
+.dev-step-num { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; background: #123f8c; color: #fff; font-family: var(--ab-font-display); font-size: 17px; font-weight: 700; }
+.dev-step-text { display: flex; flex-direction: column; min-width: 0; }
+.dev-step-text strong { font-size: 15px; line-height: 20px; font-weight: 600; color: #0e2547; }
+.dev-step-text small { font-size: 13px; line-height: 18px; color: #4c5d7a; }
+.dev-qr { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 56px; padding: 0 24px; border: 0; border-radius: 20px; background: linear-gradient(180deg, #1a4fae 0%, #123f8c 100%); box-shadow: 0 14px 28px rgba(18, 63, 140, 0.32); color: #fff; font: inherit; font-size: 16px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: filter 0.15s; }
+.dev-qr ion-icon { font-size: 22px; }
+.dev-qr:hover { filter: brightness(0.92); }
+
+/* Barra fija de «Mostrar QR»: solo en celular */
+.dev-footer { display: none; background: transparent; }
+.dev-foot { padding: 12px 16px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid #e5e8ef; background: #fff; }
+.dev-foot .dev-qr { width: 100%; }
+
+/* ---------- Menos de 1100 px ---------- */
 @media (max-width: 1099px) {
-  .dev-body { flex-direction: column; align-items: stretch; }
-  .dev-guide { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px 20px; width: auto; margin-top: 0; }
-  .dev-guide-head { grid-column: 1 / -1; }
-  .dev-guide-steps { flex-direction: row; gap: 16px; }
-  .dev-guide-steps li { flex: 1; }
-  .dev-guide-steps li:not(:last-child)::after { display: none; }
-  .dev-page ion-button.dev-guide-btn { width: auto; }
+  .ppage.dev-page { height: auto; min-height: 0; padding: 24px; }
+  .dev-banner { flex: none; }
+  .dev-banner-top { flex-direction: column; flex-wrap: nowrap; }
+  .dev-counts { max-width: 100%; }
+  .dev-phones { justify-content: flex-start; gap: 32px; margin: -8px -32px; padding: 8px 32px; }
+  .dev-phone { width: 160px; }
+  .dev-disc { width: 104px; height: 104px; }
+  .dev-disc-in { width: 76px; height: 76px; font-size: 36px; }
+  .dev-status { width: 26px; height: 26px; top: 2px; right: 2px; }
+  .dev-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dev-steps { flex-direction: column; align-items: stretch; gap: 16px; padding: 20px; }
+  .dev-steps ol { flex-direction: column; gap: 12px; }
+  .dev-qr { width: 100%; }
 }
 
-/* Menos de 720 px: una columna */
+/* ---------- Menos de 720 px ---------- */
 @media (max-width: 719px) {
-  .ppage.dev-page { gap: 16px; padding: 16px; }
-  .dev-hero { padding: 18px; border-radius: 20px; }
-  .dev-hero-mark { right: -36px; bottom: -54px; width: 160px; height: 160px; }
-  .dev-page .ppage-actions { width: 100%; }
-  .dev-page .ppage-actions ion-button.dev-link-btn { width: 100%; }
-  /* Cápsulas: tres columnas iguales, número arriba y etiqueta abajo, sin el cuadro del ícono */
-  .dev-pills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 0; }
-  .dev-pills li { flex-direction: column; justify-content: center; gap: 2px; height: auto; min-height: 64px; padding: 8px 6px; border-radius: 14px; text-align: center; }
-  .dev-pill-icon { display: none; }
-  .dev-pills strong { font-size: 21px; line-height: 26px; }
-  .dev-pills li > span:last-child { font-size: 11px; line-height: 14px; }
+  .ppage.dev-page { padding: 16px; }
+  .dev-banner { gap: 16px; padding: 20px 16px 24px; border-radius: 24px; }
+  .dev-banner-title h1 { font-size: 26px; line-height: 32px; }
+  .dev-banner-mark { width: 200px; height: 200px; right: -48px; bottom: -64px; }
+  .dev-phones { gap: 16px; margin: -8px -16px; padding: 8px 16px; }
+  .dev-phone { width: 128px; }
+  .dev-disc { width: 88px; height: 88px; }
+  .dev-disc-in { width: 64px; height: 64px; font-size: 36px; }
+  .dev-status { width: 24px; height: 24px; top: 0; right: 0; }
+  .dev-phone.is-add .dev-disc { font-size: 36px; }
+  .dev-phone-name { font-size: 16px; }
+  .dev-detail { padding: 20px 16px; border-radius: 24px; }
+  .dev-detail-head { flex-direction: column; align-items: stretch; }
+  .dev-detail-name h2 { white-space: normal; }
+  .dev-detail-actions { flex-direction: column; align-items: stretch; }
+  .dev-pill { align-self: flex-start; }
+  .dev-remove { width: 100%; }
+  .dev-facts { grid-template-columns: minmax(0, 1fr); }
+  .dev-fact-text strong { white-space: normal; }
+  .dev-steps .dev-qr { display: none; }
+  .dev-footer { display: block; }
+}
 
-  /* Tarjeta: el estado baja debajo del nombre; el bote de basura sigue arriba a la derecha */
-  .dev-card { padding: 16px; gap: 12px; border-radius: 18px; }
-  .dev-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'icon name trash' 'icon state trash'; column-gap: 12px; row-gap: 6px; align-items: center; }
-  .dev-icon { grid-area: icon; width: 46px; height: 46px; border-radius: 14px; font-size: 24px; }
-  .dev-name { grid-area: name; }
-  .dev-name h3 { font-size: 17px; line-height: 23px; }
-  .dev-state { grid-area: state; justify-self: start; height: 26px; }
-  .dev-remove { grid-area: trash; align-self: start; }
-  .dev-info { flex-direction: column; gap: 10px; }
-
-  /* Guía: pasos apilados con su línea y el botón a todo el ancho */
-  .dev-guide { display: flex; padding: 18px; }
-  .dev-guide-steps { flex-direction: column; }
-  .dev-guide-steps li:not(:last-child)::after { display: block; }
-  .dev-page ion-button.dev-guide-btn,
-  .dev-page ion-button.dev-empty-btn { width: 100%; }
-  .dev-add.is-empty { flex-direction: column; }
+@media (prefers-reduced-motion: reduce) {
+  .dev-disc, .dev-qr { transition: none; }
+  .dev-phone:hover .dev-disc { transform: none; }
 }
 
 /* ---------- Modal «Vincular nuevo celular» (PanelModal, 720 px) ---------- */
