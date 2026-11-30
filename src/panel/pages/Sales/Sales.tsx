@@ -348,7 +348,7 @@ export default function Sales() {
         </div>
       </IonContent>
 
-      <PanelModal isOpen={!!detail} onClose={() => setDetailId(undefined)} size="detail" title="Detalle de la venta" className="sd-modal">
+      <PanelModal isOpen={!!detail} onClose={() => setDetailId(undefined)} size="wide" title="Detalle de la venta" className="sd-modal">
         {detail && <SaleDetail sale={detail} onClose={() => setDetailId(undefined)} />}
       </PanelModal>
     </IonPage>

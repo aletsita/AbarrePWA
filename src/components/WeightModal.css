@@ -1,5 +1,4 @@
 /* Captura de peso dentro del modal del panel (PanelModal): el número grande para leerlo de lejos */
-ion-modal.amodal.weight-modal { --width: min(420px, calc(100% - 48px)); }
 ion-modal.amodal .pmodal-body.weight { align-items: center; gap: 12px; text-align: center; }
 .weight-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--ab-radio-full); background: var(--ab-azul-100); color: var(--ab-azul-600); font-size: 24px; }
 .weight-field { display: flex; flex-direction: column; gap: 8px; width: 100%; text-align: left; font-size: 14px; font-weight: 600; color: var(--ab-marino-900); }

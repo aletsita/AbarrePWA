@@ -242,8 +242,7 @@ export function ProductModal({ isOpen, product, barcode, onClose, onSaved }: Pro
       onClose={onClose}
       dirty={dirty}
       onDidPresent={() => step === 'codigo' && codeInput.current?.focus()}
-      size={step === 'form' ? 'wide' : 'form'}
-      mobile="full"
+      size={step === 'form' ? 'wide' : 'detail'}
       title={title}
       subtitle={step === 'form' ? 'Los cambios se ven al instante en la tienda y en la app' : undefined}
       className="pm-modal"

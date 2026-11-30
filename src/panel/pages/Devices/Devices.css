@@ -1,86 +1,294 @@
-/* Resumen arriba: cuántos hay y cuántos están en línea */
-.dev-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
-.dev-stat { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center; padding: 14px 16px; border: 1px solid var(--t-border); border-radius: var(--t-radius); background: var(--t-surface); box-shadow: var(--t-shadow); }
-.dev-stat-icon { grid-row: 1 / 3; display: grid; place-items: center; width: 42px; height: 42px; border-radius: var(--ab-radio-md); background: var(--t-primary-bg); color: var(--ion-color-primary); font-size: 22px; }
-.dev-stat strong { font-size: 1.5rem; font-weight: 800; line-height: 1.1; color: var(--t-ink); }
-.dev-stat > span:last-child { font-size: 0.82rem; color: var(--t-muted); }
-.dev-stat.is-on .dev-stat-icon { background: var(--t-success-bg); color: var(--ion-color-success-shade); }
-.dev-stat.is-off .dev-stat-icon { background: var(--t-surface-2); color: var(--t-muted); }
+/* ---------- Dispositivos ----------
+   Encabezado azul con los contadores; abajo la lista de celulares y, a la derecha, la guía para vincular.
+   Menos de 1100 px: la guía pasa debajo con los pasos en fila. Menos de 720 px: todo en una columna. */
+.ppage.dev-page { display: flex; flex-direction: column; gap: 24px; padding: 28px 32px; }
+.dev-page :is(button, ion-button):focus-visible,
+.dev-page ion-button.ion-focused { outline: 2px solid #123f8c; outline-offset: 2px; }
 
-/* Tarjeta de cada celular: encabezado de color según su estado */
-.dev-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
-.dev-card { display: flex; flex-direction: column; padding: 0; overflow: hidden; transition: box-shadow 0.15s, transform 0.15s; }
-.dev-card:hover { box-shadow: var(--t-shadow-lift); transform: translateY(-1px); }
-.dev-top { display: flex; align-items: flex-start; gap: 12px; padding: 16px; background: var(--t-surface-2); }
-.dev-card.is-on .dev-top { background: var(--ab-azul-100); color: var(--ab-marino-900); }
-.dev-icon { position: relative; display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: var(--ab-radio-md); background: var(--t-surface); color: var(--t-muted); font-size: 24px; }
-.dev-card.is-on .dev-icon { background: var(--ab-blanco); color: var(--ab-azul-500); }
-.dev-dot { position: absolute; right: -2px; bottom: -2px; width: 14px; height: 14px; border: 2.5px solid var(--t-surface-2); border-radius: 50%; background: var(--t-border-strong); }
-.dev-card.is-on .dev-dot { border-color: var(--ab-azul-100); background: var(--ab-exito-600); animation: live 1.6s ease-in-out infinite; }
-.dev-name { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.dev-name h2 { margin: 0; font-size: 1.05rem; font-weight: 800; line-height: 1.25; color: inherit; overflow-wrap: anywhere; }
-.dev-card.is-off .dev-name h2 { color: var(--t-ink); }
-.dev-name small { font-size: 0.82rem; opacity: 0.8; color: inherit; }
-.dev-card.is-off .dev-name small { color: var(--t-muted); opacity: 1; }
-.dev-state { flex: none; margin-top: 2px; padding: 3px 10px; white-space: nowrap; border-radius: var(--ab-radio-full); font-size: 0.74rem; font-weight: 750; background: var(--t-surface); color: var(--t-muted); }
-.dev-card.is-on .dev-state { background: var(--ab-exito-100); color: var(--ab-exito-800); }
-.dev-info { flex: 1; margin: 0; padding: 6px 16px; list-style: none; }
-.dev-info li { display: flex; align-items: center; gap: 10px; padding: 9px 0; font-size: 0.88rem; }
-.dev-info li + li { border-top: 1px solid var(--t-border); }
-.dev-info ion-icon { flex: none; font-size: 17px; color: var(--t-muted); }
-.dev-info span { flex: 1; color: var(--t-muted); }
-.dev-info strong { font-weight: 650; color: var(--t-ink); text-align: right; }
-.dev-remove { display: flex; align-items: center; justify-content: center; gap: 6px; height: 44px; margin: 0 16px 16px; border: 1px solid var(--t-border-strong); border-radius: var(--t-radius-sm); background: transparent; color: var(--t-muted); font: inherit; font-size: 0.88rem; font-weight: 650; cursor: pointer; transition: border-color 0.15s, color 0.15s, background 0.15s; }
-.dev-remove:hover { border-color: var(--ion-color-danger); background: var(--t-danger-bg); color: var(--ion-color-danger); }
+/* Encabezado azul */
+.dev-hero {
+  position: relative;
+  padding: 28px 32px 26px;
+  border-radius: 28px;
+  background: linear-gradient(135deg, #1a4fae 0%, #123f8c 45%, #0e2547 100%);
+  box-shadow: 0 16px 36px rgba(18, 63, 140, 0.28);
+  color: var(--ab-blanco);
+  overflow: hidden;
+}
+.dev-hero > :not(.dev-hero-mark) { position: relative; z-index: 1; }
+/* Marca de agua: la canasta en la esquina inferior derecha, cortada por el borde */
+.dev-hero-mark { position: absolute; z-index: 0; right: -46px; bottom: -82px; width: 250px; height: 250px; opacity: 0.8; pointer-events: none; }
+.dev-hero-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 24px; }
+.dev-hero-title { min-width: 0; }
+.dev-hero-title h1 { margin: 0; font-family: var(--ab-font-display); font-size: 34px; font-weight: 700; line-height: 42px; letter-spacing: -0.01em; color: var(--ab-blanco); }
+.dev-hero-title p { margin: 4px 0 0; font-size: 16px; line-height: 24px; color: rgba(255, 255, 255, 0.85); }
+.dev-page ion-button.dev-hero-btn {
+  height: 56px;
+  min-height: 56px;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  text-transform: none;
+  --border-radius: 16px;
+  --padding-start: 22px;
+  --padding-end: 24px;
+  --background: var(--ab-blanco);
+  --background-hover: #e8eef8;
+  --background-hover-opacity: 1;
+  --background-activated: #e8eef8;
+  --color: #123f8c;
+  --box-shadow: 0 10px 24px rgba(14, 37, 71, 0.25);
+}
+.dev-hero-btn ion-icon { font-size: 22px; color: #123f8c; }
+/* Sobre el azul, el anillo de foco va en blanco para que se vea */
+.dev-page ion-button.dev-hero-btn.ion-focused { outline-color: var(--ab-blanco); }
 
-/* Sin celulares: guía corta y el botón para vincular */
-.dev-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 36px 20px; text-align: center; }
-.dev-empty-icon { display: grid; place-items: center; width: 72px; height: 72px; border-radius: var(--ab-radio-xl); background: var(--t-brand-gradient); color: var(--ab-blanco); font-size: 36px; box-shadow: var(--t-shadow-lift); }
-.dev-empty h2 { margin: 6px 0 0; font-size: 1.3rem; font-weight: 800; color: var(--t-ink); }
-.dev-empty > p { max-width: 440px; margin: 0; color: var(--t-muted); }
-.dev-steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 10px 0; padding: 0; list-style: none; }
-.dev-steps li { display: flex; align-items: center; gap: 8px; padding: 8px 14px 8px 8px; border-radius: var(--ab-radio-full); background: var(--t-surface-2); font-size: 0.88rem; color: var(--t-ink); }
-.dev-steps span, .lk-steps li > span { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--ion-color-primary); color: var(--ab-blanco); font-size: 0.8rem; font-weight: 800; }
+/* Cápsulas de cristal */
+.dev-pills { display: flex; gap: 16px; margin: 24px 0 0; padding: 0; list-style: none; }
+.dev-pills li { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; height: 72px; padding: 0 20px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 20px; background: rgba(255, 255, 255, 0.14); }
+.dev-pill-icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 14px; background: rgba(255, 255, 255, 0.18); font-size: 24px; }
+.dev-pills strong { font-family: var(--ab-font-display); font-size: 28px; font-weight: 700; line-height: 34px; font-variant-numeric: tabular-nums; }
+.dev-pills li > span:last-child { min-width: 0; font-size: 13px; font-weight: 500; line-height: 17px; color: rgba(255, 255, 255, 0.82); }
 
-.lk-steps { display: flex; flex-direction: column; gap: 10px; margin: 0 0 18px; padding: 0; list-style: none; }
-.lk-steps li { display: flex; align-items: flex-start; gap: 10px; }
-.lk-steps p { margin: 2px 0 0; line-height: 1.45; color: var(--t-ink); }
-.lk-grid { display: grid; gap: 16px; align-items: center; justify-items: center; }
-@media (min-width: 520px) { .lk-grid { grid-template-columns: auto 1fr; } }
-.lk-qr { display: grid; place-items: center; width: 224px; height: 224px; padding: 12px; border-radius: var(--ab-radio-md); background: var(--ab-blanco); border: 1px solid var(--t-border-strong); }
-.lk-qr img { display: block; max-width: 100%; height: auto; }
-.lk-qr.is-expired img { opacity: 0.15; }
-.lk-code { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
-.lk-code > span:first-child { font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--t-muted); }
-.lk-code strong { font-size: 2.3rem; font-weight: 800; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; color: var(--t-ink); }
-.lk-timer { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: var(--ab-radio-sm); background: var(--t-surface-2); font-weight: 600; font-size: 0.86rem; color: var(--t-ink); }
-.lk-timer.is-low { background: var(--t-warning-bg); color: var(--t-warning-text); }
-.lk-wait { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 16px 0 0; text-align: center; font-size: 0.88rem; color: var(--t-muted); }
-.lk-server { display: flex; gap: 12px; align-items: flex-start; margin-top: 18px; padding: 14px; border: 1px solid var(--t-border); border-radius: var(--t-radius-sm); background: var(--t-surface-2); }
-.lk-server > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
-.lk-server-icon { display: grid; place-items: center; width: 38px; height: 38px; flex-shrink: 0; border-radius: var(--ab-radio-sm); background: var(--t-primary-bg); color: var(--ion-color-primary); font-size: 20px; }
-.lk-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--t-muted); }
-.lk-server strong { font-size: 1.2rem; font-weight: 750; color: var(--t-ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.lk-server small { font-size: 0.8rem; line-height: 1.4; color: var(--t-muted); }
-.lk-bad { color: var(--ion-color-danger-shade) !important; font-size: 1rem !important; }
-.lk-select { width: 100%; height: 44px; margin: 2px 0; font-size: 1rem; }
-.lk-alert { margin: 0 0 16px; }
+/* Cuerpo: lista a la izquierda y guía de 340 px a la derecha */
+.dev-body { display: flex; align-items: flex-start; gap: 24px; }
+.dev-list { flex: 1; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.dev-list > h2 { margin: 0; font-family: var(--ab-font-display); font-size: 18px; font-weight: 700; line-height: 22px; color: var(--ab-marino-900); }
+
+/* Tarjeta de cada celular */
+.dev-card {
+  container: devcard / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px 22px 22px;
+  border-radius: 24px;
+  background: var(--ab-blanco);
+  box-shadow: 0 1px 2px rgba(14, 37, 71, 0.05), 0 10px 28px rgba(14, 37, 71, 0.07);
+}
+.dev-top { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.dev-icon { position: relative; display: grid; place-items: center; flex: none; width: 60px; height: 60px; border-radius: 18px; background: #f4f6fa; color: #5f6672; font-size: 28px; }
+.dev-card.is-on .dev-icon { background: #e8eef8; color: #123f8c; }
+.dev-dot { position: absolute; right: -3px; bottom: -3px; width: 16px; height: 16px; box-sizing: border-box; border: 3px solid var(--ab-blanco); border-radius: 50%; background: #b8c0cc; }
+.dev-card.is-on .dev-dot { background: #15803d; }
+.dev-name { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dev-name h3 { margin: 0; font-family: var(--ab-font-display); font-size: 21px; font-weight: 700; line-height: 28px; color: var(--ab-marino-900); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dev-name small { font-size: 14px; line-height: 20px; color: #5f6672; overflow-wrap: anywhere; }
+.dev-state { display: inline-flex; align-items: center; gap: 8px; flex: none; height: 32px; padding: 0 12px; border-radius: 999px; background: #f4f6fa; color: #5f6672; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.dev-state i { width: 8px; height: 8px; border-radius: 50%; background: #b8c0cc; }
+.dev-card.is-on .dev-state { background: #e3f3e8; color: #166534; }
+.dev-card.is-on .dev-state i { background: #15803d; }
+.dev-remove { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0; border: 1px solid #e5e8ef; border-radius: 14px; background: var(--ab-blanco); color: #b3261e; font-size: 21px; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+.dev-remove:hover { border-color: #f2b8b5; background: #fde8e8; }
+
+/* Franja de datos */
+.dev-info { display: flex; gap: 16px; margin: 0; padding: 14px 16px; border-radius: 18px; background: #f4f6fa; list-style: none; }
+.dev-info li { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; }
+.dev-info-icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; box-sizing: border-box; border: 1px solid #e5e8ef; border-radius: 12px; background: var(--ab-blanco); color: #5f6672; font-size: 20px; }
+.dev-info-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dev-info-text > span { font-size: 11px; font-weight: 600; line-height: 14px; letter-spacing: 0.06em; text-transform: uppercase; color: #5f6672; }
+.dev-info-text strong { font-size: 15px; font-weight: 600; line-height: 20px; color: var(--ab-marino-900); overflow-wrap: anywhere; }
+/* Tarjeta angosta (columna estrecha junto a la guía): los datos se apilan */
+@container devcard (max-width: 560px) {
+  .dev-info { flex-direction: column; gap: 12px; }
+}
+
+/* «Agregar otro celular»: fila punteada que abre el mismo modal */
+.dev-add { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 76px; padding: 12px 20px; border: 2px dashed #c3cad6; border-radius: 22px; background: transparent; color: #123f8c; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+button.dev-add:hover { border-color: #123f8c; background: #e8eef8; }
+.dev-add-icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 13px; background: #e8eef8; color: #123f8c; font-size: 22px; }
+/* Sin celulares: la fila crece y lleva el botón azul */
+.dev-add.is-empty { flex-wrap: wrap; min-height: 140px; padding: 20px 24px; cursor: default; color: var(--ab-marino-900); text-align: center; }
+.dev-add.is-empty strong { font-size: 16px; font-weight: 700; }
+.dev-page ion-button.dev-empty-btn,
+.dev-page ion-button.dev-guide-btn {
+  height: 56px;
+  min-height: 56px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: none;
+  --border-radius: 16px;
+  --padding-start: 22px;
+  --padding-end: 24px;
+  --background: #123f8c;
+  --background-hover: #0e3370;
+  --background-hover-opacity: 1;
+  --background-activated: #0e3370;
+  --color: var(--ab-blanco);
+  --box-shadow: 0 10px 24px rgba(18, 63, 140, 0.28);
+}
+.dev-page ion-button.dev-empty-btn { height: 52px; min-height: 52px; }
+
+/* Guía «Vincular un celular»: 38 px abajo para alinearse con la primera tarjeta (título de 22 + 16 de separación) */
+.dev-guide { flex: none; display: flex; flex-direction: column; gap: 22px; width: 340px; margin-top: 38px; padding: 24px; box-sizing: border-box; border-radius: 24px; background: var(--ab-blanco); box-shadow: 0 1px 2px rgba(14, 37, 71, 0.05), 0 10px 28px rgba(14, 37, 71, 0.07); }
+.dev-guide-head h2 { margin: 0; font-family: var(--ab-font-display); font-size: 18px; font-weight: 700; line-height: 24px; color: var(--ab-marino-900); }
+.dev-guide-head p { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: #5f6672; }
+.dev-guide-steps { display: flex; flex-direction: column; gap: 20px; margin: 0; padding: 0; list-style: none; }
+.dev-guide-steps li { position: relative; display: flex; align-items: flex-start; gap: 14px; min-width: 0; }
+/* Línea que une cada paso con el siguiente */
+.dev-guide-steps li:not(:last-child)::after { content: ''; position: absolute; left: 19px; top: 40px; bottom: -20px; width: 2px; background: #e8eef8; }
+.dev-guide-num { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: #123f8c; color: var(--ab-blanco); font-family: var(--ab-font-display); font-size: 16px; font-weight: 700; }
+.dev-guide-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-top: 1px; }
+.dev-guide-text strong { font-size: 15px; font-weight: 700; line-height: 20px; color: var(--ab-marino-900); }
+.dev-guide-text small { font-size: 13px; line-height: 1.45; color: #5f6672; }
+.dev-page ion-button.dev-guide-btn { width: 100%; }
+
+/* Menos de 1100 px: la guía debajo de la lista, a todo el ancho, con los pasos en fila y el botón a la derecha */
+@media (max-width: 1099px) {
+  .dev-body { flex-direction: column; align-items: stretch; }
+  .dev-guide { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px 24px; width: auto; margin-top: 0; }
+  .dev-guide-head { grid-column: 1 / -1; }
+  .dev-guide-steps { flex-direction: row; gap: 20px; }
+  .dev-guide-steps li { flex: 1; }
+  .dev-guide-steps li:not(:last-child)::after { display: none; }
+  .dev-page ion-button.dev-guide-btn { width: auto; }
+}
+
+/* Menos de 720 px: una columna */
+@media (max-width: 719px) {
+  .ppage.dev-page { gap: 20px; padding: 16px; }
+  .dev-hero { padding: 20px; border-radius: 24px; }
+  .dev-hero-mark { right: -40px; bottom: -60px; width: 190px; height: 190px; }
+  .dev-hero-top { flex-direction: column; align-items: stretch; gap: 16px; }
+  .dev-hero-title h1 { font-size: 26px; line-height: 34px; }
+  .dev-hero-title p { font-size: 15px; line-height: 22px; }
+  .dev-page ion-button.dev-hero-btn { width: 100%; height: 52px; min-height: 52px; }
+  /* Cápsulas: tres columnas iguales, número arriba y etiqueta abajo, sin el cuadro del ícono */
+  .dev-pills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 20px; }
+  .dev-pills li { flex-direction: column; justify-content: center; gap: 2px; height: auto; min-height: 76px; padding: 8px 6px; border-radius: 16px; text-align: center; }
+  .dev-pill-icon { display: none; }
+  .dev-pills strong { font-size: 24px; line-height: 30px; }
+  .dev-pills li > span:last-child { font-size: 12px; line-height: 15px; }
+
+  /* Tarjeta: el estado baja debajo del nombre; el bote de basura sigue arriba a la derecha */
+  .dev-card { padding: 18px; gap: 16px; border-radius: 22px; }
+  .dev-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'icon name trash' 'icon state trash'; column-gap: 14px; row-gap: 6px; align-items: center; }
+  .dev-icon { grid-area: icon; width: 52px; height: 52px; border-radius: 16px; font-size: 24px; }
+  .dev-name { grid-area: name; }
+  .dev-name h3 { font-size: 19px; line-height: 26px; }
+  .dev-state { grid-area: state; justify-self: start; height: 28px; }
+  .dev-remove { grid-area: trash; align-self: start; }
+  .dev-info { flex-direction: column; gap: 12px; }
+
+  /* Guía: pasos apilados con su línea y el botón a todo el ancho */
+  .dev-guide { display: flex; padding: 20px; }
+  .dev-guide-steps { flex-direction: column; }
+  .dev-guide-steps li:not(:last-child)::after { display: block; }
+  .dev-page ion-button.dev-guide-btn,
+  .dev-page ion-button.dev-empty-btn { width: 100%; }
+  .dev-add.is-empty { flex-direction: column; }
+}
+
+/* ---------- Modal «Vincular nuevo celular» (PanelModal grande, 840 px) ---------- */
+ion-modal.amodal.lk-modal .pmodal-body.lk-body { gap: 22px; padding: 26px 28px 24px; }
+.lk-body :is(button, select):focus-visible,
+.lk-modal ion-button.ion-focused { outline: 2px solid #123f8c; outline-offset: 2px; }
+.lk-alert { margin: 0; }
 .lk-alert code { font-weight: 700; }
+
+/* Fila principal: QR a la izquierda; pasos y código a la derecha */
+.lk-main { display: flex; align-items: stretch; gap: 28px; min-width: 0; }
+.lk-qr-col { display: flex; align-items: center; flex: none; }
+.lk-qr { position: relative; display: grid; place-items: center; width: 292px; height: 292px; box-sizing: border-box; border-radius: 26px; background: #e8eef8; }
+/* Esquinas de visor */
+.lk-corner { position: absolute; width: 34px; height: 34px; box-sizing: border-box; border: 0 solid #123f8c; }
+.lk-corner.is-tl { top: 14px; left: 14px; border-top-width: 5px; border-left-width: 5px; border-top-left-radius: 8px; }
+.lk-corner.is-tr { top: 14px; right: 14px; border-top-width: 5px; border-right-width: 5px; border-top-right-radius: 8px; }
+.lk-corner.is-bl { bottom: 14px; left: 14px; border-bottom-width: 5px; border-left-width: 5px; border-bottom-left-radius: 8px; }
+.lk-corner.is-br { bottom: 14px; right: 14px; border-bottom-width: 5px; border-right-width: 5px; border-bottom-right-radius: 8px; }
+.lk-qr-card { display: grid; place-items: center; width: 260px; aspect-ratio: 1; box-sizing: border-box; padding: 12px; border-radius: 16px; background: var(--ab-blanco); box-shadow: 0 1px 2px rgba(14, 37, 71, 0.05), 0 10px 28px rgba(14, 37, 71, 0.07); transition: opacity 0.2s; }
+.lk-qr-card img, .lk-qr-card > span { display: block; width: 100% !important; height: auto !important; aspect-ratio: 1; }
+/* Vencido: el QR se atenúa y encima va «Generar nuevo» */
+.lk-qr.is-expired .lk-qr-card { opacity: 0.18; }
+.lk-modal ion-button.lk-renew {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: 48px;
+  min-height: 48px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: none;
+  white-space: nowrap;
+  --border-radius: 14px;
+  --padding-start: 18px;
+  --padding-end: 20px;
+  --background: #123f8c;
+  --background-hover: #0e3370;
+  --background-activated: #0e3370;
+  --color: var(--ab-blanco);
+  --box-shadow: 0 10px 24px rgba(18, 63, 140, 0.35);
+}
+
+.lk-side { flex: 1; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.lk-steps { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.lk-steps li { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.lk-steps li > span { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: #123f8c; color: var(--ab-blanco); font-family: var(--ab-font-display); font-size: 15px; font-weight: 700; }
+.lk-steps p { margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: #454b55; }
+.lk-steps strong { font-weight: 700; color: var(--ab-marino-900); }
+
+/* Tarjeta del código */
+.lk-code { display: flex; flex-direction: column; gap: 6px; margin-top: auto; padding: 18px 20px; border-radius: 22px; background: #e8eef8; }
+.lk-code-label { font-size: 12px; font-weight: 700; line-height: 16px; letter-spacing: 0.12em; text-transform: uppercase; color: #5f6672; }
+.lk-code strong { font-family: var(--ab-font-display); font-size: 50px; font-weight: 700; line-height: 58px; letter-spacing: 0.06em; color: var(--ab-marino-900); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lk-code.is-expired strong { color: #9aa3b2; }
+.lk-code-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
+.lk-timer { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; background: var(--ab-blanco); color: #454b55; font-size: 13px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lk-timer ion-icon { font-size: 16px; color: #5f6672; }
+.lk-timer.is-expired { color: #b3261e; }
+.lk-timer.is-expired ion-icon { color: #b3261e; }
+.lk-again { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-right: -8px; padding: 0 8px; border: 0; border-radius: 12px; background: none; color: #123f8c; font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.lk-again:hover { background: rgba(255, 255, 255, 0.6); }
+.lk-again ion-icon { font-size: 18px; }
+.lk-bar { height: 5px; margin-top: 4px; border-radius: 999px; background: var(--ab-blanco); overflow: hidden; }
+.lk-bar span { display: block; height: 100%; border-radius: inherit; background: #123f8c; transition: width 1s linear; }
+
+/* Dirección de la caja */
+.lk-server { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid #e5e8ef; border-radius: 18px; background: #f4f6fa; }
+.lk-server-icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 13px; background: #e8eef8; color: #123f8c; font-size: 22px; }
+.lk-server-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lk-label { font-size: 11px; font-weight: 700; line-height: 14px; letter-spacing: 0.1em; text-transform: uppercase; color: #5f6672; }
+.lk-server-text strong { font-family: var(--ab-font-display); font-size: 16px; font-weight: 600; line-height: 22px; color: var(--ab-marino-900); word-break: break-all; }
+.lk-server-text small { font-size: 12px; line-height: 16px; color: #5f6672; }
+.lk-bad { color: #b3261e !important; font-family: inherit !important; word-break: normal !important; }
+.lk-select { width: 100%; height: 44px; margin: 2px 0; font-size: 16px; }
+.lk-copy { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 44px; padding: 0 14px; border: 1px solid #e5e8ef; border-radius: 12px; background: var(--ab-blanco); color: var(--ab-marino-900); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.lk-copy:hover { background: #e8eef8; }
+.lk-copy ion-icon { font-size: 18px; color: #123f8c; }
+
+/* Pie: el aviso de espera a la izquierda y «Cerrar» a la derecha */
+ion-modal.amodal .pmodal-foot.lk-foot { justify-content: space-between; }
+.lk-wait { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; font-size: 14px; font-weight: 500; line-height: 20px; color: #5f6672; }
+.lk-wait ion-icon { flex: none; font-size: 18px; }
+
 .lk-done { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 20px 0; }
-.lk-done ion-icon { font-size: 64px; color: var(--ion-color-success); }
-.lk-done h3 { margin: 10px 0 4px; font-size: 1.25rem; color: var(--t-ink); }
-.lk-done p { margin: 0; color: var(--t-muted); }
-@media (max-width: 599px) {
-  .dev-grid { grid-template-columns: minmax(0, 1fr); }
-  /* Resumen en tres columnas compactas: ícono arriba, número y texto debajo */
-  .dev-stats { gap: 8px; }
-  .dev-stat { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; row-gap: 6px; padding: 12px; }
-  .dev-stat-icon { grid-row: auto; width: 36px; height: 36px; font-size: 19px; }
-  .dev-stat > span:last-child { font-size: 0.75rem; line-height: 1.25; overflow-wrap: normal; word-break: normal; }
-  .lk-qr { width: 200px; height: 200px; }
-  /* El estado baja debajo del nombre para no apretarlo */
-  .dev-top { flex-wrap: wrap; }
-  .dev-name { flex-basis: calc(100% - 58px); }
-  .dev-state { margin-left: 58px; margin-top: -4px; }
-  .lk-code strong { font-size: 2.2rem; }
+.lk-done ion-icon { font-size: 64px; color: #15803d; }
+.lk-done h3 { margin: 10px 0 4px; font-family: var(--ab-font-display); font-size: 20px; font-weight: 700; color: var(--ab-marino-900); }
+.lk-done p { margin: 0; color: #5f6672; }
+
+/* Celular: una columna en este orden: pasos, QR, código y dirección */
+@media (max-width: 719px) {
+  ion-modal.amodal.lk-modal .pmodal-body.lk-body { gap: 18px; padding: 18px 20px; }
+  .lk-main { flex-direction: column; gap: 18px; }
+  .lk-side { display: contents; }
+  .lk-steps { order: 1; }
+  .lk-qr-col { order: 2; justify-content: center; }
+  .lk-code { order: 3; margin-top: 0; }
+  .lk-qr { width: min(100%, 260px); height: auto; aspect-ratio: 1; }
+  .lk-corner { width: 28px; height: 28px; }
+  .lk-corner.is-tl, .lk-corner.is-tr { top: 12px; }
+  .lk-corner.is-bl, .lk-corner.is-br { bottom: 12px; }
+  .lk-corner.is-tl, .lk-corner.is-bl { left: 12px; }
+  .lk-corner.is-tr, .lk-corner.is-br { right: 12px; }
+  .lk-qr-card { width: 80%; padding: 10px; }
+  .lk-code strong { font-size: 40px; line-height: 48px; }
+  .lk-server { flex-wrap: wrap; }
+  .lk-copy { margin-left: 58px; }
+  .lk-wait { justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lk-bar span, .lk-qr-card { transition: none; }
 }

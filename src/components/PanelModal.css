@@ -1,20 +1,21 @@
-/* Modal único del panel (PanelModal.tsx): 560 px formularios, 660 px detalles, 840 px formularios anchos.
+/* Modal único del panel (PanelModal.tsx), con la misma estructura que «Entregar pedido».
+   Tamaños: «form» pequeño 520 px, «detail» mediano 680 px, «wide» grande 840 px; siempre hasta 92vw.
    Alto máximo: lo visible menos 48 px; encabezado y pie fijos, solo el cuerpo hace scroll.
-   En celular (menos de 720 px): hoja inferior (is-m-sheet) o pantalla completa (is-m-full). */
+   En celular (menos de 720 px): hoja inferior de alto según el contenido, hasta 80dvh. Nunca pantalla completa. */
 ion-modal.amodal {
-  --width: min(560px, calc(100% - 48px));
+  --width: min(520px, 92vw);
   --height: auto;
   --max-height: calc(100dvh - 48px);
-  --border-radius: 24px;
+  --border-radius: 28px;
   --background: var(--ab-blanco);
-  --box-shadow: var(--ab-sombra-lg);
+  --box-shadow: 0 24px 64px rgba(14, 37, 71, 0.35);
   --backdrop-opacity: 0.55;
   /* Alto del teclado en pantalla (PanelModal.tsx lo mide con visualViewport) */
   --kb: 0px;
 }
 ion-modal.amodal::part(backdrop) { background: var(--ab-marino-900); }
-ion-modal.amodal.is-detail { --width: min(660px, calc(100% - 48px)); }
-ion-modal.amodal.is-wide { --width: min(840px, calc(100% - 48px)); }
+ion-modal.amodal.is-detail { --width: min(680px, 92vw); }
+ion-modal.amodal.is-wide { --width: min(840px, 92vw); }
 /* Encima de otro modal, el de arriba conserva su fondo oscurecido (ver modalStack.ts) */
 ion-modal.amodal[data-stack='arriba'] { --backdrop-opacity: 0.55 !important; }
 
@@ -36,26 +37,25 @@ body.pmodal-open { overflow: hidden; }
 /* Asa de la hoja inferior: solo en celular */
 .amodal-grip { display: none; }
 
-/* Encabezado: título Poppins Bold 20 y cerrar de 44 px. Queda por encima del cuerpo (z-index) para que la X siempre reciba el clic */
-.amodal-head { position: relative; z-index: 2; flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ab-espacio-4); padding: 18px 14px 16px 24px; border-bottom: 1px solid var(--ab-gris-200); background: var(--ab-blanco); }
-.amodal-icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-right: -4px; border-radius: 13px; background: var(--ab-azul-100); color: var(--ab-azul-500); font-size: 22px; }
-.amodal-icon + .amodal-title { flex: 1; padding-top: 0; }
-.amodal-title { min-width: 0; padding-top: 6px; }
-.amodal-title h2 {
+/* Encabezado: ícono de 44 px, título Poppins Bold 22 y cerrar de 44 px. Queda por encima del cuerpo (z-index) para que la X siempre reciba el clic */
+.amodal-head { position: relative; z-index: 2; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 20px 28px; border-bottom: 1px solid #e5e8ef; background: var(--ab-blanco); }
+.amodal-icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 13px; background: #e8eef8; color: #123f8c; font-size: 22px; }
+.amodal-title { flex: 1; min-width: 0; }
+.amodal-title h1 {
   margin: 0;
   font-family: var(--ab-font-display);
-  font-size: 19px;
-  line-height: 26px;
+  font-size: 22px;
+  line-height: 30px;
   font-weight: 700;
   color: var(--ab-marino-900);
   overflow-wrap: anywhere;
 }
-.amodal-title p { margin: 2px 0 0; font-size: 14px; line-height: 20px; color: var(--ab-gris-500); }
-.amodal-close { display: grid; place-items: center; flex: none; width: var(--ab-toque-min); height: var(--ab-toque-min); border: 0; border-radius: var(--ab-radio-full); background: none; color: var(--ab-gris-700); font-size: 24px; cursor: pointer; }
-.amodal-close:hover { background: var(--ab-gris-100); }
-.amodal-close:focus-visible { outline: 2px solid var(--ab-azul-500); outline-offset: 2px; }
+.amodal-title p { margin: 2px 0 0; font-size: 14px; line-height: 20px; color: #5f6672; }
+.amodal-close { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-right: -10px; border: 0; border-radius: 50%; background: none; color: #454b55; font-size: 24px; cursor: pointer; }
+.amodal-close:hover { background: #f4f6fa; }
+.amodal-close:focus-visible { outline: 2px solid #123f8c; outline-offset: 2px; }
 /* Mientras se guarda no se puede cerrar */
-.amodal-close:disabled { color: var(--ab-gris-200); cursor: not-allowed; background: none; }
+.amodal-close:disabled { color: #e5e8ef; cursor: not-allowed; background: none; }
 
 /* Cuerpo: el único lugar con scroll */
 ion-modal.amodal .pmodal-body {
@@ -64,54 +64,59 @@ ion-modal.amodal .pmodal-body {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  padding: 22px 24px;
+  padding: 24px 28px;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   font-size: 14px;
   line-height: 20px;
-  color: var(--ab-gris-700);
+  color: #454b55;
 }
 ion-modal.amodal .fld { gap: var(--ab-espacio-2); }
 
-/* Pie fijo: borde superior y 24 px de relleno; acción principal a la derecha */
-ion-modal.amodal .pmodal-foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--ab-espacio-3); padding: 16px 24px; border-top: 1px solid var(--ab-gris-200); background: var(--ab-blanco); }
-ion-modal.amodal .pmodal-foot ion-button { margin: 0; min-height: 46px; height: 46px; --border-radius: var(--ab-radio-md); }
+/* Pie fijo: borde superior, botones de 52 px con esquinas de 14 a la derecha */
+ion-modal.amodal .pmodal-foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; padding: 16px 28px; border-top: 1px solid #e5e8ef; background: var(--ab-blanco); }
+ion-modal.amodal .pmodal-foot ion-button { margin: 0; min-height: 52px; height: 52px; font-size: 16px; font-weight: 600; --border-radius: 14px; --padding-start: 20px; --padding-end: 20px; }
+/* Secundario: borde gris; primario: azul con sombra azul; destructivo: rojo */
+ion-modal.amodal .pmodal-foot ion-button.button-outline { --border-color: #e5e8ef; --border-width: 1px; --color: var(--ab-marino-900); --background: var(--ab-blanco); --background-hover: #f4f6fa; --background-hover-opacity: 1; }
+ion-modal.amodal .pmodal-foot ion-button.button-solid:not(.ion-color):not(.button-disabled) { --background: #123f8c; --background-hover: #0e3370; --background-activated: #0e3370; --color: var(--ab-blanco); --box-shadow: 0 10px 24px rgba(18, 63, 140, 0.35); }
+ion-modal.amodal .pmodal-foot ion-button.button-solid.ion-color-danger:not(.button-disabled) { --background: #d32f2f; --background-hover: #b3261e; --background-activated: #b3261e; --box-shadow: 0 10px 24px rgba(211, 47, 47, 0.32); }
+ion-modal.amodal .pmodal-foot ion-button.ion-focused { outline: 2px solid #123f8c; outline-offset: 2px; border-radius: 14px; }
 ion-modal.amodal .pmodal-foot .pmodal-delete,
 ion-modal.amodal .pmodal-foot .amodal-start { margin-right: auto; }
 
-/* Celular: a todo el ancho, como hoja inferior o pantalla completa */
+/* Celular: hoja inferior anclada abajo, a todo el ancho, alto según el contenido y hasta 80dvh */
 @media (max-width: 719px) {
-  /* !important: gana a los anchos propios de cada modal (Cobrar, Nuevo cliente, Registrar abono…) */
+  /* !important: gana a los anchos y altos propios de cada modal */
   ion-modal.amodal {
     --width: 100% !important;
-    --max-height: calc(92dvh - var(--kb)) !important;
+    --height: auto !important;
+    --max-height: min(80dvh, calc(100dvh - var(--kb) - 24px)) !important;
     --border-radius: 24px 24px 0 0 !important;
     align-items: flex-end;
   }
-  ion-modal.amodal::part(content) { margin-bottom: var(--kb); }
-  ion-modal.amodal .ion-page { max-height: calc(92dvh - var(--kb)); }
-
-  ion-modal.amodal.is-m-full {
-    --height: calc(100dvh - var(--kb)) !important;
-    --max-height: calc(100dvh - var(--kb)) !important;
-    --border-radius: 0 !important;
-  }
-  ion-modal.amodal.is-m-full .ion-page { height: calc(100dvh - var(--kb)); max-height: none; }
+  ion-modal.amodal::part(content) { margin: 0 0 var(--kb); }
+  ion-modal.amodal .ion-page { height: auto !important; max-height: min(80dvh, calc(100dvh - var(--kb) - 24px)); }
 
   /* En celular el panel lateral no se muestra: la pantalla pone su resumen dentro del cuerpo */
   ion-modal.amodal.has-aside .amodal-aside { display: none; }
   ion-modal.amodal.has-aside .amodal-split, ion-modal.amodal.has-aside .amodal-main { display: contents; }
-  ion-modal.amodal.is-m-sheet .amodal-grip { display: block; flex: none; width: 40px; height: 4px; margin: 8px auto 0; border-radius: var(--ab-radio-full); background: var(--ab-gris-200); }
-  ion-modal.amodal.is-m-sheet .amodal-head { padding-top: 10px; }
+  /* Asa decorativa (no hay gesto de arrastre) */
+  ion-modal.amodal .amodal-grip { display: block; flex: none; width: 40px; height: 4px; margin: 10px auto 0; border-radius: 999px; background: #d9dee8; }
 
-  .amodal-head { padding: 14px 12px 14px 20px; }
-  .amodal-title { padding-top: 8px; }
-  ion-modal.amodal .pmodal-body { padding: 20px; }
+  .amodal-head { gap: 12px; padding: 14px 20px; }
+  .amodal-title h1 { font-size: 20px; line-height: 28px; }
+  .amodal-title p { font-size: 13px; line-height: 18px; }
+  ion-modal.amodal .pmodal-body { padding: 18px 20px; }
 
-  /* Pie: botones a todo el ancho y apilados (el principal, que va al final, queda arriba), 52 px cada uno */
-  ion-modal.amodal .pmodal-foot { flex-direction: column-reverse; flex-wrap: nowrap; align-items: stretch; gap: 10px; padding: 14px 20px calc(14px + env(safe-area-inset-bottom)); }
-  ion-modal.amodal .pmodal-foot ion-button { flex: none; width: 100%; height: 52px; min-height: 52px; margin: 0; white-space: normal; }
+  /* Pie: dos botones lado a lado; si no caben, o si hay tres o más, apilados con el principal (el último) arriba */
+  ion-modal.amodal .pmodal-foot { flex-direction: row; flex-wrap: wrap-reverse; align-items: stretch; gap: 10px; padding: 12px 20px max(12px, env(safe-area-inset-bottom)); }
+  ion-modal.amodal .pmodal-foot > ion-button { flex: 1 1 auto; width: auto; height: 52px; min-height: 52px; margin: 0; }
+  /* Textos de ayuda del pie: arriba de los botones, a todo el ancho */
+  ion-modal.amodal .pmodal-foot > :not(ion-button) { flex: 1 1 100%; order: 9; text-align: center; }
+  ion-modal.amodal .pmodal-foot:has(> ion-button ~ ion-button ~ ion-button) { flex-direction: column-reverse; flex-wrap: nowrap; }
+  ion-modal.amodal .pmodal-foot:has(> ion-button ~ ion-button ~ ion-button) > * { flex: none; width: 100%; }
+  ion-modal.amodal .pmodal-foot:has(> ion-button ~ ion-button ~ ion-button) > :not(ion-button) { order: 0; }
   ion-modal.amodal .pmodal-foot .pmodal-delete,
   ion-modal.amodal .pmodal-foot .amodal-start { margin-right: 0; }
 
@@ -119,7 +124,8 @@ ion-modal.amodal .pmodal-foot .amodal-start { margin-right: auto; }
   ion-modal.amodal .fld-box { min-height: 48px; }
   ion-modal.amodal .fld-box input,
   ion-modal.amodal .fld-box select,
-  ion-modal.amodal .fld-box textarea { font-size: 16px; }
+  ion-modal.amodal .fld-box textarea,
+  ion-modal.amodal textarea { font-size: 16px; }
   ion-modal.amodal .form-grid { grid-template-columns: minmax(0, 1fr); }
   ion-modal.amodal .form-grid > * { grid-column: auto; }
 }

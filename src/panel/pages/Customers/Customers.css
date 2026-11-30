@@ -14,9 +14,7 @@
 /* ---------- Detalle del cliente (components/PanelModal) ----------
    Escritorio: a la izquierda el cliente, el crédito y sus datos; a la derecha los movimientos con su propio scroll.
    Celular: hoja inferior y todo en una columna. */
-ion-modal.amodal.is-detail.cu-modal { --width: min(780px, calc(100% - 48px)); }
-ion-modal.amodal.cu-modal .amodal-title h2 { font-size: 22px; line-height: 30px; }
-ion-modal.amodal .pmodal-body.cu-body { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 22px; align-items: start; padding: 22px 24px; }
+ion-modal.amodal .pmodal-body.cu-body { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 24px; align-items: start; }
 .cu-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .cu-col > * { flex-shrink: 0; }
 
@@ -93,8 +91,6 @@ a.cu-fact-value:focus-visible { outline: 2px solid #123f8c; outline-offset: 2px;
 .cu-empty p { margin: 0; max-width: 320px; font-size: 14px; line-height: 20px; color: #5f6672; }
 
 /* Pie: «Cerrar» a la izquierda, «Editar» y «Registrar abono» a la derecha */
-ion-modal.amodal .pmodal-foot.cu-foot { padding: 16px 28px; }
-ion-modal.amodal .cu-foot ion-button { height: 52px; min-height: 52px; font-size: 16px; font-weight: 600; --border-radius: 14px; }
 ion-modal.amodal .cu-foot ion-button[fill='outline'] { --border-color: #e5e8ef; --border-width: 1px; --color: var(--ab-marino-900); }
 ion-modal.amodal .cu-foot ion-button.cu-pay { --background: #e5e8ef; --color: #5f6672; }
 ion-modal.amodal .cu-foot ion-button.cu-pay.button-disabled { opacity: 1; }
@@ -114,24 +110,18 @@ ion-modal.amodal .cu-foot ion-button.ion-focused { outline: 2px solid #123f8c; o
   /* Columnas más angostas: los nombres largos ocupan más líneas, así que el modal crece si la pantalla lo permite */
   ion-modal.amodal.cu-modal { --height: min(720px, calc(100dvh - 48px)); }
   ion-modal.amodal.cu-modal .ion-page { height: min(720px, calc(100dvh - 48px)); }
-  ion-modal.amodal .pmodal-body.cu-body { grid-template-columns: 320px minmax(0, 1fr); gap: 20px; padding: 22px; }
+  ion-modal.amodal .pmodal-body.cu-body { grid-template-columns: 300px minmax(0, 1fr); gap: 20px; }
   .cu-hero-debt strong { font-size: 34px; }
 }
 
 /* Celular: una columna (cliente, crédito, datos y movimientos) */
 @media (max-width: 719px) {
-  ion-modal.amodal .pmodal-body.cu-body { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 16px 20px 20px; }
-  ion-modal.amodal.cu-modal .amodal-title h2 { font-size: 20px; line-height: 28px; }
+  ion-modal.amodal .pmodal-body.cu-body { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .cu-hero { gap: 14px; padding: 18px; }
   .cu-hero-avatar { width: 44px; height: 44px; font-size: 15px; }
   .cu-hero-who strong { font-size: 17px; line-height: 23px; }
   .cu-hero-debt strong { font-size: 36px; }
   .cu-credit-row strong { font-size: 22px; }
-  /* Pie: «Registrar abono» a todo el ancho arriba; «Editar» y «Cerrar» lado a lado abajo */
-  ion-modal.amodal .pmodal-foot.cu-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 14px 20px calc(14px + env(safe-area-inset-bottom)); }
-  ion-modal.amodal .cu-foot ion-button.cu-pay { grid-column: 1 / -1; grid-row: 1; height: 52px; }
-  ion-modal.amodal .cu-foot ion-button.cu-edit { grid-column: 1; grid-row: 2; height: 48px; min-height: 48px; }
-  ion-modal.amodal .cu-foot ion-button.cu-close { grid-column: 2; grid-row: 2; height: 48px; min-height: 48px; }
 }
 @media (max-width: 379px) {
   /* El monto baja debajo del título */

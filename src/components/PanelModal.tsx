@@ -6,8 +6,9 @@ import './PanelModal.css';
 
 // Modal único del panel: encabezado (título y cerrar de 44 px), cuerpo con scroll y pie fijo.
 // El contenido va como hijos: <div className="pmodal-body"> y, si hay acciones, <div className="pmodal-foot">.
-// Tamaños: «form» 640 px (formularios), «detail» 760 px (detalles), «wide» 960 px (formularios de dos columnas).
-// En celular (menos de 720 px) es una hoja inferior (`mobile="sheet"`) o pantalla completa (`mobile="full"`, formularios largos).
+// Tamaños (`size`): «form» pequeño 520 px, «detail» mediano 680 px, «wide» grande 840 px; siempre hasta 92vw.
+// En celular (menos de 720 px) todos son una hoja inferior de hasta 80dvh, nunca pantalla completa
+// (`mobile` se conserva para no romper los usos actuales, pero «full» ya se ve igual que «sheet»).
 // `aside`: panel a la izquierda desde 720 px; el encabezado, el cuerpo y el pie quedan a su derecha. En celular no se muestra.
 export type PanelModalSize = 'form' | 'detail' | 'wide';
 
@@ -50,7 +51,7 @@ const unlockScroll = () => {
 
 const FOCUSABLE_FIELD = 'input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled])';
 
-// Entrada de 180 ms: en celular sube desde abajo, en escritorio crece de 0.98 a 1. Sin movimiento si así lo pide el sistema
+// Entrada: en celular la hoja sube desde abajo (220 ms, ease-out); en escritorio crece de 0.98 a 1 (180 ms). Sin movimiento si así lo pide el sistema
 const motion = (leaving: boolean) => (baseEl: HTMLElement) => {
   const root = baseEl.shadowRoot;
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -62,9 +63,13 @@ const motion = (leaving: boolean) => (baseEl: HTMLElement) => {
     .afterClearStyles(['pointer-events']);
   const panel = createAnimation()
     .addElement(root?.querySelector('.modal-wrapper') ?? [])
-    .fromTo('opacity', '0', '1')
-    .fromTo('transform', phone ? 'translateY(40px)' : 'scale(0.98)', phone ? 'translateY(0)' : 'scale(1)');
-  const all = createAnimation().addElement(baseEl).easing('cubic-bezier(0.2, 0, 0, 1)').duration(reduce ? 0 : 180).addAnimation([backdrop, panel]);
+    .fromTo('opacity', phone ? '1' : '0', '1')
+    .fromTo('transform', phone ? 'translateY(100%)' : 'scale(0.98)', phone ? 'translateY(0)' : 'scale(1)');
+  const all = createAnimation()
+    .addElement(baseEl)
+    .easing(phone ? 'ease-out' : 'cubic-bezier(0.2, 0, 0, 1)')
+    .duration(reduce ? 0 : phone ? 220 : 180)
+    .addAnimation([backdrop, panel]);
   return leaving ? all.direction('reverse') : all;
 };
 const enterAnimation = motion(false);
@@ -182,7 +187,7 @@ export function PanelModal({ isOpen, onClose, title, subtitle, icon, size = 'for
                 </span>
               )}
               <div className="amodal-title">
-                <h2 id={titleId}>{title}</h2>
+                <h1 id={titleId}>{title}</h1>
                 {subtitle && <p>{subtitle}</p>}
               </div>
               <button type="button" className="amodal-close" onClick={() => close('close')} disabled={busy} aria-label="Cerrar">

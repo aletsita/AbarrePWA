@@ -3,13 +3,12 @@
 /* Marco, encabezado y pie: components/PanelModal (tamaño «wide», 960 px) */
 
 /* Cuerpo gris con las tarjetas blancas en dos columnas iguales */
-ion-modal.pm-modal .pmodal-body.pm-body { padding: 20px 24px; background: var(--ab-gris-100); }
+ion-modal.pm-modal .pmodal-body.pm-body { background: var(--ab-gris-100); }
 .pm-notices { display: flex; flex-direction: column; gap: var(--ab-espacio-3); margin-bottom: 20px; }
 .pm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
 .pm-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 .pm-wide { grid-column: 1 / -1; }
 @media (max-width: 719px) {
-  ion-modal.pm-modal .pmodal-body.pm-body { padding: 20px; }
   .pm-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -78,8 +77,6 @@ ion-modal.pm-modal .pmodal-body.pm-body { padding: 20px 24px; background: var(--
 @media (max-width: 599px) { .pm-save { min-width: 0; } }
 
 /* ---------- Paso 1: el código de barras (680 px; pantalla completa en celular) ---------- */
-ion-modal.amodal.pm-modal.is-form { --width: min(600px, calc(100% - 48px)); }
-ion-modal.amodal.pm-modal .amodal-title h2 { font-size: 22px; line-height: 30px; }
 .pm-step { display: inline-flex; align-items: center; height: 28px; margin-left: 10px; padding: 0 12px; border-radius: var(--ab-radio-full); background: #f4f6fa; color: #454b55; font-family: var(--ab-font-sans); font-size: 12px; font-weight: 600; line-height: 1; vertical-align: 3px; white-space: nowrap; }
 
 ion-modal.amodal .pmodal-body.pm-lookup { align-items: center; gap: 20px; padding: 30px 36px; text-align: center; }
@@ -139,14 +136,11 @@ ion-modal.amodal .pmodal-body.pm-lookup { align-items: center; gap: 20px; paddin
 .pm-internal small { font-size: 13px; line-height: 18px; color: #5f6672; }
 
 /* Pie del paso 1: la ayuda a la izquierda, Cancelar y Continuar a la derecha */
-ion-modal.amodal .pmodal-foot.pm-code-foot { flex-wrap: nowrap; padding: 16px 28px; }
+ion-modal.amodal .pmodal-foot.pm-code-foot { flex-wrap: nowrap; }
 .pm-code-help { flex: 1; min-width: 0; margin: 0; font-size: 13px; line-height: 18px; color: #5f6672; text-align: left; }
-ion-modal.amodal .pm-code-foot ion-button { height: 52px; min-height: 52px; font-size: 16px; font-weight: 600; --border-radius: 14px; }
-ion-modal.amodal .pm-code-foot ion-button.pm-code-cancel { --border-color: #e5e8ef; --border-width: 1px; --color: var(--ab-marino-900); }
 ion-modal.amodal .pm-code-foot ion-button.pm-code-next { min-width: 168px; --background: #e5e8ef; --color: #5f6672; }
 ion-modal.amodal .pm-code-foot ion-button.pm-code-next.button-disabled { opacity: 1; }
 ion-modal.amodal .pm-code-foot ion-button.pm-code-next.is-ready { --background: #123f8c; --background-hover: #0e3370; --background-activated: #0e3370; --color: var(--ab-blanco); --box-shadow: 0 10px 24px rgba(18, 63, 140, 0.35); }
-ion-modal.amodal .pm-code-foot ion-button.ion-focused { outline: 2px solid #123f8c; outline-offset: 2px; border-radius: 14px; }
 
 @media (prefers-reduced-motion: reduce) {
   .pm-art-line, .pm-found { animation: none; }
@@ -154,11 +148,8 @@ ion-modal.amodal .pm-code-foot ion-button.ion-focused { outline: 2px solid #123f
 }
 
 @media (max-width: 719px) {
-  ion-modal.amodal.pm-modal .amodal-head { padding: 10px 12px 10px 20px; }
-  ion-modal.amodal.pm-modal .amodal-title { padding-top: 6px; }
-  ion-modal.amodal.pm-modal .amodal-title h2 { font-size: 19px; line-height: 26px; }
   .pm-step { height: 24px; margin-left: 8px; padding: 0 10px; font-size: 11px; vertical-align: 2px; }
-  ion-modal.amodal .pmodal-body.pm-lookup { gap: 16px; padding: 20px; }
+  ion-modal.amodal .pmodal-body.pm-lookup { gap: 16px; padding: 18px 20px; }
   .pm-art { width: 68px; height: 68px; border-radius: 20px; }
   .pm-art-bars { height: 34px; gap: 3px; }
   .pm-hero h3 { font-size: 22px; line-height: 28px; }
@@ -166,11 +157,9 @@ ion-modal.amodal .pm-code-foot ion-button.ion-focused { outline: 2px solid #123f
   .pm-code-box input { font-size: 18px; }
   .pm-found { padding: 14px; }
   .pm-found .pthumb { width: 48px !important; height: 48px !important; }
-  /* Pie: la ayuda arriba centrada, Continuar a todo el ancho y Cancelar debajo */
-  ion-modal.amodal .pmodal-foot.pm-code-foot { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 20px calc(14px + env(safe-area-inset-bottom)); }
-  .pm-code-help { order: 0; text-align: center; }
-  ion-modal.amodal .pm-code-foot ion-button.pm-code-next { order: 1; min-width: 0; }
-  ion-modal.amodal .pm-code-foot ion-button.pm-code-cancel { order: 2; height: 48px; min-height: 48px; }
+  /* Pie: la ayuda arriba centrada; Cancelar y Continuar lado a lado (PanelModal) */
+  ion-modal.amodal .pmodal-foot.pm-code-foot { flex-wrap: wrap-reverse; }
+  ion-modal.amodal .pm-code-foot ion-button.pm-code-next { min-width: 0; }
 }
 @media (max-width: 379px) {
   /* Si no cabe, «Lector listo» se oculta para dejarle espacio al código */

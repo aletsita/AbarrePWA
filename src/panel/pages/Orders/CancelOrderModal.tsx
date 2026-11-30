@@ -89,7 +89,7 @@ export function CancelOrderModal({ order, shortages, onClose, onShortage, onCanc
       isOpen={!!order}
       onClose={onClose}
       dirty={dirty}
-      size="form"
+      size="detail"
       className="oc-modal"
       icon={informationCircleOutline}
       title={order ? <>Problema con <span className="oc-folio">{order.folio}</span></> : ''}

@@ -42,7 +42,7 @@ function Clock() {
 }
 
 // Barra superior de todas las pantallas del panel. No muestra el nombre de la pantalla: cada una lo tiene como <h1>
-// en su contenido. `title` solo da nombre a la pestaña del navegador («Clientes · Abarré»).
+// en su contenido. `title` da nombre a la pestaña del navegador («Clientes · Abarré») y queda oculto en la barra para lectores de pantalla.
 export function PanelHeader({ title }: { title?: string }) {
   const { store, user } = useApp();
   const name = user?.name ?? store.owner;
@@ -58,6 +58,7 @@ export function PanelHeader({ title }: { title?: string }) {
         <IonButtons slot="start">
           <IonMenuButton menu="panel-menu" className="ptop-menu" />
         </IonButtons>
+        {title && <span className="sr-only">{title}</span>}
         <div slot="end" className="ptop-end">
           <Clock />
           <PhoneChip />

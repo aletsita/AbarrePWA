@@ -123,8 +123,8 @@ ion-split-pane.panel { --side-width: 248px; --side-max-width: 248px; --border: 1
 .ppage-head h1 { margin: 0; font-family: var(--ab-font-display); font-size: 34px; font-weight: 700; line-height: 42px; letter-spacing: -0.01em; color: var(--ab-marino-900); }
 .ppage-head p { margin: 4px 0 0; font-size: 15px; line-height: 22px; color: var(--ab-gris-500); }
 .ppage-head p strong { font-weight: 700; color: var(--ab-marino-900); }
-/* Fondo de todas las pantallas del panel: gris con un toque azul arriba */
-.ptop + ion-content { --background: linear-gradient(180deg, #e7eef9 0, #f4f6fa 300px) #f4f6fa; }
+/* Fondo de todas las pantallas del panel: gris plano */
+.ptop + ion-content { --background: #f4f6fa; }
 .ppage-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .ppage-actions ion-button { margin: 0; }
 

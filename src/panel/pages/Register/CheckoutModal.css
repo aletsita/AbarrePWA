@@ -1,12 +1,6 @@
 /* Cobrar: total y forma de pago a la izquierda; monto, atajos y cambio (o el detalle del método) a la derecha.
    En escritorio todo cabe sin scroll; debajo de 720 px pasa a una columna y solo el cuerpo hace scroll. */
-ion-modal.amodal.co-modal.is-wide {
-  --width: min(760px, calc(100% - 48px));
-  --box-shadow: 0 24px 64px rgba(14, 37, 71, 0.35);
-}
-ion-modal.co-modal .amodal-head { align-items: center; padding: 20px 18px 20px 28px; }
-ion-modal.co-modal .amodal-title { padding-top: 0; }
-ion-modal.co-modal .amodal-title h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 22px; line-height: 30px; }
+ion-modal.co-modal .amodal-title h1 { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .co-chip {
   display: inline-flex;
   align-items: center;
@@ -23,7 +17,7 @@ ion-modal.co-modal .amodal-title h2 { display: flex; align-items: center; flex-w
 }
 
 .co-form { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
-ion-modal.amodal.co-modal .pmodal-body.co-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 28px; padding: 28px; }
+ion-modal.amodal.co-modal .pmodal-body.co-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 28px; }
 .co-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .co-step { display: block; margin: 0 0 10px; font-family: var(--ab-font-display); font-size: 15px; font-weight: 700; line-height: 22px; color: var(--ab-marino-900); }
 
@@ -184,21 +178,20 @@ ion-modal.amodal.co-modal .pmodal-body.co-body { display: grid; grid-template-co
 .co-error ion-icon { flex: none; margin-top: 1px; font-size: 20px; }
 
 /* Pie */
-ion-modal.amodal.co-modal .pmodal-foot.co-foot { justify-content: space-between; padding: 16px 28px; }
+ion-modal.amodal.co-modal .pmodal-foot.co-foot { justify-content: space-between; }
 .co-foot-end { display: flex; align-items: center; gap: 14px; margin-left: auto; min-width: 0; }
 .co-why { font-size: 13px; line-height: 18px; color: var(--ab-gris-500); text-align: right; }
-ion-modal.amodal.co-modal .pmodal-foot ion-button { height: 56px; min-height: 56px; font-size: 16px; font-weight: 600; --border-radius: 14px; }
 ion-modal.amodal.co-modal .pmodal-foot ion-button.co-confirm { min-width: 240px; --padding-start: 24px; --padding-end: 24px; }
-ion-modal.amodal.co-modal .pmodal-foot ion-button.co-confirm:not(.button-disabled) { --box-shadow: 0 10px 24px rgba(18, 63, 140, 0.35); }
 ion-modal.amodal.co-modal .pmodal-foot ion-button.co-confirm ion-spinner { width: 20px; height: 20px; margin-right: 8px; color: currentColor; }
-ion-modal.co-modal ion-button.ion-focused { outline: 2px solid var(--ab-azul-500); outline-offset: 2px; border-radius: 14px; }
+ion-modal.co-modal ion-button.ion-focused { outline: 2px solid #123f8c; outline-offset: 2px; border-radius: 14px; }
 
 @media (max-width: 719px) {
-  ion-modal.co-modal .amodal-head { padding: 16px 12px 16px 20px; }
-  ion-modal.amodal.co-modal .pmodal-body.co-body { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 20px; }
+  ion-modal.amodal.co-modal .pmodal-body.co-body { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .co-total > strong { font-size: 44px; }
   .co-error { padding: 12px 20px; }
-  ion-modal.amodal.co-modal .pmodal-foot.co-foot { flex-direction: column-reverse; align-items: stretch; gap: 10px; padding: 14px 20px calc(14px + env(safe-area-inset-bottom)); }
+  /* Pie: «Confirmar» con su nota arriba a todo el ancho (el monto no cabe al lado) y «Regresar» debajo */
+  ion-modal.amodal.co-modal .pmodal-foot.co-foot { flex-direction: column-reverse; flex-wrap: nowrap; }
+  ion-modal.amodal.co-modal .pmodal-foot.co-foot > * { flex: none; width: 100%; order: 0; }
   .co-foot-end { flex-direction: column; align-items: stretch; gap: 6px; margin-left: 0; }
   .co-why { text-align: center; }
   ion-modal.amodal.co-modal .pmodal-foot ion-button,
@@ -210,4 +203,3 @@ ion-modal.co-modal ion-button.ion-focused { outline: 2px solid var(--ab-azul-500
   .co-method { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px; }
   .co-method-icon { width: 36px; height: 36px; font-size: 20px; }
 }
-@media (max-width: 719px) { ion-modal.amodal.co-modal .pmodal-foot ion-button { height: 52px; min-height: 52px; } }

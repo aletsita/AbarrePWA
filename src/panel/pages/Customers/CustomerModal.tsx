@@ -74,8 +74,7 @@ export function CustomerModal({ isOpen, customer, onClose, onSaved }: Props) {
       onClose={onClose}
       dirty={dirty}
       discardTitle={customer ? '¿Descartar cambios?' : '¿Descartar este cliente?'}
-      size="form"
-      mobile="full"
+      size="wide"
       className="cf-modal"
       title={customer ? 'Editar cliente' : 'Nuevo cliente'}
       subtitle="Para fiarle y llevar sus abonos"

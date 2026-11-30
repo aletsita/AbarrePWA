@@ -69,7 +69,7 @@ function CustomerDetail({ customer, onClose, onEdit, onPay }: { customer?: Custo
   const owes = !!customer && customer.balance > 0;
 
   return (
-    <PanelModal isOpen={!!customer} onClose={onClose} size="detail" title="Detalle del cliente" className="cu-modal">
+    <PanelModal isOpen={!!customer} onClose={onClose} size="wide" title="Detalle del cliente" className="cu-modal">
       {customer && (
         <>
           <div className="pmodal-body cu-body">

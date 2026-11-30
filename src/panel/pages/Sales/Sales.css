@@ -221,9 +221,7 @@
 /* ---------- Detalle de la venta (components/PanelModal) ----------
    Escritorio: a la izquierda el folio, el total, los totales y el pago; a la derecha los productos con su propio scroll.
    Celular: hoja inferior y todo en una columna. */
-ion-modal.amodal.is-detail.sd-modal { --width: min(780px, calc(100% - 48px)); }
-ion-modal.amodal.sd-modal .amodal-title h2 { font-size: 22px; line-height: 30px; }
-ion-modal.amodal .pmodal-body.sd-body { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 28px; align-items: start; padding: 26px 28px; }
+ion-modal.amodal .pmodal-body.sd-body { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 28px; align-items: start; }
 .sd-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .sd-col > * { flex-shrink: 0; }
 
@@ -291,8 +289,6 @@ ion-modal.amodal .pmodal-body.sd-body { display: grid; grid-template-columns: 36
 .sd-line-sub { flex: none; font-family: var(--ab-font-display); font-size: 17px; font-weight: 700; color: var(--ab-marino-900); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* Pie: «Cerrar» a la izquierda y «Reimprimir ticket» a la derecha */
-ion-modal.amodal .pmodal-foot.sd-foot { padding: 16px 28px; }
-ion-modal.amodal .sd-foot ion-button { height: 52px; min-height: 52px; font-size: 16px; font-weight: 600; --border-radius: 14px; }
 ion-modal.amodal .sd-foot ion-button.sd-close { --border-color: #e5e8ef; --border-width: 1px; --color: var(--ab-marino-900); }
 ion-modal.amodal .sd-foot ion-button.sd-print { --background: #123f8c; --background-hover: #0e3370; --background-activated: #0e3370; --color: var(--ab-blanco); --box-shadow: 0 10px 24px rgba(18, 63, 140, 0.35); }
 ion-modal.amodal .sd-foot ion-button.ion-focused { outline: 2px solid #123f8c; outline-offset: 2px; border-radius: 14px; }
@@ -306,17 +302,13 @@ ion-modal.amodal .sd-foot ion-button.ion-focused { outline: 2px solid #123f8c; o
   .sd-lines { flex: 1 1 auto; min-height: 0; margin-right: -10px; padding-right: 10px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 }
 @media (min-width: 720px) and (max-width: 899px) {
-  ion-modal.amodal .pmodal-body.sd-body { grid-template-columns: 300px minmax(0, 1fr); gap: 20px; padding: 22px; }
+  ion-modal.amodal .pmodal-body.sd-body { grid-template-columns: 300px minmax(0, 1fr); gap: 20px; }
   .sd-hero-total strong { font-size: 32px; }
 }
 @media (max-width: 719px) {
-  ion-modal.amodal .pmodal-body.sd-body { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 16px 20px 20px; }
-  ion-modal.amodal.sd-modal .amodal-title h2 { font-size: 20px; line-height: 28px; }
+  ion-modal.amodal .pmodal-body.sd-body { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .sd-hero { padding: 18px; }
   .sd-hero-total strong { font-size: 34px; }
-  /* Pie: «Reimprimir ticket» arriba a todo el ancho y «Cerrar» debajo */
-  ion-modal.amodal .pmodal-foot.sd-foot { padding: 14px 20px calc(14px + env(safe-area-inset-bottom)); }
-  ion-modal.amodal .sd-foot ion-button.sd-close { height: 48px; min-height: 48px; }
 }
 @media (max-width: 379px) {
   .sd-lines li { padding: 10px 12px; gap: 10px; }
