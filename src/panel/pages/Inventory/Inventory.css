@@ -100,15 +100,17 @@ ion-searchbar.inv-search.searchbar-has-focus .searchbar-input-container { outlin
 .inv-select ion-icon { position: absolute; right: 16px; font-size: 18px; color: var(--ab-gris-500); pointer-events: none; }
 
 /* Tabla */
-.inv-card { border-radius: 20px; background: var(--ab-blanco); box-shadow: 0 1px 2px rgba(14, 37, 71, 0.05), 0 10px 28px rgba(14, 37, 71, 0.07); overflow: hidden; }
+/* La tabla se acomoda al ancho de su tarjeta (no al de la pantalla): así responde igual con o sin el menú lateral */
+.inv-card { container: inv-card / inline-size; border-radius: 20px; background: var(--ab-blanco); box-shadow: 0 1px 2px rgba(14, 37, 71, 0.05), 0 10px 28px rgba(14, 37, 71, 0.07); overflow: hidden; }
 .inv-table { display: block; width: 100%; border-collapse: collapse; }
 .inv-table thead, .inv-table tbody { display: block; }
+/* Columnas flexibles: el producto siempre se queda con la mayor parte y nada se encima */
 .inv-table tr {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 140px 96px 96px 84px 168px 96px;
+  grid-template-columns: minmax(200px, 2.6fr) minmax(104px, 1fr) minmax(76px, 0.7fr) minmax(80px, 0.75fr) minmax(64px, 0.6fr) minmax(140px, 1.4fr) 44px;
   align-items: center;
   gap: 16px;
-  padding: 0 28px;
+  padding: 0 24px;
 }
 .inv-table th, .inv-table td { display: block; min-width: 0; padding: 0; text-align: left; }
 .inv-table thead tr { height: 50px; background: #f8fafd; }
@@ -173,12 +175,49 @@ ion-searchbar.inv-search.searchbar-has-focus .searchbar-input-container { outlin
 .inv-empty small { max-width: 360px; font-size: 14px; line-height: 20px; color: var(--ab-gris-500); }
 .inv-empty ion-button.inv-add { margin-top: 12px; }
 
-/* Menos de 1100 px: resumen 2x2 (el valor arriba a lo ancho), herramientas en dos filas, sin Categoría ni Margen */
+/* Menos de 1100 px: herramientas en dos filas */
 @media (max-width: 1099px) {
   .inv-tools { flex-wrap: wrap; }
   ion-searchbar.inv-search { flex: 1 1 100%; }
-  .inv-table tr { grid-template-columns: minmax(0, 1fr) 96px 96px 168px 96px; }
+}
+
+/* ---------- Tabla según el ancho de la tarjeta ---------- */
+/* Mediana: sin Categoría ni Margen */
+@container inv-card (max-width: 959px) {
+  .inv-table tr { grid-template-columns: minmax(180px, 1fr) minmax(72px, 88px) minmax(76px, 92px) minmax(132px, 168px) 44px; gap: 14px; padding: 0 20px; }
   .inv-table .is-cat, .inv-table .is-margin { display: none; }
+}
+/* Angosta: tampoco Compra; foto más chica */
+@container inv-card (max-width: 719px) {
+  .inv-table tr { grid-template-columns: minmax(160px, 1fr) minmax(76px, 92px) minmax(120px, 150px) 44px; gap: 12px; padding: 0 16px; }
+  .inv-table .is-cost { display: none; }
+  .inv-thumb, .inv-row.is-skeleton .sk-thumb { width: 48px; height: 48px; border-radius: 14px; }
+  .inv-row { min-height: 76px; }
+  .inv-foot { padding: 8px 16px; }
+}
+/* Celular: lista de tarjetas (foto y nombre arriba con editar; existencia y precio abajo) */
+@container inv-card (max-width: 559px) {
+  .inv-table thead { display: none; }
+  .inv-table tr {
+    grid-template-columns: minmax(0, 1fr) auto 44px;
+    grid-template-areas: 'main main edit' 'stock price price';
+    gap: 12px;
+    padding: 16px;
+  }
+  .inv-row { min-height: 0; }
+  .inv-row:first-child { border-top: 0; }
+  .inv-table td.is-main { grid-area: main; }
+  .inv-table td.is-end { grid-area: edit; align-self: start; }
+  .inv-table td.is-stock { grid-area: stock; min-width: 0; }
+  .inv-table td.is-price { grid-area: price; align-self: end; }
+  .inv-table td.is-price .money { font-size: 18px; }
+  .inv-stock-top { flex-wrap: wrap; white-space: normal; }
+  .inv-foot { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; padding: 12px 16px; }
+  .inv-foot .pager-nav { align-self: stretch; justify-content: space-between; margin-top: 4px; }
+}
+@container inv-card (max-width: 339px) {
+  .inv-table tr { grid-template-areas: 'main main edit' 'stock stock stock' 'price price price'; }
+  .inv-table td.is-price { justify-self: start; }
 }
 
 /* Menos de 720 px: lista de tarjetas (foto, nombre, existencia y precio, con editar) */
@@ -193,20 +232,4 @@ ion-searchbar.inv-search.searchbar-has-focus .searchbar-input-container { outlin
   .inv-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .inv-select { flex: 1 1 auto; }
   .inv-select select { width: 100%; }
-  .inv-table thead { display: none; }
-  .inv-table tr {
-    grid-template-columns: minmax(0, 1fr) auto 44px;
-    grid-template-areas: 'main main edit' 'stock price price';
-    gap: 12px;
-    padding: 16px;
-  }
-  .inv-row { min-height: 0; }
-  .inv-row:first-child { border-top: 0; }
-  .inv-table td.is-main { grid-area: main; }
-  .inv-table td.is-end { grid-area: edit; align-self: start; }
-  .inv-table td.is-stock { grid-area: stock; }
-  .inv-table td.is-price { grid-area: price; align-self: end; }
-  .inv-table td.is-cost { display: none; }
-  .inv-foot { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; padding: 12px 16px; }
-  .inv-foot .pager-nav { align-self: stretch; justify-content: space-between; margin-top: 4px; }
 }
