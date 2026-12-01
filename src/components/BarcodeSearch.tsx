@@ -3,6 +3,7 @@ import { addCircleOutline, barcodeOutline, closeCircle, keypadOutline, textOutli
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import type { ProductView } from '../context/AppContext';
 import { money } from '../data/models';
+import { isWeighed, qtyText } from '../domain/weight';
 import { parseQty, searchProducts } from '../lib/search';
 import { ProductThumb } from './ProductThumb';
 import { SyncBadge } from './SyncBadge';
@@ -152,13 +153,20 @@ export const BarcodeSearch = forwardRef<BarcodeSearchHandle, Props>(function Bar
                   <strong>{p.name}</strong>
                   <span>
                     {p.barcode} ·{' '}
-                    {availableFor && availableFor(p.id) <= 0 ? <b className="stock-out">Sin stock</b> : `${availableFor ? availableFor(p.id) : p.stock} pzas`}{' '}
+                    {availableFor && availableFor(p.id) <= 0 ? (
+                      <b className="stock-out">Sin stock</b>
+                    ) : isWeighed(p) ? (
+                      `${qtyText(availableFor ? availableFor(p.id) : p.stock, 'peso')} · por peso`
+                    ) : (
+                      `${availableFor ? availableFor(p.id) : p.stock} pzas`
+                    )}{' '}
                     {p.sync && <SyncBadge state={p.sync} compact />}
                   </span>
                 </span>
                 <span className="bsearch-price money">
-                  {qty > 1 && <small>{qty} ×</small>}
+                  {qty > 1 && !isWeighed(p) && <small>{qty} ×</small>}
                   {money(p.price)}
+                  {isWeighed(p) && <small>/kg</small>}
                 </span>
               </button>
             </li>
