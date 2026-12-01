@@ -222,10 +222,15 @@ export default function Devices() {
   const [linkOpen, setLinkOpen] = useState(false);
   const online = devices.filter((d) => isLive(d.id)).length;
   const openLink = () => setLinkOpen(true);
-  // Celular que se ve en la tarjeta de detalle: el que se tocó o, si no, el primero
+  // Celular resaltado abajo: el que se tocó arriba o, si no, el primero
   const [selectedId, setSelectedId] = useState<string>();
   const selected = devices.find((d) => d.id === selectedId) ?? devices[0];
   const phones = useRef<HTMLDivElement>(null);
+  // Al tocar un círculo de arriba se resalta su tarjeta y se desplaza hasta ella si no se ve
+  const select = (id: string) => {
+    setSelectedId(id);
+    document.querySelector(`[data-card="${id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
 
   const confirmRemove = (d: Device) =>
     void showAlert({
@@ -247,7 +252,7 @@ export default function Devices() {
     const next = devices[i + (e.key === 'ArrowRight' ? 1 : -1)];
     if (!next) return;
     e.preventDefault();
-    setSelectedId(next.id);
+    select(next.id);
     phones.current?.querySelector<HTMLElement>(`[data-id="${next.id}"]`)?.focus();
   };
 
@@ -290,7 +295,7 @@ export default function Devices() {
                     className={`dev-phone ${d.id === selected?.id ? 'is-selected' : ''}`}
                     aria-pressed={d.id === selected?.id}
                     aria-label={`${d.name}, ${on ? 'conectado' : 'desconectado'}`}
-                    onClick={() => setSelectedId(d.id)}
+                    onClick={() => select(d.id)}
                   >
                     <span className="dev-disc">
                       <span className="dev-disc-in"><IonIcon icon={phonePortraitOutline} aria-hidden="true" /></span>
@@ -310,62 +315,80 @@ export default function Devices() {
             </div>
           </section>
 
-          {/* Detalle del celular seleccionado */}
-          <section className="dev-detail" aria-label="Detalle del celular">
-            {!selected ? (
-              <p className="dev-detail-empty">Aún no tienes celulares vinculados</p>
-            ) : (
-              <>
-                <header className="dev-detail-head">
-                  <span className="dev-detail-name">
-                    <h2 title={selected.name}>{selected.name}</h2>
-                    <small>{selected.model}</small>
-                  </span>
-                  <span className="dev-detail-actions">
-                    <span className={`dev-pill ${isLive(selected.id) ? 'is-on' : 'is-off'}`}>{isLive(selected.id) ? 'Conectado' : 'Desconectado'}</span>
-                    <button type="button" className="dev-remove" onClick={() => confirmRemove(selected)}>
+          {/* Abajo: una tarjeta por celular vinculado, «Agregar otro celular» y la guía para vincular a lo ancho */}
+          <div className="dev-row">
+            {devices.map((d) => {
+              const on = isLive(d.id);
+              return (
+                <section
+                  key={d.id}
+                  data-card={d.id}
+                  className={`dev-card dev-sum ${d.id === selected?.id ? 'is-selected' : ''}`}
+                  aria-label={`Celular ${d.name}`}
+                  onClick={() => setSelectedId(d.id)}
+                >
+                  <div className="dev-sum-top">
+                    <span className={`dev-sum-icon ${on ? 'is-on' : 'is-off'}`}>
+                      <IonIcon icon={phonePortraitOutline} aria-hidden="true" />
+                      <span className="dev-sum-dot" aria-hidden="true" />
+                    </span>
+                    <button type="button" className="dev-remove" aria-label={`Quitar ${d.name}`} title="Quitar celular" onClick={(e) => { e.stopPropagation(); confirmRemove(d); }}>
                       <IonIcon icon={trashOutline} aria-hidden="true" />
-                      Quitar celular
                     </button>
-                  </span>
-                </header>
-                <ul className="dev-facts">
-                  <li>
-                    <span className="dev-fact-icon"><IonIcon icon={personOutline} aria-hidden="true" /></span>
-                    <span className="dev-fact-text"><span>Usuario</span><strong>{selected.owner || 'Sin asignar'}</strong></span>
-                  </li>
-                  <li>
-                    <span className="dev-fact-icon"><IonIcon icon={storefrontOutline} aria-hidden="true" /></span>
-                    <span className="dev-fact-text"><span>Caja</span><strong>{selected.register}</strong></span>
-                  </li>
-                  <li>
-                    <span className="dev-fact-icon"><IonIcon icon={timeOutline} aria-hidden="true" /></span>
-                    <span className="dev-fact-text"><span>Última conexión</span><strong>{lastSeen(selected)}</strong></span>
-                  </li>
-                </ul>
-              </>
-            )}
-          </section>
+                  </div>
+                  <div className="dev-sum-name">
+                    <h2 title={d.name}>{d.name}</h2>
+                    {d.model && <small>{d.model}</small>}
+                  </div>
+                  <span className={`dev-pill ${on ? 'is-on' : 'is-off'}`}>{on ? 'Conectado' : 'Desconectado'}</span>
+                  <ul className="dev-facts">
+                    <li>
+                      <span className="dev-fact-icon"><IonIcon icon={personOutline} aria-hidden="true" /></span>
+                      <span className="dev-fact-label">Usuario</span>
+                      <strong>{d.owner || 'Sin asignar'}</strong>
+                    </li>
+                    <li>
+                      <span className="dev-fact-icon"><IonIcon icon={storefrontOutline} aria-hidden="true" /></span>
+                      <span className="dev-fact-label">Caja</span>
+                      <strong>{d.register}</strong>
+                    </li>
+                    <li>
+                      <span className="dev-fact-icon"><IonIcon icon={timeOutline} aria-hidden="true" /></span>
+                      <span className="dev-fact-label">Última conexión</span>
+                      <strong>{lastSeen(d)}</strong>
+                    </li>
+                  </ul>
+                </section>
+              );
+            })}
 
-          {/* Cómo vincular otro celular */}
-          <section className="dev-steps" aria-labelledby="dev-steps-title">
-            <h2 id="dev-steps-title">Vincular en 3 pasos</h2>
-            <ol>
-              <li>
-                <span className="dev-step-num">1</span>
-                <span className="dev-step-text"><strong>Misma red Wi‑Fi</strong><small>Celular y computadora en la misma red.</small></span>
-              </li>
-              <li>
-                <span className="dev-step-num">2</span>
-                <span className="dev-step-text"><strong>Abre Abarré</strong><small>Entra a «Vincular con la caja».</small></span>
-              </li>
-              <li>
-                <span className="dev-step-num">3</span>
-                <span className="dev-step-text"><strong>Escanea el QR</strong><small>O escribe la dirección y 6 dígitos.</small></span>
-              </li>
-            </ol>
-            {qrButton}
-          </section>
+            {/* Abre el mismo modal de vincular */}
+            <button type="button" className="dev-add" onClick={openLink}>
+              <span className="dev-add-icon"><IonIcon icon={add} aria-hidden="true" /></span>
+              <strong>Agregar otro celular</strong>
+              <small>Más celulares, más lectores de código en tu caja.</small>
+            </button>
+
+            {/* Cómo vincular otro celular */}
+            <section className="dev-card dev-guide" aria-labelledby="dev-guide-title">
+              <h2 id="dev-guide-title">Vincular un celular</h2>
+              <ol>
+                <li>
+                  <span className="dev-step-num">1</span>
+                  <span className="dev-step-text"><strong>Misma red Wi‑Fi</strong><small>Celular y computadora en la misma red.</small></span>
+                </li>
+                <li>
+                  <span className="dev-step-num">2</span>
+                  <span className="dev-step-text"><strong>Abre Abarré</strong><small>Entra a «Vincular con la caja».</small></span>
+                </li>
+                <li>
+                  <span className="dev-step-num">3</span>
+                  <span className="dev-step-text"><strong>Escanea el QR</strong><small>O escribe la dirección y 6 dígitos.</small></span>
+                </li>
+              </ol>
+              {qrButton}
+            </section>
+          </div>
         </div>
       </IonContent>
 

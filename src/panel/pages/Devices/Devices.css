@@ -1,16 +1,14 @@
 /* ---------- Dispositivos ----------
-   Banner azul con el título, los contadores y un círculo por celular (como los atajos de Caja); debajo, una sola
-   tarjeta blanca con el detalle del seleccionado y la franja «Vincular en 3 pasos».
-   Menos de 1100 px: todo en su alto natural y los pasos apilados. Menos de 720 px: «Mostrar QR» en una barra fija abajo. */
+   Banner azul compacto (324 px) con el título, los contadores y un círculo por celular (como los atajos de Caja);
+   debajo, una tarjeta por celular vinculado y «Agregar otro celular» (las que quepan por fila), y la guía para vincular
+   a lo ancho. Menos de 1100 px: banner en su alto natural y la guía con los pasos uno debajo de otro. Menos de 720 px: una columna y «Mostrar QR» en una barra fija abajo. */
 .ppage.dev-page {
   display: flex;
   flex-direction: column;
   gap: 16px;
   box-sizing: border-box;
   max-width: none;
-  height: 100%;
-  min-height: 720px;
-  padding: 24px 32px;
+  padding: 24px 32px 28px;
 }
 .dev-page button:focus-visible,
 .dev-footer button:focus-visible { outline: 2px solid #123f8c; outline-offset: 2px; }
@@ -22,10 +20,11 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  flex: 1 1 auto;
-  min-height: 0;
-  padding: 24px 32px 28px;
+  gap: 16px;
+  flex: none;
+  height: 324px;
+  box-sizing: border-box;
+  padding: 20px 32px 22px;
   border-radius: 30px;
   background: linear-gradient(135deg, #1a4fae 0%, #123f8c 45%, #0e2547 100%);
   box-shadow: 0 18px 34px rgba(14, 37, 71, 0.22);
@@ -34,9 +33,9 @@
 }
 .dev-banner > :not(.dev-banner-mark) { position: relative; z-index: 1; }
 /* Marca de agua: la canasta abajo a la derecha, por detrás de todo */
-.dev-banner-mark { position: absolute; z-index: 0; right: -56px; bottom: -88px; width: 280px; height: 280px; pointer-events: none; }
+.dev-banner-mark { position: absolute; z-index: 0; right: -40px; bottom: -64px; width: 220px; height: 220px; pointer-events: none; }
 
-.dev-banner-top { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 16px 24px; min-width: 0; }
+.dev-banner-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px 24px; min-width: 0; }
 .dev-banner-title { min-width: 0; }
 .dev-banner-title h1 { margin: 0; font-family: var(--ab-font-display); font-size: 30px; line-height: 38px; font-weight: 700; letter-spacing: -0.01em; color: #fff; }
 .dev-banner-title p { margin: 4px 0 0; font-size: 15px; line-height: 20px; color: #c9d8f5; }
@@ -51,107 +50,117 @@
 .dev-counts i.is-off { background: #9fb3d9; }
 
 /* Celulares: centrados; si no caben, scroll horizontal sin barra (los márgenes automáticos centran sin cortar el inicio) */
-.dev-phones { display: flex; align-items: center; gap: 48px; flex: 1 1 auto; min-height: 0; margin: -8px -32px; padding: 8px 32px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.dev-phones { display: flex; align-items: center; gap: 40px; flex: 1 1 auto; min-height: 0; margin: -8px -32px; padding: 8px 32px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .dev-phones::-webkit-scrollbar { display: none; }
 .dev-phones > :first-child { margin-left: auto; }
 .dev-phones > :last-child { margin-right: auto; }
-.dev-phone { flex: none; display: flex; flex-direction: column; align-items: center; gap: 10px; width: 200px; padding: 8px 0; border: 0; border-radius: 24px; background: transparent; color: #fff; font: inherit; text-align: center; cursor: pointer; scroll-snap-align: center; }
-.dev-disc { position: relative; display: grid; place-items: center; width: 128px; height: 128px; margin-bottom: 4px; border-radius: 999px; background: #fff; box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22); transition: transform 0.15s, box-shadow 0.15s; }
+.dev-phone { flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 190px; min-height: 44px; padding: 6px 0; border: 0; border-radius: 20px; background: transparent; color: #fff; font: inherit; text-align: center; cursor: pointer; scroll-snap-align: center; }
+.dev-disc { position: relative; display: grid; place-items: center; flex: none; width: 112px; height: 112px; box-sizing: border-box; border-radius: 999px; background: #fff; box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22); transition: transform 0.15s, box-shadow 0.15s; }
 .dev-phone:hover .dev-disc { transform: translateY(-2px); }
 .dev-phone.is-selected .dev-disc { box-shadow: 0 0 0 4px #fff, 0 12px 26px rgba(0, 0, 0, 0.22); }
-.dev-disc-in { display: grid; place-items: center; width: 92px; height: 92px; border-radius: 999px; background: #e8eef8; color: #123f8c; font-size: 42px; }
-.dev-status { position: absolute; top: 4px; right: 4px; box-sizing: border-box; width: 30px; height: 30px; border: 3px solid #123f8c; border-radius: 999px; }
+.dev-disc-in { display: grid; place-items: center; width: 80px; height: 80px; border-radius: 999px; background: #e8eef8; color: #123f8c; font-size: 38px; }
+.dev-status { position: absolute; top: 0; right: 0; box-sizing: border-box; width: 28px; height: 28px; border: 3px solid #123f8c; border-radius: 999px; }
 .dev-status.is-on { background: #15803d; }
 .dev-status.is-off { background: #b8c0cc; }
-.dev-phone-name { max-width: 100%; overflow: hidden; font-size: 17px; line-height: 24px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.dev-phone-meta { max-width: 100%; margin-top: -6px; overflow: hidden; font-size: 13px; line-height: 18px; color: #c9d8f5; text-overflow: ellipsis; white-space: nowrap; }
-.dev-phone.is-add .dev-disc { border: 2.5px dashed rgba(255, 255, 255, 0.6); background: rgba(255, 255, 255, 0.08); box-shadow: none; color: #fff; font-size: 40px; box-sizing: border-box; }
+.dev-phone-name { max-width: 100%; overflow: hidden; font-size: 16px; line-height: 22px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.dev-phone-meta { max-width: 100%; margin-top: -4px; overflow: hidden; font-size: 13px; line-height: 18px; color: #c9d8f5; text-overflow: ellipsis; white-space: nowrap; }
+.dev-phone.is-add .dev-disc { border: 2.5px dashed rgba(255, 255, 255, 0.6); background: rgba(255, 255, 255, 0.08); box-shadow: none; color: #fff; font-size: 36px; }
 .dev-phone.is-add:hover .dev-disc { background: rgba(255, 255, 255, 0.16); }
 
-/* ---------- Tarjeta de detalle ---------- */
-.dev-detail { display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%; padding: 24px 32px; border-radius: 28px; background: #fff; box-shadow: 0 10px 28px rgba(14, 37, 71, 0.08); }
-.dev-detail-empty { margin: 0; font-size: 15px; color: #454b55; text-align: center; }
-.dev-detail-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 16px; padding-bottom: 20px; border-bottom: 2px dashed #d9dee8; }
-.dev-detail-name { display: flex; flex-direction: column; min-width: 0; }
-.dev-detail-name h2 { margin: 0; overflow: hidden; font-family: var(--ab-font-display); font-size: 24px; line-height: 32px; font-weight: 700; color: #0e2547; text-overflow: ellipsis; white-space: nowrap; }
-.dev-detail-name small { font-size: 14px; line-height: 20px; color: #5f6672; }
-.dev-detail-actions { display: flex; align-items: center; gap: 12px; }
-.dev-pill { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+/* ---------- Abajo: tarjetas de los celulares, «Agregar» y la guía a lo ancho ---------- */
+.dev-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; min-width: 0; }
+.dev-card { box-sizing: border-box; border-radius: 28px; background: #fff; box-shadow: 0 10px 28px rgba(14, 37, 71, 0.08); }
+
+/* a) Un resumen por celular; el que se tocó arriba va resaltado */
+.dev-sum { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 336px; padding: 20px 22px; cursor: pointer; transition: box-shadow 0.15s; }
+.dev-sum.is-selected { box-shadow: inset 0 0 0 2px #123f8c, 0 12px 28px rgba(18, 63, 140, 0.16); }
+.dev-sum-top { display: flex; align-items: center; justify-content: space-between; }
+.dev-sum-icon { position: relative; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; font-size: 28px; }
+.dev-sum-icon.is-on { background: #e8eef8; color: #123f8c; }
+.dev-sum-icon.is-off { background: #f4f6fa; color: #8a93a2; }
+.dev-sum-dot { position: absolute; right: -4px; bottom: -4px; box-sizing: border-box; width: 18px; height: 18px; border: 3px solid #fff; border-radius: 999px; }
+.dev-sum-icon.is-on .dev-sum-dot { background: #15803d; }
+.dev-sum-icon.is-off .dev-sum-dot { background: #b8c0cc; }
+.dev-remove { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 1.5px solid #e5e8ef; border-radius: 999px; background: #fff; color: #c62828; font-size: 20px; cursor: pointer; }
+.dev-remove:hover { border-color: #c62828; background: #fde8e8; }
+.dev-sum-name { display: flex; flex-direction: column; min-width: 0; }
+.dev-sum-name h2 { margin: 0; overflow: hidden; font-family: var(--ab-font-display); font-size: 20px; line-height: 26px; font-weight: 700; color: #0e2547; text-overflow: ellipsis; white-space: nowrap; }
+.dev-sum-name small { overflow: hidden; font-size: 13px; line-height: 18px; color: #5f6672; text-overflow: ellipsis; white-space: nowrap; }
+.dev-pill { align-self: flex-start; display: inline-flex; align-items: center; height: 30px; padding: 0 14px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .dev-pill.is-on { background: #e3f3e8; color: #166534; }
 .dev-pill.is-off { background: #f4f6fa; color: #5f6672; }
-.dev-remove { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border: 1.5px solid #e5e8ef; border-radius: 999px; background: #fff; color: #c62828; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
-.dev-remove ion-icon { font-size: 18px; }
-.dev-remove:hover { border-color: #c62828; background: #fde8e8; }
-
-.dev-facts { display: flex; justify-content: space-between; gap: 16px 24px; margin: 0; padding: 0; list-style: none; }
+/* La línea punteada va encima de los datos y los empuja al fondo de la tarjeta */
+.dev-facts { display: flex; flex-direction: column; gap: 8px; margin: auto 0 0; padding: 12px 0 0; border-top: 2px dashed #d9dee8; list-style: none; }
 .dev-facts li { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.dev-fact-icon { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 999px; background: #f4f6fa; color: #5f6672; font-size: 22px; }
-.dev-fact-text { display: flex; flex-direction: column; min-width: 0; }
-.dev-fact-text span { font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #5f6672; }
-.dev-fact-text strong { overflow: hidden; font-family: var(--ab-font-display); font-size: 19px; line-height: 26px; font-weight: 700; color: #0e2547; text-overflow: ellipsis; white-space: nowrap; }
+.dev-fact-icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: #f4f6fa; color: #5f6672; font-size: 18px; }
+.dev-fact-label { flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 18px; font-weight: 500; color: #5f6672; white-space: nowrap; }
+.dev-facts strong { min-width: 0; overflow: hidden; font-family: var(--ab-font-display); font-size: 15px; line-height: 20px; font-weight: 700; color: #0e2547; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
 
-/* ---------- Franja «Vincular en 3 pasos» ---------- */
-.dev-steps { display: flex; align-items: center; gap: 24px; padding: 16px 20px 16px 28px; border-radius: 24px; background: #e8eef8; }
-.dev-steps h2 { flex: none; margin: 0; font-family: var(--ab-font-display); font-size: 18px; line-height: 24px; font-weight: 700; color: #0e2547; white-space: nowrap; }
-.dev-steps ol { display: flex; gap: 24px; flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; list-style: none; }
-.dev-steps li { display: flex; align-items: center; gap: 12px; flex: 1 1 0; min-width: 0; }
-.dev-step-num { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; background: #123f8c; color: #fff; font-family: var(--ab-font-display); font-size: 17px; font-weight: 700; }
+/* b) Agregar otro celular */
+.dev-add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 336px; box-sizing: border-box; padding: 24px; border: 2px dashed #c3cad6; border-radius: 28px; background: transparent; color: #0e2547; font: inherit; text-align: center; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+.dev-add:hover { border-color: #123f8c; background: rgba(232, 238, 248, 0.5); }
+.dev-add-icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; background: #e8eef8; color: #123f8c; font-size: 30px; }
+.dev-add strong { margin-top: 4px; font-family: var(--ab-font-display); font-size: 17px; line-height: 24px; font-weight: 700; }
+.dev-add small { max-width: 220px; font-size: 14px; line-height: 20px; color: #5f6672; }
+
+/* c) Guía «Vincular un celular» */
+.dev-guide { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 20px 24px; }
+.dev-guide h2 { margin: 0; font-family: var(--ab-font-display); font-size: 18px; line-height: 24px; font-weight: 700; color: #0e2547; }
+.dev-guide ol { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.dev-guide li { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.dev-step-num { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; background: #123f8c; color: #fff; font-family: var(--ab-font-display); font-size: 15px; font-weight: 700; }
 .dev-step-text { display: flex; flex-direction: column; min-width: 0; }
 .dev-step-text strong { font-size: 15px; line-height: 20px; font-weight: 600; color: #0e2547; }
-.dev-step-text small { font-size: 13px; line-height: 18px; color: #4c5d7a; }
-.dev-qr { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 56px; padding: 0 24px; border: 0; border-radius: 20px; background: linear-gradient(180deg, #1a4fae 0%, #123f8c 100%); box-shadow: 0 14px 28px rgba(18, 63, 140, 0.32); color: #fff; font: inherit; font-size: 16px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: filter 0.15s; }
+.dev-step-text small { font-size: 13px; line-height: 18px; color: #5f6672; }
+.dev-qr { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 52px; padding: 0 24px; border: 0; border-radius: 18px; background: linear-gradient(180deg, #1a4fae 0%, #123f8c 100%); box-shadow: 0 14px 28px rgba(18, 63, 140, 0.32); color: #fff; font: inherit; font-size: 16px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: filter 0.15s; }
+.dev-guide .dev-qr { margin-top: auto; }
+/* A lo ancho: los tres pasos en una fila y «Mostrar QR» a la derecha */
+@media (min-width: 1100px) {
+  .dev-guide { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'title qr' 'steps qr'; align-items: center; column-gap: 24px; }
+  .dev-guide h2 { grid-area: title; }
+  .dev-guide ol { grid-area: steps; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dev-guide .dev-qr { grid-area: qr; width: auto; margin: 0; }
+}
 .dev-qr ion-icon { font-size: 22px; }
 .dev-qr:hover { filter: brightness(0.92); }
 
 /* Barra fija de «Mostrar QR»: solo en celular */
 .dev-footer { display: none; background: transparent; }
-.dev-foot { padding: 12px 16px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid #e5e8ef; background: #fff; }
-.dev-foot .dev-qr { width: 100%; }
+.dev-foot { padding: 12px 16px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid #e5e8ef; background: #fff; box-shadow: 0 -6px 18px rgba(14, 37, 71, 0.06); }
 
 /* ---------- Menos de 1100 px ---------- */
 @media (max-width: 1099px) {
-  .ppage.dev-page { height: auto; min-height: 0; padding: 24px; }
-  .dev-banner { flex: none; }
-  .dev-banner-top { flex-direction: column; flex-wrap: nowrap; }
+  .ppage.dev-page { padding: 24px; }
+  .dev-banner { height: auto; }
+  .dev-banner-top { flex-direction: column; }
   .dev-counts { max-width: 100%; }
-  .dev-phones { justify-content: flex-start; gap: 32px; margin: -8px -32px; padding: 8px 32px; }
+  .dev-phones { gap: 32px; }
   .dev-phone { width: 160px; }
-  .dev-disc { width: 104px; height: 104px; }
-  .dev-disc-in { width: 76px; height: 76px; font-size: 36px; }
-  .dev-status { width: 26px; height: 26px; top: 2px; right: 2px; }
-  .dev-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .dev-steps { flex-direction: column; align-items: stretch; gap: 16px; padding: 20px; }
-  .dev-steps ol { flex-direction: column; gap: 12px; }
-  .dev-qr { width: 100%; }
+  .dev-disc { width: 96px; height: 96px; }
+  .dev-disc-in { width: 68px; height: 68px; font-size: 34px; }
+  .dev-status { width: 24px; height: 24px; }
+  .dev-phone.is-add .dev-disc { font-size: 32px; }
 }
 
 /* ---------- Menos de 720 px ---------- */
 @media (max-width: 719px) {
   .ppage.dev-page { padding: 16px; }
-  .dev-banner { gap: 16px; padding: 20px 16px 24px; border-radius: 24px; }
+  .dev-banner { padding: 20px 16px 22px; }
   .dev-banner-title h1 { font-size: 26px; line-height: 32px; }
-  .dev-banner-mark { width: 200px; height: 200px; right: -48px; bottom: -64px; }
+  .dev-banner-mark { width: 180px; height: 180px; right: -36px; bottom: -52px; }
   .dev-phones { gap: 16px; margin: -8px -16px; padding: 8px 16px; }
   .dev-phone { width: 128px; }
   .dev-disc { width: 88px; height: 88px; }
-  .dev-disc-in { width: 64px; height: 64px; font-size: 36px; }
-  .dev-status { width: 24px; height: 24px; top: 0; right: 0; }
-  .dev-phone.is-add .dev-disc { font-size: 36px; }
-  .dev-phone-name { font-size: 16px; }
-  .dev-detail { padding: 20px 16px; border-radius: 24px; }
-  .dev-detail-head { flex-direction: column; align-items: stretch; }
-  .dev-detail-name h2 { white-space: normal; }
-  .dev-detail-actions { flex-direction: column; align-items: stretch; }
-  .dev-pill { align-self: flex-start; }
-  .dev-remove { width: 100%; }
-  .dev-facts { grid-template-columns: minmax(0, 1fr); }
-  .dev-fact-text strong { white-space: normal; }
-  .dev-steps .dev-qr { display: none; }
+  .dev-disc-in { width: 64px; height: 64px; font-size: 34px; }
+  .dev-status { width: 22px; height: 22px; }
+  .dev-sum, .dev-add { min-height: 0; }
+  .dev-sum-name h2 { white-space: normal; }
+  .dev-guide .dev-qr { display: none; }
   .dev-footer { display: block; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dev-disc, .dev-qr { transition: none; }
+  .dev-disc, .dev-qr, .dev-add { transition: none; }
   .dev-phone:hover .dev-disc { transform: none; }
 }
 

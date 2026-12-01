@@ -71,6 +71,7 @@ function save() {
 
 const now = () => Math.floor(Date.now() / 1000);
 const round = (n) => Math.round(n * 100) / 100;
+const money = (n) => `$${round(n).toFixed(2)}`;
 
 class HttpError extends Error {
   constructor(status, code, message, details) {
@@ -838,10 +839,7 @@ async function route(method, path, token, body, headers) {
       if (!o) throw new HttpError(404, 'no-encontrado', 'No encontramos ese pedido.');
       if (!ACTIVE.includes(o.status)) throw new HttpError(409, 'no-activo', 'Este pedido ya no se puede cambiar.');
       if (!o.issue) throw new HttpError(409, 'sin-aviso', 'La tienda no pidió cambios en este pedido.');
-      // Cambiar los productos cambiaría lo cobrado: el pedido pagado se cancela y se marca para reembolso
-      if (o.payment?.status === 'pagado') {
-        throw new HttpError(409, 'pedido-pagado', 'Tu pedido ya está pagado y no se puede cambiar. Puedes cancelarlo y te devolvemos tu dinero.');
-      }
+      // Pagado en línea: el pedido nuevo no puede costar más de lo cobrado; lo que sobre queda por reembolsar
       return [200, await editOrder(o, body)];
     }
 
@@ -1101,6 +1099,13 @@ async function editOrder(o, body) {
   const conflict = (message) => ({ code: 'pedido-cambio', message, changes, products: products.filter((p) => items.some((i) => i.productId === p.id)) });
   if (changes.length) throw new HttpError(409, 'pedido-cambio', 'Algunos productos ya no alcanzan.', conflict('Algunos productos ya no alcanzan.'));
 
+  // Pedido pagado en línea: se compara con lo que se cobró (menos lo que ya se debe devolver)
+  const paid = o.payment?.status === 'pagado' ? round((Number(o.payment.amount) || o.total) - (o.payment.refundDue ?? 0)) : null;
+  const newTotal = round(items.reduce((t, i) => t + (products.find((p) => p.id === i.productId)?.price ?? 0) * i.qty, 0));
+  if (paid !== null && newTotal > paid) {
+    throw new HttpError(409, 'excede-pagado', `El cambio cuesta ${money(newTotal)} y pagaste ${money(paid)}. Elige productos por hasta ${money(paid)}.`, { paid, total: newTotal });
+  }
+
   const before = o.editedAt;
   publish({ type: 'ORDER_EDIT', id: o.id, items, at: Date.now() });
   const editedAt = (caja) => caja?.orders.find((x) => x.id === o.id)?.editedAt;
@@ -1110,6 +1115,8 @@ async function editOrder(o, body) {
   if (!editedAt(after) || editedAt(after) === before) {
     throw new HttpError(409, 'pedido-cambio', 'La tienda no pudo aceptar el cambio. Revisa los productos.', conflict('La tienda no pudo aceptar el cambio.'));
   }
+  // Lo que sobró de lo cobrado se devuelve a la tarjeta (a mano en Stripe, como los pedidos cancelados)
+  if (paid !== null && newTotal < paid) o.payment.refundDue = round((o.payment.refundDue ?? 0) + paid - newTotal);
   save();
   emit(o);
   return publicOrder(o);

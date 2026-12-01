@@ -971,7 +971,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
             else next.delete(d.id);
             return next;
           });
-          if (!d.online) dispatch({ type: 'DEVICE_SEEN', id: d.id, at: Date.now() });
+          if (!d.online) {
+            dispatch({ type: 'DEVICE_SEEN', id: d.id, at: Date.now() });
+            // Se desconectó: puede ser porque se desvinculó desde el celular; se vuelve a leer la lista
+            scheduleLoad();
+          }
           // Un celular recién vinculado
           else if (!dataRef.current.devices.some((x) => x.id === d.id)) scheduleLoad();
         }) as never,
