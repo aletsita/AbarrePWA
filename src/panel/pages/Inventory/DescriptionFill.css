@@ -1,0 +1,39 @@
+/* Completar descripciones: conteos en tres tarjetas, barra de avance y la lista de lo completado */
+.dfill { display: flex; flex-direction: column; gap: 16px; }
+.dfill-lead { margin: 0; font-size: 15px; line-height: 22px; color: #3d4757; }
+
+.dfill-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.dfill-stats li { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 12px 14px; border-radius: 16px; background: #f4f6fa; }
+.dfill-stats strong { font-family: var(--ab-font-display); font-size: 24px; line-height: 30px; font-weight: 700; color: #0e2547; font-variant-numeric: tabular-nums; }
+.dfill-stats span { overflow: hidden; font-size: 12px; line-height: 16px; font-weight: 500; color: #5f6672; text-overflow: ellipsis; white-space: nowrap; }
+.dfill-stats li.is-main { background: #e8eef8; }
+.dfill-stats li.is-main strong { color: #123f8c; }
+.dfill-stats li.is-ok { background: #e3f3e8; }
+.dfill-stats li.is-ok strong { color: #166534; }
+
+.dfill-note { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 10px 12px; border-radius: 12px; background: #f4f6fa; font-size: 13px; line-height: 19px; color: #3d4757; }
+.dfill-note ion-icon { flex: none; margin-top: 1px; font-size: 18px; color: #123f8c; }
+.dfill-note.is-bad { background: #fde8e8; color: #b3261e; }
+.dfill-note.is-bad ion-icon { color: #b3261e; }
+
+.dfill-progress { overflow: hidden; height: 10px; border-radius: 999px; background: #e5e8ef; }
+.dfill-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #1a4fae, #123f8c); transition: width 0.3s ease; }
+.dfill-count { display: flex; min-width: 0; margin: -6px 0 0; font-size: 14px; line-height: 20px; color: #5f6672; white-space: nowrap; }
+.dfill-count strong { margin-right: 4px; color: #0e2547; }
+.dfill-current { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+.dfill-list h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 14px; line-height: 20px; font-weight: 700; color: #0e2547; }
+.dfill-list h3 ion-icon { font-size: 18px; color: #123f8c; }
+.dfill-list ul { display: flex; flex-direction: column; max-height: 220px; margin: 0; padding: 4px; overflow-y: auto; border: 1px solid #e5e8ef; border-radius: 14px; list-style: none; }
+.dfill-list li { padding: 8px 10px; overflow: hidden; border-radius: 8px; font-size: 14px; line-height: 20px; color: #0e2547; text-overflow: ellipsis; white-space: nowrap; }
+.dfill-list li:nth-child(odd) { background: #f8f9fb; }
+
+@media (max-width: 479px) {
+  .dfill-stats { gap: 6px; }
+  .dfill-stats li { padding: 10px; }
+  .dfill-stats strong { font-size: 20px; line-height: 26px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dfill-progress span { transition: none; }
+}

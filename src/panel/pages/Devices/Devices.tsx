@@ -332,30 +332,29 @@ export default function Devices() {
                       <IonIcon icon={phonePortraitOutline} aria-hidden="true" />
                       <span className="dev-sum-dot" aria-hidden="true" />
                     </span>
+                    <div className="dev-sum-name">
+                      <h2 title={d.name}>{d.name}</h2>
+                      <span className="dev-sum-sub">
+                        <span className={`dev-pill ${on ? 'is-on' : 'is-off'}`}>{on ? 'Conectado' : 'Desconectado'}</span>
+                        {d.model && <small title={d.model}>{d.model}</small>}
+                      </span>
+                    </div>
                     <button type="button" className="dev-remove" aria-label={`Quitar ${d.name}`} title="Quitar celular" onClick={(e) => { e.stopPropagation(); confirmRemove(d); }}>
                       <IonIcon icon={trashOutline} aria-hidden="true" />
                     </button>
                   </div>
-                  <div className="dev-sum-name">
-                    <h2 title={d.name}>{d.name}</h2>
-                    {d.model && <small>{d.model}</small>}
-                  </div>
-                  <span className={`dev-pill ${on ? 'is-on' : 'is-off'}`}>{on ? 'Conectado' : 'Desconectado'}</span>
                   <ul className="dev-facts">
                     <li>
-                      <span className="dev-fact-icon"><IonIcon icon={personOutline} aria-hidden="true" /></span>
-                      <span className="dev-fact-label">Usuario</span>
-                      <strong>{d.owner || 'Sin asignar'}</strong>
+                      <span className="dev-fact-label"><IonIcon icon={personOutline} aria-hidden="true" />Usuario</span>
+                      <strong title={d.owner || 'Sin asignar'}>{d.owner || 'Sin asignar'}</strong>
                     </li>
                     <li>
-                      <span className="dev-fact-icon"><IonIcon icon={storefrontOutline} aria-hidden="true" /></span>
-                      <span className="dev-fact-label">Caja</span>
-                      <strong>{d.register}</strong>
+                      <span className="dev-fact-label"><IonIcon icon={storefrontOutline} aria-hidden="true" />Caja</span>
+                      <strong title={d.register}>{d.register}</strong>
                     </li>
                     <li>
-                      <span className="dev-fact-icon"><IonIcon icon={timeOutline} aria-hidden="true" /></span>
-                      <span className="dev-fact-label">Última conexión</span>
-                      <strong>{lastSeen(d)}</strong>
+                      <span className="dev-fact-label"><IonIcon icon={timeOutline} aria-hidden="true" />Conexión</span>
+                      <strong title={lastSeen(d)}>{lastSeen(d)}</strong>
                     </li>
                   </ul>
                 </section>

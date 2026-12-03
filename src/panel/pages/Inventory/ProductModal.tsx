@@ -89,7 +89,7 @@ export function ProductModal({ isOpen, product, barcode, onClose, onSaved }: Pro
   // Búsqueda del código en la base pública de productos, la misma que usa la app móvil al escanear
   const finder = useProductAutofill();
   // Lo que llenó la búsqueda y nadie ha tocado: lleva la etiqueta «Autocompletado»
-  const [auto, setAuto] = useState<{ name?: string; photo?: string }>({});
+  const [auto, setAuto] = useState<{ name?: string; description?: string; photo?: string }>({});
   // Último código que se buscó solo; si el código cambia, se vuelve a evaluar
   const autoTried = useRef('');
   const nameInput = useRef<HTMLInputElement>(null);
@@ -192,16 +192,20 @@ export function ProductModal({ isOpen, product, barcode, onClose, onSaved }: Pro
   const dirty = step === 'form' && canEdit && JSON.stringify(draft) !== initial.current;
 
   // Busca el código y llena solo los campos vacíos, con el mismo mapeo que la app móvil: el nombre sugerido
-  // (nombre, marca y presentación) y la foto. Precio, costo y existencia siempre los captura la persona.
+  // (nombre, marca y presentación), la descripción (ingredientes, alérgenos y nutrición) y la foto. Precio, costo y existencia siempre los captura la persona.
   const findCode = async (raw: string) => {
     const c = cleanBarcode(raw);
     autoTried.current = c;
     const r = await finder.search(c);
     if (!r || r.status !== 'listo') return;
-    const filled: { name?: string } = {};
+    const filled: { name?: string; description?: string } = {};
     if (!draftRef.current.name.trim()) {
       filled.name = r.draft.name;
       set('name', r.draft.name);
+    }
+    if (r.draft.description && !draftRef.current.description?.trim()) {
+      filled.description = r.draft.description;
+      set('description', r.draft.description);
     }
     setAuto(filled);
     const image = r.draft.image;
@@ -242,6 +246,7 @@ export function ProductModal({ isOpen, product, barcode, onClose, onSaved }: Pro
     setDraft((d) => {
       const next = { ...d };
       if (auto.name !== undefined && d.name === auto.name) next.name = '';
+      if (auto.description !== undefined && d.description === auto.description) next.description = '';
       if (auto.photo !== undefined && d.photo === auto.photo) delete next.photo;
       return next;
     });
@@ -251,8 +256,9 @@ export function ProductModal({ isOpen, product, barcode, onClose, onSaved }: Pro
   // Al editar un campo autocompletado, pierde la etiqueta
   useEffect(() => {
     if (auto.name !== undefined && draft.name !== auto.name) setAuto((a) => ({ ...a, name: undefined }));
+    if (auto.description !== undefined && draft.description !== auto.description) setAuto((a) => ({ ...a, description: undefined }));
     if (auto.photo !== undefined && draft.photo !== auto.photo) setAuto((a) => ({ ...a, photo: undefined }));
-  }, [draft.name, draft.photo]);
+  }, [draft.name, draft.description, draft.photo]);
 
   const searching = finder.status === 'buscando';
   const canFind = canEdit && canSearchBarcode(draft.barcode) && !dupOther && !searching;
@@ -606,7 +612,10 @@ export function ProductModal({ isOpen, product, barcode, onClose, onSaved }: Pro
                     optional
                     hint={
                       <>
-                        <span>La ven tus clientes en el detalle del producto</span>
+                        <span>
+                          La ven tus clientes en el detalle del producto
+                          {auto.description !== undefined && <span className="pm-auto-tag">Autocompletado</span>}
+                        </span>
                         <span className="pm-count">
                           {description.length}/{DESCRIPTION_MAX}
                         </span>

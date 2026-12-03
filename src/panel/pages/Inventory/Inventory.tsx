@@ -4,22 +4,25 @@ import {
   alertCircleOutline,
   barcodeOutline,
   checkmarkCircle,
-  chevronDown,
   createOutline,
   cubeOutline,
+  documentTextOutline,
+  pricetagOutline,
   trendingDownOutline,
   walletOutline,
 } from 'ionicons/icons';
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { BrandMark } from '../../../components/Brand';
+import { Dropdown } from '../../../components/Dropdown';
 import { IsotipoMark } from '../../../components/IsotipoMark';
 import { PAGE_SIZE, Pager, usePaged } from '../../../components/Pager';
 import { StatCard } from '../../../components/StatCard';
 import { SyncBadge } from '../../../components/SyncBadge';
 import { useApp, type ProductView } from '../../../context/AppContext';
-import { CATEGORIES, categoryColor, money, normalize, stockLevel } from '../../../data/models';
+import { categoryColor, money, normalize, stockLevel } from '../../../data/models';
 import { qtyText } from '../../../domain/weight';
 import { PanelHeader } from '../../components/PanelHeader';
+import { DescriptionFill } from './DescriptionFill';
 import { ProductModal } from './ProductModal';
 import './Inventory.css';
 
@@ -50,12 +53,13 @@ function Thumb({ product }: { product: ProductView }) {
 }
 
 export default function Inventory() {
-  const { products, user, ready } = useApp();
+  const { products, categories, user, ready } = useApp();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('todos');
   const [category, setCategory] = useState('');
   const [editing, setEditing] = useState<ProductView>();
   const [adding, setAdding] = useState(false);
+  const [filling, setFilling] = useState(false);
 
   const match = (p: ProductView, f: Filter) =>
     f === 'todos' || (f === 'pendientes' ? !!p.sync : stockLevel(p) === f);
@@ -108,7 +112,15 @@ export default function Inventory() {
               <h1>Inventario</h1>
               <p>{products.length} productos · {pieces} piezas en total</p>
             </div>
-            <div className="ppage-actions">{addButton()}</div>
+            <div className="ppage-actions">
+              {user?.role !== 'Cajero' && products.length > 0 && (
+                <IonButton className="inv-add inv-fill" fill="outline" onClick={() => setFilling(true)}>
+                  <IonIcon slot="start" icon={documentTextOutline} />
+                  Completar descripciones
+                </IonButton>
+              )}
+              {addButton()}
+            </div>
           </div>
 
           <div className="inv-kpis">
@@ -154,14 +166,16 @@ export default function Inventory() {
                 </button>
               ))}
             </div>
-            <label className="inv-select">
-              <span className="sr-only">Categoría</span>
-              <select value={category} onChange={(e) => setCategory(e.target.value)}>
-                <option value="">Todas las categorías</option>
-                {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
-              </select>
-              <IonIcon icon={chevronDown} aria-hidden="true" />
-            </label>
+            <div className="inv-select">
+              <Dropdown
+                label="Categoría"
+                icon={pricetagOutline}
+                emptyText="Sin categorías"
+                options={[{ value: '', label: 'Todas las categorías' }, ...categories.map((c) => ({ value: c, label: c }))]}
+                value={category}
+                onChange={setCategory}
+              />
+            </div>
           </div>
 
           <section className="inv-card" ref={card}>
@@ -258,6 +272,7 @@ export default function Inventory() {
         </div>
       </IonContent>
 
+      <DescriptionFill isOpen={filling} onClose={() => setFilling(false)} />
       <ProductModal
         isOpen={adding || !!editing}
         product={editing}

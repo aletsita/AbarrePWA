@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  categoryList,
   money,
   uid,
   type CashCut,
@@ -54,6 +55,7 @@ import {
   type AuthRespuesta,
   type CajaDto,
   type CambiosDto,
+  type CategoriaDto,
   type CodigoVinculacionDto,
   type CorteDto,
   type DispositivoDto,
@@ -155,6 +157,8 @@ interface Data {
   store: Store;
   ticketConfig: TicketConfig;
   users: User[];
+  // Las categorías de la tienda tal como están en el servidor (pueden existir sin productos)
+  categories: CategoriaDto[];
   products: Product[];
   movements: Movement[];
   ticket: TicketLine[];
@@ -298,6 +302,7 @@ function emptyData(tiendaId: string | null = null): Data {
     store: { name: '', owner: '', email: '', phone: '', address: '', rfc: '', register: '' },
     ticketConfig: { header: '', footer: '¡Gracias por su compra!', showLogo: true, showEmployee: true },
     users: [],
+    categories: [],
     products: [],
     movements: [],
     ticket: [],
@@ -339,7 +344,8 @@ function write(key: string, value: unknown) {
 
 function loadData(): Data {
   const saved = read<Data | null>(DATA_KEY, null);
-  return saved && saved.version === VERSION ? saved : emptyData();
+  // Lo guardado antes de que existieran las categorías no las trae: llegan con la siguiente descarga
+  return saved && saved.version === VERSION ? { ...saved, categories: saved.categories ?? [] } : emptyData();
 }
 
 function loadSession(): CajaSession | null {
@@ -594,7 +600,7 @@ function reducer(s: Data, a: Action): Data {
       return { ...s, movements: [...a.movements, ...s.movements.filter((m) => m.productId !== a.productId)] };
     case 'SERVER_CHANGES': {
       const c = a.changes;
-      const dead = new Set([...c.eliminados.productos, ...c.eliminados.clientes, ...c.eliminados.usuarios]);
+      const dead = new Set([...c.eliminados.productos, ...c.eliminados.clientes, ...c.eliminados.usuarios, ...c.eliminados.categorias]);
       const merge = <T extends { id?: string }>(list: T[], fresh: T[]) => {
         const ids = new Set(fresh.map((x) => x.id));
         const kept = c.completo ? [] : list.filter((x) => !ids.has(x.id) && !dead.has(x.id ?? ''));
@@ -610,6 +616,7 @@ function reducer(s: Data, a: Action): Data {
         store: c.tienda ? toStore(c.tienda, caja?.name ?? s.store.register) : { ...s.store, register: caja?.name ?? s.store.register },
         ticketConfig: c.tienda ? c.tienda.ticketConfig : s.ticketConfig,
         users: merge(s.users, c.usuarios.map(toUser)),
+        categories: merge(s.categories, c.categorias),
         products,
         customers: merge(s.customers, c.clientes.map(toCustomer)),
       };
@@ -643,8 +650,9 @@ function reducer(s: Data, a: Action): Data {
   return s;
 }
 
-interface AppState extends Omit<Data, 'products' | 'version' | 'cursor' | 'tiendaId'> {
+interface AppState extends Omit<Data, 'products' | 'categories' | 'version' | 'cursor' | 'tiendaId'> {
   products: ProductView[];
+  categories: string[];
   // Hay internet y el canal en vivo con el servidor está conectado
   online: boolean;
   syncConnected: boolean;
@@ -1023,6 +1031,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const viewRef = useRef(view);
   viewRef.current = view;
 
+  // Nombres para filtros y formularios: las del servidor en su orden, más las que ya usa algún producto
+  const categories = useMemo(() => {
+    const server = [...data.categories].sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'es')).map((c) => c.name);
+    return categoryList(view.products, [], server);
+  }, [data.categories, view.products]);
+
   // ---------- Sesión ----------
 
   const user: User | null = useMemo(() => {
@@ -1330,6 +1344,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     lastSaleId: data.lastSaleId,
     orders: data.orders,
     products: view.products,
+    categories,
     pending: view.pending,
     online,
     syncConnected: hubUp,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { LookupResult, ProductLookup } from '../domain/productLookup';
-import { autofillProduct } from './lookupProduct';
+import { autofillProduct, lookupDescription } from './lookupProduct';
 
 const fake = (result: LookupResult): ProductLookup => ({ source: 'Prueba', find: async () => result });
 
@@ -18,5 +18,17 @@ describe('autocompletar el alta', () => {
   it('pasa tal cual cuando la fuente no tiene el producto o no hay internet', async () => {
     expect(await autofillProduct('1', fake({ status: 'no-encontrado' }))).toEqual({ status: 'no-encontrado' });
     expect(await autofillProduct('1', fake({ status: 'sin-conexion' }))).toEqual({ status: 'sin-conexion' });
+  });
+});
+
+describe('completar la descripción', () => {
+  it('trae solo la descripción armada', async () => {
+    const r = await lookupDescription('7501000000001', fake({ status: 'encontrado', source: 'Prueba', info: { name: 'Galletas', allergens: ['trigo'] } }));
+    expect(r).toEqual({ status: 'listo', description: 'Contiene: trigo.' });
+  });
+
+  it('distingue cuando el producto existe pero no trae esos datos', async () => {
+    expect(await lookupDescription('1', fake({ status: 'encontrado', source: 'Prueba', info: { name: 'Galletas' } }))).toEqual({ status: 'sin-datos' });
+    expect(await lookupDescription('1', fake({ status: 'no-encontrado' }))).toEqual({ status: 'no-encontrado' });
   });
 });

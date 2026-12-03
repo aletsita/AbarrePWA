@@ -9,7 +9,7 @@ import './CategoryField.css';
 // Categoría en chips, con «+ Nueva» para crear una propia. La categoría nueva se guarda con el producto
 // (es su nombre, igual que las de siempre), queda elegida y aparece entre los chips.
 export function CategoryField({ value, onChange, className = '' }: { value: string; onChange: (c: string) => void; className?: string }) {
-  const { products } = useApp();
+  const { products, categories } = useApp();
   const labelId = useId();
   const [mine, setMine] = useState<string[]>([]);
   const [adding, setAdding] = useState(false);
@@ -17,7 +17,7 @@ export function CategoryField({ value, onChange, className = '' }: { value: stri
   const [tried, setTried] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const addBtn = useRef<HTMLButtonElement>(null);
-  const list = categoryList(products, [...mine, value]);
+  const list = categoryList(products, [...mine, value], categories);
 
   const clean = name.trim().replace(/\s+/g, ' ');
   const taken = list.find((c) => c.toLocaleLowerCase('es') === clean.toLocaleLowerCase('es'));

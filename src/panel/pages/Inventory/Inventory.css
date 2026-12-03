@@ -14,6 +14,7 @@
   --padding-end: 22px;
   --box-shadow: 0 10px 24px rgba(18, 63, 140, 0.35);
 }
+.inv-page ion-button.inv-fill { --background: var(--ab-blanco); --background-hover: #f4f6fa; --background-hover-opacity: 1; --color: #123f8c; --border-color: #d9dee8; --border-width: 1.5px; --box-shadow: none; }
 .inv-page ion-button.ion-focused { outline: 2px solid var(--ab-azul-500); outline-offset: 2px; border-radius: 15px; }
 
 /* Resumen */
@@ -93,11 +94,10 @@ ion-searchbar.inv-search.searchbar-has-focus .searchbar-input-container { outlin
 .inv-seg-count { display: inline-grid; place-items: center; min-width: 24px; height: 22px; padding: 0 7px; border-radius: var(--ab-radio-full); background: var(--ab-gris-100); color: var(--ab-gris-700); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .inv-seg-btn.is-active .inv-seg-count { background: rgba(255, 255, 255, 0.22); color: var(--ab-blanco); }
 
-/* Categoría: el select nativo con aspecto de botón blanco */
-.inv-select { position: relative; display: flex; align-items: center; flex: none; height: 52px; border-radius: 15px; background: var(--ab-blanco); box-shadow: 0 1px 2px rgba(14, 37, 71, 0.05), 0 10px 28px rgba(14, 37, 71, 0.07); }
-.inv-select select { height: 52px; padding: 0 44px 0 18px; border: 0; border-radius: 15px; background: transparent; color: var(--ab-marino-900); font: inherit; font-size: 15px; font-weight: 600; appearance: none; cursor: pointer; }
-.inv-select select:focus-visible { outline: 2px solid var(--ab-azul-500); outline-offset: 2px; }
-.inv-select ion-icon { position: absolute; right: 16px; font-size: 18px; color: var(--ab-gris-500); pointer-events: none; }
+/* Categoría: lista desplegable propia (Dropdown), del alto de la búsqueda para que la fila quede pareja */
+.inv-select { flex: none; width: 280px; min-width: 0; }
+.inv-select .dd-btn { --dd-height: 52px; box-shadow: 0 1px 2px rgba(14, 37, 71, 0.05), 0 10px 28px rgba(14, 37, 71, 0.07); }
+.inv-select .dd-btn.is-open, .inv-select .dd-btn:focus-visible { box-shadow: 0 0 0 5px rgba(18, 63, 140, 0.12); }
 
 /* Tabla */
 /* La tabla se acomoda al ancho de su tarjeta (no al de la pantalla): así responde igual con o sin el menú lateral */
@@ -230,6 +230,5 @@ ion-searchbar.inv-search.searchbar-has-focus .searchbar-input-container { outlin
   .inv-page .ppage-actions { width: 100%; }
   .inv-page .ppage-actions ion-button.inv-add { width: 100%; }
   .inv-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-  .inv-select { flex: 1 1 auto; }
-  .inv-select select { width: 100%; }
+  .inv-select { flex: 1 1 auto; width: auto; }
 }
