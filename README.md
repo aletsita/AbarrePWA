@@ -144,4 +144,4 @@ El pago de los pedidos de la app se hace con Stripe Checkout: la tarjeta se escr
 
 Tarjeta de prueba: `4242 4242 4242 4242`, cualquier fecha futura y cualquier CVC. Rechazada: `4000 0000 0000 0002`.
 
-Pruebas del servidor (inventario, carrera por la última pieza, webhook, código para recoger): `npm test`.
+Pruebas del servidor (inventario, carrera por la última pieza, webhook, código para recoger): `npm test`. 
