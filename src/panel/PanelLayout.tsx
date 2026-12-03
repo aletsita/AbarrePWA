@@ -26,6 +26,7 @@ import { BrandLogo, BrandWord } from '../components/Brand';
 import { useApp } from '../context/AppContext';
 import { initials, isToday, money, stockLevel } from '../data/models';
 import { ACTIVE_STATUSES } from '../data/pickup';
+import { canSee, homeFor, type Section } from '../lib/permissions';
 import Register from './pages/Register/Register';
 import Orders from './pages/Orders/Orders';
 import SaleComplete from './pages/SaleComplete/SaleComplete';
@@ -43,6 +44,9 @@ export default function PanelLayout() {
   const { products, devices, store, user, logout, isLive, pending, sales, customers, accounts, orders } = useApp();
 
   if (!user) return <Redirect to="/panel/login" />;
+  // Sección que el rol no puede ver (escrita a mano o de una sesión anterior): a su inicio
+  const section = pathname.split('/')[2] as Section;
+  if (!canSee(user.role, section)) return <Redirect to={homeFor(user.role)} />;
 
   const go = (e: React.MouseEvent, href: string) => {
     e.preventDefault();
@@ -58,7 +62,7 @@ export default function PanelLayout() {
   const newOrders = orders.filter((o) => o.status === 'pendiente').length;
   const openOrders = orders.filter((o) => ACTIVE_STATUSES.includes(o.status)).length;
 
-  const NAV = [
+  const ALL_NAV = [
     { href: '/panel/caja', label: 'Caja', icon: calculatorOutline, badge: openItems, tone: 'secondary' },
     // Contador: pedidos pendientes de atender (o, si no hay, los que faltan por entregar)
     { href: '/panel/pedidos', label: 'Pedidos', icon: bagHandleOutline, badge: newOrders || openOrders, tone: 'danger' },
@@ -69,6 +73,9 @@ export default function PanelLayout() {
     { href: '/panel/dispositivos', label: 'Dispositivos', icon: phonePortraitOutline, badge: live, tone: 'success' },
     { href: '/panel/configuracion', label: 'Configuración', icon: settingsOutline },
   ];
+  // Cajero: todo menos Inventario. Inventario: solo Inventario.
+  const NAV = ALL_NAV.filter((n) => canSee(user.role, n.href.split('/')[2] as Section));
+  const seesSales = canSee(user.role, 'corte');
 
   return (
     <IonSplitPane contentId="panel-main" when="lg" className="panel">
@@ -104,13 +111,13 @@ export default function PanelLayout() {
               })}
             </nav>
 
-            <IonMenuToggle autoHide={false}>
+            {seesSales && <IonMenuToggle autoHide={false}>
               <a href="/panel/corte" className="side-today" onClick={(e) => go(e, '/panel/corte')}>
                 <span>Vendido hoy</span>
                 <strong className="money">{money(todayTotal)}</strong>
                 <small>{todays.length} {todays.length === 1 ? 'venta' : 'ventas'} · ver corte</small>
               </a>
-            </IonMenuToggle>
+            </IonMenuToggle>}
 
             <div className="side-foot">
               <div className="side-user">

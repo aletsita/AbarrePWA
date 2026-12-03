@@ -71,6 +71,7 @@ import {
   type VentaDto,
 } from '../lib/api';
 import { availableStock, piecesByProduct, type Shortfall } from '../domain/stock';
+import { isRegisterRole } from '../lib/permissions';
 
 // La caja trabaja contra AbarreAPI (ver AbarreAPI/README.md):
 // - Al entrar descarga todo con GET /sync/cambios y lo guarda en este equipo (sigue cobrando sin internet).
@@ -216,6 +217,8 @@ type Action =
   | { type: 'UPDATE_STORE'; store: Store }
   | { type: 'UPDATE_TICKET_CONFIG'; config: TicketConfig }
   | { type: 'UPSERT_USER'; user: User; prevEmail?: string }
+  // Al salir (o al entrar alguien que no es Dueño): la lista del personal no se queda en este equipo
+  | { type: 'CLEAR_USERS' }
   | { type: 'ACCOUNT_NEW'; id: string; at: number }
   | { type: 'ACCOUNT_SWITCH'; id: string }
   | { type: 'ACCOUNT_UPDATE'; id: string; name: string; customerId: string | null }
@@ -271,6 +274,17 @@ export interface UploadReport {
   // Lo que el servidor no aceptó (no se reintenta) y lo que aceptó con aviso (existencia negativa, crédito excedido)
   rejected: { title: string; message: string }[];
   warnings: { title: string; message: string }[];
+}
+
+export interface NeedsPassword {
+  needsPassword: true;
+  email: string;
+  name: string;
+}
+
+export interface OwnerAuth {
+  email: string;
+  password: string;
 }
 
 interface CajaSession {
@@ -553,6 +567,8 @@ function reducer(s: Data, a: Action): Data {
       return { ...s, store: a.store };
     case 'UPDATE_TICKET_CONFIG':
       return { ...s, ticketConfig: a.config };
+    case 'CLEAR_USERS':
+      return s.users.length ? { ...s, users: [] } : s;
     case 'UPSERT_USER': {
       const key = (a.prevEmail ?? a.user.email).toLowerCase();
       const match = (u: User) => (a.user.id && u.id === a.user.id) || u.email.toLowerCase() === key;
@@ -670,7 +686,10 @@ interface AppState extends Omit<Data, 'products' | 'categories' | 'version' | 'c
 
   user: User | null;
   // Regresan el mensaje de error, o null si entró
-  login: (email: string, password: string) => Promise<string | null>;
+  // null: entró. string: el problema. NeedsPassword: el dueño lo dio de alta y aún no crea su contraseña.
+  login: (email: string, password: string) => Promise<string | null | NeedsPassword>;
+  // Primera contraseña del personal dado de alta sin contraseña (POST /auth/crear-contrasena); abre la sesión
+  createPassword: (email: string, password: string) => Promise<string | null>;
   registerStore: (input: { storeName: string; name: string; email: string; phone: string; password: string }) => Promise<string | null>;
   logout: () => void;
   // Vuelve a descargar todo del servidor
@@ -695,7 +714,9 @@ interface AppState extends Omit<Data, 'products' | 'categories' | 'version' | 'c
 
   // Pide y recoge: todo pasa por el servidor (requiere conexión)
   advanceOrder: (id: string) => Promise<Outcome<null>>;
-  cancelOrder: (id: string, reason: CancelReason, missing: string[], note?: string) => Promise<Outcome<null>>;
+  // owner: correo y contraseña del dueño. La API los pide cuando quien cancela no es Dueño y el pedido ya está
+  // pagado en línea (hay que reembolsar): 403 requiere-dueño | autorizacion-invalida.
+  cancelOrder: (id: string, reason: CancelReason, missing: string[], note?: string, owner?: OwnerAuth) => Promise<Outcome<null>>;
   reportShortage: (id: string, missing: string[]) => Promise<Outcome<null>>;
   // El servidor busca el pedido listo con ese código (escrito o QR). La caja nunca recibe el código: solo lo compara.
   verifyPickupCode: (raw: string) => Promise<Outcome<PickupOrder>>;
@@ -768,6 +789,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!expired && sessionRef.current) void request('POST', '/auth/salir').catch(() => undefined);
     setApiToken(null);
     setSession(null);
+    dispatch({ type: 'CLEAR_USERS' });
     hubRef.current?.stop();
     hubRef.current = null;
     setHubUp(false);
@@ -845,23 +867,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setReady(true);
     if (!caja) return;
 
-    // Lo que el rol no puede ver (por ejemplo, ventas para Inventario) se queda vacío
-    const get = <T,>(path: string, fallback: T) =>
-      request<T>('GET', path).catch((e) => {
+    // Lo que el rol no puede ver (por ejemplo, ventas para Inventario) se queda vacío, sin pedirlo
+    const register = isRegisterRole(sessionRef.current?.role);
+    const get = <T,>(path: string, fallback: T, allowed = true): Promise<T> =>
+      !allowed ? Promise.resolve(fallback) : request<T>('GET', path).catch((e) => {
         if (isNetworkError(e)) throw e;
         return fallback;
       });
     const since = enc(new Date(Date.now() - HISTORY_DAYS * 864e5).toISOString());
     try {
       const [ventas, cortes, efectivo, activos, recientes, dispositivos, movs, envios] = await Promise.all([
-        get<VentaDto[]>(`/ventas?desde=${since}&limite=1000`, []),
-        get<CorteDto[]>('/cortes', []),
-        caja.openShift ? get<MovimientoEfectivoDto[]>(`/turnos/${caja.openShift.id}/movimientos`, []) : Promise.resolve([]),
-        get<PedidoGestionDto[]>('/gestion/pedidos?estado=activos', []),
-        get<PedidoGestionDto[]>(`/gestion/pedidos?estado=todos&desde=${since}`, []),
+        get<VentaDto[]>(`/ventas?desde=${since}&limite=1000`, [], register),
+        get<CorteDto[]>('/cortes', [], register),
+        caja.openShift ? get<MovimientoEfectivoDto[]>(`/turnos/${caja.openShift.id}/movimientos`, [], register) : Promise.resolve([]),
+        get<PedidoGestionDto[]>('/gestion/pedidos?estado=activos', [], register),
+        get<PedidoGestionDto[]>(`/gestion/pedidos?estado=todos&desde=${since}`, [], register),
         get<DispositivoDto[]>('/dispositivos', []),
         get<MovimientoInventarioDto[]>('/inventario/movimientos?limite=500', []),
-        get<EnvioDto[]>('/envios?estado=en-caja', []),
+        get<EnvioDto[]>('/envios?estado=en-caja', [], register),
       ]);
       const credit = withCredit
         ? (await Promise.all(c.clientes.slice(0, 200).map((cl) => get<MovimientoCreditoDto[]>(`/clientes-credito/${cl.id}/movimientos`, [])))).flat()
@@ -1060,6 +1083,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       write(CAJA_KEY, null);
       setReady(false);
     }
+    // Correos y roles del personal: solo el dueño (la API tampoco se los manda a los demás)
+    if (claims.staffRole !== 'Dueño') dispatch({ type: 'CLEAR_USERS' });
     setSession({ token: r.token, email: r.user.email || email, userId: claims.sub, name: claims.name, role: claims.staffRole, tiendaId: claims.tiendaId, exp: claims.exp });
     return null;
   }, [setQueue]);
@@ -1294,7 +1319,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const accountsKey = JSON.stringify(accounts.map((a) => [a.id, a.name, a.customerId, a.active, a.count, productIdsOf(a.id)]));
   useEffect(() => {
     const caja = dataRef.current.caja;
-    if (!hubUp || !caja || !hubRef.current) return;
+    // Solo Dueño y Cajero cobran: Inventario no tiene cuentas abiertas (la API le rechaza PublicarCuentas)
+    if (!hubUp || !caja || !hubRef.current || !isRegisterRole(sessionRef.current?.role)) return;
     const t = window.setTimeout(() => {
       void hubRef.current?.invoke(
         'PublicarCuentas',
@@ -1394,7 +1420,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
         return begin(await request<AuthRespuesta>('POST', '/auth/entrar', { email, password }), email);
       } catch (e) {
         if (isNetworkError(e)) return 'No se pudo contactar al servidor. Revisa la conexión.';
+        if (e instanceof ApiError && e.code === 'sin-contrasena')
+          return { needsPassword: true, email: e.body.email ?? email, name: e.body.name ?? '' };
         return e instanceof ApiError && e.message ? e.message : 'No se pudo iniciar sesión.';
+      }
+    },
+    createPassword: async (email, password) => {
+      try {
+        return begin(await request<AuthRespuesta>('POST', '/auth/crear-contrasena', { email, password }), email);
+      } catch (e) {
+        if (isNetworkError(e)) return 'No se pudo contactar al servidor. Revisa la conexión.';
+        if (e instanceof ApiError && e.body.fields) return Object.values(e.body.fields)[0] ?? e.message;
+        return e instanceof ApiError && e.message ? e.message : 'No se pudo guardar tu contraseña.';
       }
     },
     registerStore: async (input) => {
@@ -1431,8 +1468,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
     confirmSale,
     advanceOrder,
-    cancelOrder: (id, reason, missing, note) =>
-      orderCall(id, 'cancelar', { reason: reason === 'cliente' ? 'otro' : reason, missing, note: note?.trim() || undefined }, 'No se pudo cancelar el pedido.'),
+    cancelOrder: (id, reason, missing, note, owner) =>
+      orderCall(
+        id,
+        'cancelar',
+        { reason: reason === 'cliente' ? 'otro' : reason, missing, note: note?.trim() || undefined, ownerEmail: owner?.email, ownerPassword: owner?.password },
+        'No se pudo cancelar el pedido.',
+      ),
     reportShortage: (id, missing) => orderCall(id, 'agotado', { missing }, 'No se pudo avisar al cliente.'),
     verifyPickupCode: async (raw) => {
       if (!navigator.onLine) return { ok: false, code: 'sin-conexion', message: 'Entregar un pedido requiere conexión con el servidor.' };

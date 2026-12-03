@@ -74,7 +74,7 @@ const pieces = (o: PickupOrder) => o.items.reduce((n, i) => n + i.qty, 0);
 const closedAt = (o: PickupOrder) => o.deliveredAt ?? o.updatedAt;
 
 export default function Orders() {
-  const { ready, orders, products, sales, store, ticketConfig, advanceOrder, deliverOrder, cancelOrder, reportShortage } = useApp();
+  const { ready, orders, products, sales, store, ticketConfig, advanceOrder, deliverOrder, cancelOrder, reportShortage, user } = useApp();
   const [view, setView] = useState<View>('curso');
   const [stages, setStages] = useState<Stage[]>(readStages);
   const [openId, setOpenId] = useState<string>();
@@ -453,12 +453,27 @@ export default function Orders() {
           if (!r.ok) return void toast({ message: r.message, duration: 3500, color: 'danger', position: 'top', cssClass: 'toast-app' });
           toast({ message: `Le avisamos a ${o.customer.name} que se agotó un producto de ${o.folio}.`, duration: 3500, color: 'warning', position: 'top', cssClass: 'toast-app' });
         }}
-        onCancel={async (note) => {
+        needsOwnerForPaid={user?.role !== 'Dueño'}
+        onCancel={async (note, owner) => {
           const o = problem!;
+          const r = await cancelOrder(o.id, 'otro', [], note, owner);
+          // La autorización del dueño falló o falta: el aviso se queda en la ventana para corregirla
+          if (!r.ok && (r.code === 'autorizacion-invalida' || r.code === 'requiere-dueño')) return r.message;
           setProblem(undefined);
-          const r = await cancelOrder(o.id, 'otro', [], note);
-          if (!r.ok) return void toast({ message: r.message, duration: 3500, color: 'danger', position: 'top', cssClass: 'toast-app' });
-          toast({ message: `${o.folio} cancelado. Le avisamos a ${o.customer.name}.`, duration: 3500, color: 'medium', position: 'top', cssClass: 'toast-app' });
+          if (!r.ok) {
+            toast({ message: r.message, duration: 3500, color: 'danger', position: 'top', cssClass: 'toast-app' });
+            return null;
+          }
+          toast({
+            message: isPaidOnline(o)
+              ? `${o.folio} cancelado. Recuerda reembolsar el pago en Stripe.`
+              : `${o.folio} cancelado. Le avisamos a ${o.customer.name}.`,
+            duration: 4500,
+            color: 'medium',
+            position: 'top',
+            cssClass: 'toast-app',
+          });
+          return null;
         }}
       />
 
