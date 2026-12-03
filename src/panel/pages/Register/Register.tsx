@@ -36,6 +36,7 @@ import { PanelHeader } from '../../components/PanelHeader';
 import { PromptModal } from '../../components/PromptModal';
 import { CustomerPicker } from '../Customers/CustomerPicker';
 import { ProductModal } from '../Inventory/ProductModal';
+import { canSee } from '../../../lib/permissions';
 import { CheckoutModal } from './CheckoutModal';
 import './Register.css';
 import { useAviso } from '../../../components/Aviso';
@@ -114,8 +115,10 @@ function AccountTabs({ canAdd, onRename }: { canAdd: boolean; onRename: () => vo
 export default function Register() {
   const {
     ticket, ticketTotal, ticketCount, ticketAdd, ticketQty, ticketSetQty, ticketRemove, ticketClear, products,
-    account, customers, updateAccount, linkCustomer, availableFor, ticketShortages, store,
+    account, customers, updateAccount, linkCustomer, availableFor, ticketShortages, store, user,
   } = useApp();
+  // Dar de alta un código desconocido es de Dueño e Inventario (el cajero no ve Inventario)
+  const canCreate = canSee(user?.role, 'inventario');
   const [picking, setPicking] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const customer = customers.find((c) => c.id === account.customerId);
@@ -254,7 +257,7 @@ export default function Register() {
                   products={products}
                   availableFor={availableFor}
                   onPick={addProduct}
-                  onMissing={setNewCode}
+                  onMissing={canCreate ? setNewCode : undefined}
                   placeholder="Escanea o escribe el código"
                   autoFocus
                   allowQty

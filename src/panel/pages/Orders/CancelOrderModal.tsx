@@ -1,4 +1,4 @@
-import { IonButton, IonIcon } from '@ionic/react';
+import { IonButton, IonIcon, IonSpinner } from '@ionic/react';
 import {
   alertCircleOutline,
   arrowBack,
@@ -8,10 +8,12 @@ import {
   informationCircleOutline,
   notificationsOutline,
   sendOutline,
+  shieldCheckmarkOutline,
   trashOutline,
 } from 'ionicons/icons';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import type { PickupOrder } from '../../../data/pickup';
+import type { OwnerAuth } from '../../../context/AppContext';
+import { isPaidOnline, type PickupOrder } from '../../../data/pickup';
 import { PanelModal, PanelModalCancel } from '../../../components/PanelModal';
 import './CancelOrderModal.css';
 
@@ -24,7 +26,10 @@ interface Props {
   onClose: () => void;
   // Se agotó algo: el pedido NO se cancela, el cliente cambia ese producto por otro, lo quita o cancela
   onShortage: (missing: string[]) => void;
-  onCancel: (note: string) => void;
+  // Devuelve el error para mostrarlo aquí (por ejemplo, la contraseña del dueño no coincide) o null si se canceló
+  onCancel: (note: string, owner?: OwnerAuth) => Promise<string | null>;
+  // Quien cancela no es Dueño: un pedido ya pagado en línea necesita que el dueño lo autorice
+  needsOwnerForPaid: boolean;
 }
 
 const OPTIONS: { id: Choice; icon: string; title: string; text: string }[] = [
@@ -36,7 +41,7 @@ const QUICK = ['Cerramos temprano', 'Sin inventario', 'Se pidió por error'];
 const MAX_NOTE = 200;
 
 // Problema con un pedido que aún no se entrega: avisar que se agotó un producto o cancelarlo por otro motivo
-export function CancelOrderModal({ order, shortages, onClose, onShortage, onCancel }: Props) {
+export function CancelOrderModal({ order, shortages, onClose, onShortage, onCancel, needsOwnerForPaid }: Props) {
   const [choice, setChoice] = useState<Choice>('agotado');
   const [missing, setMissing] = useState<string[]>([]);
   const [note, setNote] = useState('');
@@ -44,6 +49,10 @@ export function CancelOrderModal({ order, shortages, onClose, onShortage, onCanc
   const noteId = useId();
   const noteRef = useRef<HTMLTextAreaElement>(null);
   const optionRefs = useRef<Record<Choice, HTMLButtonElement | null>>({ agotado: null, cancelar: null });
+  const [ownerEmail, setOwnerEmail] = useState('');
+  const [ownerPassword, setOwnerPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (!order) return;
@@ -51,23 +60,44 @@ export function CancelOrderModal({ order, shortages, onClose, onShortage, onCanc
     setMissing(order.issue?.missing ?? shortages);
     setNote('');
     setTried(false);
+    setOwnerEmail('');
+    setOwnerPassword('');
+    setError('');
+    setBusy(false);
   }, [order?.id]);
+
+  // Pagado en línea: cancelarlo obliga a reembolsar el dinero (a mano en Stripe)
+  const paid = !!order && isPaidOnline(order);
+  const askOwner = paid && needsOwnerForPaid && choice === 'cancelar';
 
   const toggle = (id: string) => setMissing((m) => (m.includes(id) ? m.filter((x) => x !== id) : [...m, id]));
   const missingError = tried && choice === 'agotado' && missing.length === 0;
   const noteError = tried && choice === 'cancelar' && !note.trim();
+  const ownerEmailError = tried && askOwner && !ownerEmail.trim();
+  const ownerPasswordError = tried && askOwner && !ownerPassword;
   const startMissing = order?.issue?.missing ?? shortages;
   const dirty =
     !!order &&
     (choice !== (order.issue ? 'cancelar' : 'agotado') ||
       note.trim() !== '' ||
+      ownerEmail.trim() !== '' ||
       [...missing].sort().join() !== [...startMissing].sort().join());
 
-  const confirm = () => {
+  const confirm = async () => {
     setTried(true);
+    setError('');
     if (choice === 'agotado') {
       if (missing.length) onShortage(missing);
-    } else if (note.trim()) onCancel(note);
+      return;
+    }
+    if (!note.trim() || (askOwner && (!ownerEmail.trim() || !ownerPassword))) return;
+    setBusy(true);
+    const problem = await onCancel(note, askOwner ? { email: ownerEmail.trim().toLowerCase(), password: ownerPassword } : undefined);
+    setBusy(false);
+    if (problem) {
+      setError(problem);
+      setOwnerPassword('');
+    }
   };
 
   // Opciones como radio: las flechas cambian la opción y mueven el foco
@@ -180,8 +210,48 @@ export function CancelOrderModal({ order, shortages, onClose, onShortage, onCanc
                 </div>
                 <p className="oc-notice is-warn">
                   <IonIcon icon={informationCircleOutline} aria-hidden="true" />
-                  <span>Le avisaremos al cliente en su app con este motivo. Las piezas apartadas vuelven al inventario.</span>
+                  <span>
+                    {paid
+                      ? <>Este pedido <strong>ya está pagado</strong>: al cancelarlo hay que reembolsar el dinero desde Stripe.</>
+                      : 'Le avisaremos al cliente en su app con este motivo. Las piezas apartadas vuelven al inventario.'}
+                  </span>
                 </p>
+
+                {askOwner && (
+                  <fieldset className="oc-owner">
+                    <legend>
+                      <IonIcon icon={shieldCheckmarkOutline} aria-hidden="true" /> Autorización del dueño
+                    </legend>
+                    <p>El dueño escribe aquí su correo y contraseña para autorizar la cancelación.</p>
+                    <label htmlFor={`${noteId}-oe`}>Correo del dueño</label>
+                    <input
+                      id={`${noteId}-oe`}
+                      type="email"
+                      autoComplete="off"
+                      className={ownerEmailError ? 'is-error' : ''}
+                      value={ownerEmail}
+                      onChange={(e) => setOwnerEmail(e.target.value)}
+                      aria-invalid={ownerEmailError || undefined}
+                    />
+                    <label htmlFor={`${noteId}-op`}>Contraseña del dueño</label>
+                    <input
+                      id={`${noteId}-op`}
+                      type="password"
+                      autoComplete="off"
+                      className={ownerPasswordError ? 'is-error' : ''}
+                      value={ownerPassword}
+                      onChange={(e) => setOwnerPassword(e.target.value)}
+                      aria-invalid={ownerPasswordError || undefined}
+                    />
+                    {(ownerEmailError || ownerPasswordError) && (
+                      <p className="oc-error" role="alert"><IonIcon icon={alertCircleOutline} aria-hidden="true" />Escribe el correo y la contraseña del dueño.</p>
+                    )}
+                  </fieldset>
+                )}
+
+                {error && (
+                  <p className="oc-error" role="alert"><IonIcon icon={alertCircleOutline} aria-hidden="true" />{error}</p>
+                )}
               </>
             )}
           </div>
@@ -191,14 +261,14 @@ export function CancelOrderModal({ order, shortages, onClose, onShortage, onCanc
               Volver
             </PanelModalCancel>
             {choice === 'agotado' ? (
-              <IonButton className="oc-go is-notify" disabled={!missing.length} onClick={confirm}>
+              <IonButton className="oc-go is-notify" disabled={!missing.length} onClick={() => void confirm()}>
                 <IonIcon slot="start" icon={sendOutline} />
                 {order.issue ? 'Actualizar aviso' : 'Avisar al cliente'}
               </IonButton>
             ) : (
-              <IonButton className="oc-go is-cancel" onClick={confirm}>
-                <IonIcon slot="start" icon={trashOutline} />
-                Cancelar pedido
+              <IonButton className="oc-go is-cancel" onClick={() => void confirm()} disabled={busy}>
+                {busy ? <IonSpinner name="crescent" /> : <IonIcon slot="start" icon={askOwner ? shieldCheckmarkOutline : trashOutline} />}
+                {askOwner ? 'Autorizar y cancelar' : 'Cancelar pedido'}
               </IonButton>
             )}
           </div>

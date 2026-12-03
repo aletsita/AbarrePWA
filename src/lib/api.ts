@@ -14,7 +14,8 @@ export class ApiError extends Error {
     readonly status: number,
     readonly code: string,
     message: string,
-    readonly body: { faltantes?: Shortfall[]; intentos?: number; hasta?: string; fields?: Record<string, string> } = {},
+    // email/name: 409 sin-contrasena de /auth/entrar (personal sin contraseña)
+    readonly body: { faltantes?: Shortfall[]; intentos?: number; hasta?: string; fields?: Record<string, string>; email?: string; name?: string } = {},
   ) {
     super(message);
   }

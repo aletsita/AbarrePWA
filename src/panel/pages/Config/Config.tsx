@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { AreaField, FormSection, SwitchField, TextField } from '../../../components/Form';
 import { IsotipoMark } from '../../../components/IsotipoMark';
 import { useApp } from '../../../context/AppContext';
+import { canManageUsers } from '../../../lib/permissions';
 import { initials, money, ROLES, type Role, type Store, type TicketConfig, type User } from '../../../data/models';
 import { PanelHeader } from '../../components/PanelHeader';
 import { UserModal } from './UserModal';
@@ -133,7 +134,9 @@ export default function Config() {
   useEffect(() => setForm(store), [store]);
   useEffect(() => setTicket(ticketConfig), [ticketConfig]);
 
-  const isOwner = user?.role === 'Dueño';
+  const isOwner = canManageUsers(user?.role);
+  // Usuarios y roles: solo el dueño (la API tampoco deja verlos ni cambiarlos)
+  const tabs = TABS.filter((t) => t.id !== 'usuarios' || isOwner);
   const storeDirty = STORE_FIELDS.some((f) => form[f.key] !== store[f.key]) || form.acceptsOrders !== store.acceptsOrders;
   const ticketDirty = (Object.keys(ticket) as (keyof TicketConfig)[]).some((k) => ticket[k] !== ticketConfig[k]);
 
@@ -175,7 +178,7 @@ export default function Config() {
               </div>
             </div>
             <div className="cfg-tabs" role="tablist">
-              {TABS.map((t) => (
+              {tabs.map((t) => (
                 <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className={`cfg-tab ${tab === t.id ? 'is-active' : ''}`} onClick={() => setTab(t.id)}>
                   {t.label}
                 </button>
@@ -224,7 +227,7 @@ export default function Config() {
             </>
           )}
 
-          {tab === 'usuarios' && (
+          {tab === 'usuarios' && isOwner && (
             <div className="cfg-users">
               <section className="cfg-box cfg-list" aria-labelledby="cfg-users-title">
                 <div className="cfg-list-head">
