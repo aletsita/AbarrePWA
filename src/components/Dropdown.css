@@ -1,0 +1,40 @@
+/* ---------- Botón (cerrado) ---------- */
+.dd-btn { --dd-height: 56px; display: flex; align-items: center; gap: 10px; box-sizing: border-box; width: 100%; height: var(--dd-height); min-width: 0; padding: 0 18px; border: 1.5px solid #d9dee8; border-radius: 999px; background: #fff; color: #0f1b3d; font: inherit; font-family: var(--ab-font-sans); text-align: left; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
+.dd-btn:hover:not(:disabled) { border-color: #b8c3d6; }
+.dd-btn.is-open, .dd-btn:focus-visible { border: 2px solid #123f8c; padding: 0 17.5px; box-shadow: 0 0 0 5px rgba(18, 63, 140, 0.12); outline: none; }
+.dd-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.dd-icon { flex: none; font-size: 20px; color: #123f8c; }
+.dd-value { flex: 1 1 auto; min-width: 0; overflow: hidden; font-size: 16px; line-height: 22px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.dd-chevron { flex: none; font-size: 22px; color: #123f8c; transition: transform 0.15s; }
+.dd-btn.is-open .dd-chevron { transform: rotate(180deg); }
+
+/* ---------- Lista (en un portal, por encima de todo) ---------- */
+.dd-pop { position: fixed; z-index: 30000; display: flex; flex-direction: column; box-sizing: border-box; padding: 8px; border-radius: 22px; background: #fff; box-shadow: 0 24px 60px rgba(14, 37, 71, 0.22), 0 0 0 1px #f0f2f6; font-family: var(--ab-font-sans); animation: dd-in 0.12s ease-out; }
+.dd-pop.is-up { animation-name: dd-in-up; }
+@keyframes dd-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@keyframes dd-in-up { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+.dd-head { flex: none; padding: 10px 14px 6px; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #6b7280; }
+
+.dd-search { flex: none; display: flex; align-items: center; gap: 8px; height: 44px; margin: 2px 0 6px; padding: 0 14px; border-radius: 14px; background: #f4f6fa; color: #6b7280; }
+.dd-search ion-icon { flex: none; font-size: 18px; }
+.dd-search input { flex: 1 1 auto; min-width: 0; height: 100%; border: 0; background: transparent; color: #0f1b3d; font: inherit; font-size: 15px; outline: none; }
+.dd-search:focus-within { box-shadow: inset 0 0 0 2px #123f8c; }
+
+.dd-list { flex: 1 1 auto; min-height: 0; margin: 0; padding: 0; overflow-y: auto; list-style: none; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #d9dee8 transparent; }
+.dd-list::-webkit-scrollbar { width: 6px; }
+.dd-list::-webkit-scrollbar-thumb { border-radius: 999px; background: #d9dee8; }
+.dd-list::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- Opciones ---------- */
+.dd-opt { display: flex; align-items: center; gap: 10px; box-sizing: border-box; height: 44px; padding: 0 14px; border-radius: 12px; color: #0f1b3d; font-size: 16px; font-weight: 500; cursor: pointer; user-select: none; }
+.dd-opt-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-opt.is-active { background: #f4f6fa; }
+.dd-opt.is-selected { background: #e6eefb; color: #123f8c; font-weight: 700; }
+.dd-check { flex: none; font-size: 20px; color: #123f8c; }
+.dd-opt.is-empty { color: #8a93a2; cursor: default; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dd-btn, .dd-chevron { transition: none; }
+  .dd-pop { animation: none; }
+}

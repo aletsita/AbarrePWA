@@ -193,12 +193,14 @@ export const CATEGORIES = [
   'Abarrotes', 'Bebidas', 'Botanas', 'Lácteos', 'Panadería', 'Tortillería', 'Limpieza', 'Galletas', 'Enlatados', 'Otros',
 ];
 
-// Las de siempre más las propias que ya usan los productos (una categoría nueva es solo el nombre en el producto)
-export function categoryList(products: { category: string }[], extra: string[] = []) {
+// Las de la tienda (las que manda el servidor, en su orden; sin ellas, las de siempre) más las propias que
+// ya usan los productos y aún no están en el servidor. «Otros» siempre al final.
+export function categoryList(products: { category: string }[], extra: string[] = [], base: string[] = []) {
+  const start = base.length ? base : CATEGORIES;
   const own = [...products.map((p) => p.category), ...extra].map((c) => c.trim()).filter(Boolean);
-  const known = new Set(CATEGORIES.map((c) => c.toLocaleLowerCase('es')));
+  const known = new Set([...start, 'Otros'].map((c) => c.toLocaleLowerCase('es')));
   const added = [...new Map(own.filter((c) => !known.has(c.toLocaleLowerCase('es'))).map((c) => [c.toLocaleLowerCase('es'), c])).values()];
-  return [...CATEGORIES.filter((c) => c !== 'Otros'), ...added.sort((a, b) => a.localeCompare(b, 'es')), 'Otros'];
+  return [...start.filter((c) => c.toLocaleLowerCase('es') !== 'otros'), ...added.sort((a, b) => a.localeCompare(b, 'es')), 'Otros'];
 }
 
 const CATEGORY_COLOR: Record<string, string> = {

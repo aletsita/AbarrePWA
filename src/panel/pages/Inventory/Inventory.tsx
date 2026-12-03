@@ -4,20 +4,21 @@ import {
   alertCircleOutline,
   barcodeOutline,
   checkmarkCircle,
-  chevronDown,
   createOutline,
   cubeOutline,
+  pricetagOutline,
   trendingDownOutline,
   walletOutline,
 } from 'ionicons/icons';
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { BrandMark } from '../../../components/Brand';
+import { Dropdown } from '../../../components/Dropdown';
 import { IsotipoMark } from '../../../components/IsotipoMark';
 import { PAGE_SIZE, Pager, usePaged } from '../../../components/Pager';
 import { StatCard } from '../../../components/StatCard';
 import { SyncBadge } from '../../../components/SyncBadge';
 import { useApp, type ProductView } from '../../../context/AppContext';
-import { CATEGORIES, categoryColor, money, normalize, stockLevel } from '../../../data/models';
+import { categoryColor, money, normalize, stockLevel } from '../../../data/models';
 import { qtyText } from '../../../domain/weight';
 import { PanelHeader } from '../../components/PanelHeader';
 import { ProductModal } from './ProductModal';
@@ -50,7 +51,7 @@ function Thumb({ product }: { product: ProductView }) {
 }
 
 export default function Inventory() {
-  const { products, user, ready } = useApp();
+  const { products, categories, user, ready } = useApp();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('todos');
   const [category, setCategory] = useState('');
@@ -154,14 +155,16 @@ export default function Inventory() {
                 </button>
               ))}
             </div>
-            <label className="inv-select">
-              <span className="sr-only">Categoría</span>
-              <select value={category} onChange={(e) => setCategory(e.target.value)}>
-                <option value="">Todas las categorías</option>
-                {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
-              </select>
-              <IonIcon icon={chevronDown} aria-hidden="true" />
-            </label>
+            <div className="inv-select">
+              <Dropdown
+                label="Categoría"
+                icon={pricetagOutline}
+                emptyText="Sin categorías"
+                options={[{ value: '', label: 'Todas las categorías' }, ...categories.map((c) => ({ value: c, label: c }))]}
+                value={category}
+                onChange={setCategory}
+              />
+            </div>
           </div>
 
           <section className="inv-card" ref={card}>
