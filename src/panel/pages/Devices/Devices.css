@@ -68,40 +68,42 @@
 .dev-phone.is-add:hover .dev-disc { background: rgba(255, 255, 255, 0.16); }
 
 /* ---------- Abajo: tarjetas de los celulares, «Agregar» y la guía a lo ancho ---------- */
-.dev-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; min-width: 0; }
-.dev-card { box-sizing: border-box; border-radius: 28px; background: #fff; box-shadow: 0 10px 28px rgba(14, 37, 71, 0.08); }
+.dev-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 14px; min-width: 0; }
+.dev-card { box-sizing: border-box; border-radius: 22px; background: #fff; box-shadow: 0 8px 22px rgba(14, 37, 71, 0.07); }
 
-/* a) Un resumen por celular; el que se tocó arriba va resaltado */
-.dev-sum { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 336px; padding: 20px 22px; cursor: pointer; transition: box-shadow 0.15s; }
-.dev-sum.is-selected { box-shadow: inset 0 0 0 2px #123f8c, 0 12px 28px rgba(18, 63, 140, 0.16); }
-.dev-sum-top { display: flex; align-items: center; justify-content: space-between; }
-.dev-sum-icon { position: relative; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; font-size: 28px; }
+/* a) Un resumen por celular, compacto: ícono, nombre y estado arriba; datos en una fila abajo */
+.dev-sum { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 14px 16px; cursor: pointer; transition: box-shadow 0.15s; }
+.dev-sum.is-selected { box-shadow: inset 0 0 0 2px #123f8c, 0 10px 24px rgba(18, 63, 140, 0.16); }
+.dev-sum-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.dev-sum-icon { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; font-size: 22px; }
 .dev-sum-icon.is-on { background: #e8eef8; color: #123f8c; }
 .dev-sum-icon.is-off { background: #f4f6fa; color: #8a93a2; }
-.dev-sum-dot { position: absolute; right: -4px; bottom: -4px; box-sizing: border-box; width: 18px; height: 18px; border: 3px solid #fff; border-radius: 999px; }
+.dev-sum-dot { position: absolute; right: -3px; bottom: -3px; box-sizing: border-box; width: 14px; height: 14px; border: 2.5px solid #fff; border-radius: 999px; }
 .dev-sum-icon.is-on .dev-sum-dot { background: #15803d; }
 .dev-sum-icon.is-off .dev-sum-dot { background: #b8c0cc; }
-.dev-remove { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 1.5px solid #e5e8ef; border-radius: 999px; background: #fff; color: #c62828; font-size: 20px; cursor: pointer; }
+.dev-remove { display: grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0; border: 1.5px solid #e5e8ef; border-radius: 999px; background: #fff; color: #c62828; font-size: 17px; cursor: pointer; }
 .dev-remove:hover { border-color: #c62828; background: #fde8e8; }
-.dev-sum-name { display: flex; flex-direction: column; min-width: 0; }
-.dev-sum-name h2 { margin: 0; overflow: hidden; font-family: var(--ab-font-display); font-size: 20px; line-height: 26px; font-weight: 700; color: #0e2547; text-overflow: ellipsis; white-space: nowrap; }
-.dev-sum-name small { overflow: hidden; font-size: 13px; line-height: 18px; color: #5f6672; text-overflow: ellipsis; white-space: nowrap; }
-.dev-pill { align-self: flex-start; display: inline-flex; align-items: center; height: 30px; padding: 0 14px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.dev-sum-name { flex: 1 1 auto; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.dev-sum-name h2 { margin: 0; overflow: hidden; font-family: var(--ab-font-display); font-size: 16px; line-height: 22px; font-weight: 700; color: #0e2547; text-overflow: ellipsis; white-space: nowrap; }
+.dev-sum-sub { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.dev-sum-sub small { min-width: 0; overflow: hidden; font-size: 12px; line-height: 16px; color: #5f6672; text-overflow: ellipsis; white-space: nowrap; }
+.dev-pill { flex: none; display: inline-flex; align-items: center; height: 22px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
 .dev-pill.is-on { background: #e3f3e8; color: #166534; }
 .dev-pill.is-off { background: #f4f6fa; color: #5f6672; }
-/* La línea punteada va encima de los datos y los empuja al fondo de la tarjeta */
-.dev-facts { display: flex; flex-direction: column; gap: 8px; margin: auto 0 0; padding: 12px 0 0; border-top: 2px dashed #d9dee8; list-style: none; }
-.dev-facts li { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.dev-fact-icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: #f4f6fa; color: #5f6672; font-size: 18px; }
-.dev-fact-label { flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 18px; font-weight: 500; color: #5f6672; white-space: nowrap; }
-.dev-facts strong { min-width: 0; overflow: hidden; font-family: var(--ab-font-display); font-size: 15px; line-height: 20px; font-weight: 700; color: #0e2547; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+/* Usuario, caja y conexión en tres columnas sobre un fondo suave */
+.dev-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 8px; border-radius: 14px; background: #f6f8fb; list-style: none; }
+.dev-facts li { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 2px 6px; }
+.dev-facts li + li { border-left: 1px solid #e3e7ee; }
+.dev-fact-label { display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; font-size: 11px; line-height: 16px; font-weight: 500; color: #5f6672; white-space: nowrap; }
+.dev-fact-label ion-icon { flex: none; font-size: 13px; }
+.dev-facts strong { min-width: 0; overflow: hidden; font-family: var(--ab-font-display); font-size: 13px; line-height: 18px; font-weight: 700; color: #0e2547; text-overflow: ellipsis; white-space: nowrap; }
 
-/* b) Agregar otro celular */
-.dev-add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 336px; box-sizing: border-box; padding: 24px; border: 2px dashed #c3cad6; border-radius: 28px; background: transparent; color: #0e2547; font: inherit; text-align: center; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+/* b) Agregar otro celular: misma altura que una tarjeta, en horizontal */
+.dev-add { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'icon title' 'icon text'; align-content: center; column-gap: 12px; row-gap: 2px; box-sizing: border-box; padding: 14px 16px; border: 2px dashed #c3cad6; border-radius: 22px; background: transparent; color: #0e2547; font: inherit; text-align: left; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
 .dev-add:hover { border-color: #123f8c; background: rgba(232, 238, 248, 0.5); }
-.dev-add-icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; background: #e8eef8; color: #123f8c; font-size: 30px; }
-.dev-add strong { margin-top: 4px; font-family: var(--ab-font-display); font-size: 17px; line-height: 24px; font-weight: 700; }
-.dev-add small { max-width: 220px; font-size: 14px; line-height: 20px; color: #5f6672; }
+.dev-add-icon { grid-area: icon; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: #e8eef8; color: #123f8c; font-size: 24px; }
+.dev-add strong { grid-area: title; align-self: end; font-family: var(--ab-font-display); font-size: 15px; line-height: 20px; font-weight: 700; }
+.dev-add small { grid-area: text; align-self: start; font-size: 12px; line-height: 16px; color: #5f6672; }
 
 /* c) Guía «Vincular un celular» */
 .dev-guide { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 20px 24px; }
@@ -153,8 +155,6 @@
   .dev-disc { width: 88px; height: 88px; }
   .dev-disc-in { width: 64px; height: 64px; font-size: 34px; }
   .dev-status { width: 22px; height: 22px; }
-  .dev-sum, .dev-add { min-height: 0; }
-  .dev-sum-name h2 { white-space: normal; }
   .dev-guide .dev-qr { display: none; }
   .dev-footer { display: block; }
 }
