@@ -6,6 +6,7 @@ import {
   checkmarkCircle,
   createOutline,
   cubeOutline,
+  documentTextOutline,
   pricetagOutline,
   trendingDownOutline,
   walletOutline,
@@ -21,6 +22,7 @@ import { useApp, type ProductView } from '../../../context/AppContext';
 import { categoryColor, money, normalize, stockLevel } from '../../../data/models';
 import { qtyText } from '../../../domain/weight';
 import { PanelHeader } from '../../components/PanelHeader';
+import { DescriptionFill } from './DescriptionFill';
 import { ProductModal } from './ProductModal';
 import './Inventory.css';
 
@@ -57,6 +59,7 @@ export default function Inventory() {
   const [category, setCategory] = useState('');
   const [editing, setEditing] = useState<ProductView>();
   const [adding, setAdding] = useState(false);
+  const [filling, setFilling] = useState(false);
 
   const match = (p: ProductView, f: Filter) =>
     f === 'todos' || (f === 'pendientes' ? !!p.sync : stockLevel(p) === f);
@@ -109,7 +112,15 @@ export default function Inventory() {
               <h1>Inventario</h1>
               <p>{products.length} productos · {pieces} piezas en total</p>
             </div>
-            <div className="ppage-actions">{addButton()}</div>
+            <div className="ppage-actions">
+              {user?.role !== 'Cajero' && products.length > 0 && (
+                <IonButton className="inv-add inv-fill" fill="outline" onClick={() => setFilling(true)}>
+                  <IonIcon slot="start" icon={documentTextOutline} />
+                  Completar descripciones
+                </IonButton>
+              )}
+              {addButton()}
+            </div>
           </div>
 
           <div className="inv-kpis">
@@ -261,6 +272,7 @@ export default function Inventory() {
         </div>
       </IonContent>
 
+      <DescriptionFill isOpen={filling} onClose={() => setFilling(false)} />
       <ProductModal
         isOpen={adding || !!editing}
         product={editing}

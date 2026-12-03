@@ -14,6 +14,7 @@
   --padding-end: 22px;
   --box-shadow: 0 10px 24px rgba(18, 63, 140, 0.35);
 }
+.inv-page ion-button.inv-fill { --background: var(--ab-blanco); --background-hover: #f4f6fa; --background-hover-opacity: 1; --color: #123f8c; --border-color: #d9dee8; --border-width: 1.5px; --box-shadow: none; }
 .inv-page ion-button.ion-focused { outline: 2px solid var(--ab-azul-500); outline-offset: 2px; border-radius: 15px; }
 
 /* Resumen */
