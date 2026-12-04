@@ -12,16 +12,19 @@ import {
   arrowForward,
   cashOutline,
   checkmark,
+  chevronDown,
   closeCircleOutline,
   personAddOutline,
   personOutline,
   phonePortraitOutline,
+  receiptOutline,
   remove,
   scaleOutline,
   scanOutline,
   trashOutline,
 } from 'ionicons/icons';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useAppAlert } from '../../../components/AppAlert';
 import { BarcodeSearch, type BarcodeSearchHandle } from '../../../components/BarcodeSearch';
 import { BrandMark } from '../../../components/Brand';
@@ -85,13 +88,21 @@ function QuickPicks({ onPick }: { onPick: (p: ProductView) => void }) {
   );
 }
 
+// Cuentas que se ven como pestañas; las demás quedan en «+N más», que abre la lista hacia abajo
+const VISIBLE_ACCOUNTS = 3;
+
 // Varias cuentas abiertas a la vez: se atiende a otro cliente sin perder lo que ya se escaneó.
 // Tocar la cuenta activa cambia su nombre.
 function AccountTabs({ canAdd, onRename }: { canAdd: boolean; onRename: () => void }) {
   const { accounts, newAccount, switchAccount } = useApp();
+  // Las primeras en su orden; si la activa quedaría escondida, toma el último lugar visible
+  const first = accounts.slice(0, VISIBLE_ACCOUNTS);
+  const active = accounts.find((a) => a.active);
+  const shown = active && !first.includes(active) ? [...first.slice(0, VISIBLE_ACCOUNTS - 1), active] : first;
+  const hidden = accounts.filter((a) => !shown.includes(a));
   return (
     <nav className="acc-tabs" aria-label="Cuentas abiertas">
-      {accounts.map((a) => (
+      {shown.map((a) => (
         <button
           key={a.id}
           type="button"
@@ -105,10 +116,118 @@ function AccountTabs({ canAdd, onRename }: { canAdd: boolean; onRename: () => vo
           {a.count > 0 && <span className="acc-total money">{money(a.total)}</span>}
         </button>
       ))}
+      {hidden.length > 0 && <MoreAccounts accounts={hidden} onPick={switchAccount} />}
       <button type="button" className="acc-new" disabled={!canAdd} onClick={newAccount} aria-label="Nueva cuenta" title="Deja esta cuenta en espera y abre otra">
         <IonIcon icon={add} aria-hidden="true" />
       </button>
     </nav>
+  );
+}
+
+// «+N más»: las cuentas en espera en una lista que baja del botón (en un portal, para que la barra no la corte)
+function MoreAccounts({ accounts, onPick }: { accounts: { id: string; name: string; count: number; total: number }[]; onPick: (id: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState<{ top: number; left: number }>();
+  const btn = useRef<HTMLButtonElement>(null);
+  const pop = useRef<HTMLDivElement>(null);
+  const listId = useId();
+
+  const close = (focus = true) => {
+    setOpen(false);
+    if (focus) btn.current?.focus();
+  };
+
+  useLayoutEffect(() => {
+    if (!open || !btn.current) return;
+    const r = btn.current.getBoundingClientRect();
+    const width = Math.min(300, window.innerWidth - 16);
+    setPos({ top: r.bottom + 8, left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)) });
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    pop.current?.querySelector<HTMLButtonElement>('button')?.focus();
+    const outside = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (!pop.current?.contains(t) && !btn.current?.contains(t)) close(false);
+    };
+    const away = () => close(false);
+    document.addEventListener('pointerdown', outside);
+    window.addEventListener('resize', away);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      window.removeEventListener('resize', away);
+    };
+  }, [open]);
+
+  // Flechas para moverse entre las cuentas, Esc para cerrar
+  const onKey = (e: React.KeyboardEvent) => {
+    const items = [...(pop.current?.querySelectorAll<HTMLButtonElement>('button') ?? [])];
+    const i = items.indexOf(document.activeElement as HTMLButtonElement);
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      close();
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const n = items.length;
+      items[(i + (e.key === 'ArrowDown' ? 1 : -1) + n) % n]?.focus();
+    } else if (e.key === 'Tab') {
+      close(false);
+    }
+  };
+
+  const waiting = accounts.reduce((n, a) => n + a.total, 0);
+
+  return (
+    <>
+      <button
+        ref={btn}
+        type="button"
+        className={`acc-more ${open ? 'is-open' : ''}`}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        aria-label={`${accounts.length} cuentas más en espera`}
+        onClick={() => setOpen((o) => !o)}
+      >
+        +{accounts.length} más
+        <IonIcon icon={chevronDown} aria-hidden="true" />
+      </button>
+      {open &&
+        pos &&
+        createPortal(
+          <div ref={pop} id={listId} className="acc-pop" role="menu" aria-label="Cuentas en espera" style={{ top: pos.top, left: pos.left }} onKeyDown={onKey}>
+            <div className="acc-pop-head">
+              <span>Cuentas en espera</span>
+              {waiting > 0 && <strong className="money">{money(waiting)}</strong>}
+            </div>
+            <ul>
+              {accounts.map((a) => (
+                <li key={a.id}>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      close(false);
+                      onPick(a.id);
+                    }}
+                  >
+                    <span className="acc-pop-icon" aria-hidden="true">
+                      <IonIcon icon={receiptOutline} />
+                    </span>
+                    <span className="acc-pop-text">
+                      <strong>{a.name}</strong>
+                      <small>{a.count ? `${a.count} ${a.count === 1 ? 'producto' : 'productos'}` : 'Vacía'}</small>
+                    </span>
+                    {a.count > 0 && <span className="acc-pop-total money">{money(a.total)}</span>}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>,
+          document.body,
+        )}
+    </>
   );
 }
 
