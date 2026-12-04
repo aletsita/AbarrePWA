@@ -86,8 +86,30 @@
 .acc-new { position: relative; flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1.5px dashed #c3cad6; border-radius: 999px; background: transparent; color: #5f6672; font-size: 18px; cursor: pointer; }
 .acc-new:hover:not(:disabled) { border-color: #123f8c; color: #123f8c; }
 .acc-new:disabled { opacity: 0.5; cursor: not-allowed; }
+/* «+N más»: abre las cuentas en espera hacia abajo */
+.acc-more { position: relative; flex: none; display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 10px 0 14px; border: 1.5px solid #d9dee8; border-radius: 999px; background: #fff; color: #123f8c; font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+.acc-more ion-icon { font-size: 16px; transition: transform 0.15s; }
+.acc-more:hover { border-color: #123f8c; background: #f4f6fa; }
+.acc-more.is-open { border-color: #123f8c; background: #e8eef8; }
+.acc-more.is-open ion-icon { transform: rotate(180deg); }
+.acc-more:focus-visible { outline: 2px solid #123f8c; outline-offset: 2px; }
 /* Miden 36 px; su área táctil llega a 44 */
-.acc-tab::after, .acc-new::after { content: ''; position: absolute; inset: -4px 0; }
+.acc-tab::after, .acc-new::after, .acc-more::after { content: ''; position: absolute; inset: -4px 0; }
+
+/* Lista de cuentas en espera (en un portal, encima de todo) */
+.acc-pop { position: fixed; z-index: 30000; box-sizing: border-box; width: min(300px, calc(100vw - 16px)); max-height: min(360px, calc(100vh - 120px)); padding: 8px; overflow-y: auto; border-radius: 20px; background: #fff; box-shadow: 0 24px 60px rgba(14, 37, 71, 0.22), 0 0 0 1px #f0f2f6; font-family: var(--ab-font-sans); animation: acc-pop-in 0.12s ease-out; }
+@keyframes acc-pop-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.acc-pop-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 8px 12px 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #6b7280; }
+.acc-pop-head strong { font-family: var(--ab-font-display); font-size: 13px; letter-spacing: 0; text-transform: none; color: #0e2547; }
+.acc-pop ul { margin: 0; padding: 0; list-style: none; }
+.acc-pop li button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 6px 10px; border: 0; border-radius: 12px; background: transparent; color: #0e2547; font: inherit; text-align: left; cursor: pointer; }
+.acc-pop li button:hover, .acc-pop li button:focus-visible { background: #f4f6fa; outline: none; }
+.acc-pop li button:focus-visible { box-shadow: inset 0 0 0 2px #123f8c; }
+.acc-pop-icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: #e8eef8; color: #123f8c; font-size: 18px; }
+.acc-pop-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.acc-pop-text strong { overflow: hidden; font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.acc-pop-text small { font-size: 12px; color: #6b7280; }
+.acc-pop-total { flex: none; font-family: var(--ab-font-display); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* Barra de escaneo: una línea, no una caja. Es el mismo buscador de siempre */
 .reg-reader { position: relative; display: flex; align-items: center; gap: 12px; height: 56px; margin-top: 16px; border-bottom: 2.5px solid #123f8c; }
@@ -368,6 +390,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .reg-line { animation: none !important; }
-  .acc-tab, .quick-disc, .qty-step button, .reg-del, .reg-pay { transition: none; }
+  .acc-tab, .acc-more, .acc-more ion-icon, .acc-pop, .quick-disc, .qty-step button, .reg-del, .reg-pay { transition: none; }
   .quick-item:hover .quick-disc { transform: none; }
 }
