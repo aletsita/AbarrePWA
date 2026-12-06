@@ -21,14 +21,19 @@ import './theme/global.css';
 import App from './App';
 import { initTheme } from './lib/theme';
 import { installModalStack } from './components/modalStack';
+import { OFFLINE_KEYS } from './context/AppContext';
+import { cargarDatos } from './lib/cacheStore';
 
 initTheme();
 installModalStack();
 
 registerSW({ immediate: true });
 
-createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-);
+// Primero se cargan de Cache Storage los datos guardados en este equipo; luego arranca la caja
+cargarDatos(OFFLINE_KEYS).finally(() => {
+  createRoot(document.getElementById('root')!).render(
+    <React.StrictMode>
+      <App />
+    </React.StrictMode>,
+  );
+});

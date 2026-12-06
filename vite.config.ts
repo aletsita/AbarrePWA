@@ -28,9 +28,9 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff,woff2,webmanifest}'],
         navigateFallback: 'index.html',
-        navigateFallbackDenylist: [/^\/__sync/, /^\/api\//, /^\/hubs\//, /^\/archivos\//],
+        navigateFallbackDenylist: [/^\/__sync/, /^\/__datos\//, /^\/api\//, /^\/hubs\//, /^\/archivos\//],
         // Fotos de los productos: se guardan al verlas, así el inventario, la caja y las ventas las muestran sin conexión.
-        // Los datos (productos, ventas, clientes) ya viven en este equipo (AppContext, localStorage).
+        // Los datos (productos, ventas, clientes, cola por subir) van en Cache Storage, caché «abarre-datos-v1» (lib/cacheStore).
         runtimeCaching: [
           {
             urlPattern: ({ url, request }) => request.destination === 'image' && url.pathname.startsWith('/archivos/'),

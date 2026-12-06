@@ -72,6 +72,7 @@ import {
 } from '../lib/api';
 import { availableStock, piecesByProduct, type Shortfall } from '../domain/stock';
 import { isRegisterRole } from '../lib/permissions';
+import { guardarDato, leerDato } from '../lib/cacheStore';
 
 // La caja trabaja contra AbarreAPI (ver AbarreAPI/README.md):
 // - Al entrar descarga todo con GET /sync/cambios y lo guarda en este equipo (sigue cobrando sin internet).
@@ -298,10 +299,12 @@ interface CajaSession {
 }
 
 const VERSION = 6;
-const DATA_KEY = 'abarre.caja.datos';
-const SESSION_KEY = 'abarre.caja.sesion';
-const QUEUE_KEY = 'abarre.caja.cola';
-const CAJA_KEY = 'abarre.caja.id';
+export const DATA_KEY = 'abarre.caja.datos';
+export const SESSION_KEY = 'abarre.caja.sesion';
+export const QUEUE_KEY = 'abarre.caja.cola';
+export const CAJA_KEY = 'abarre.caja.id';
+// Lo que main.tsx carga de Cache Storage antes de mostrar la caja
+export const OFFLINE_KEYS = [DATA_KEY, SESSION_KEY, QUEUE_KEY, CAJA_KEY];
 const HISTORY_DAYS = 30;
 const RETRY_MS = 30000;
 
@@ -338,9 +341,10 @@ function emptyData(tiendaId: string | null = null): Data {
   };
 }
 
+// Lo guardado para trabajar sin conexión vive en Cache Storage (lib/cacheStore), no en localStorage
 function read<T>(key: string, fallback: T): T {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = leerDato(key);
     return raw ? (JSON.parse(raw) as T) : fallback;
   } catch {
     return fallback;
@@ -348,12 +352,7 @@ function read<T>(key: string, fallback: T): T {
 }
 
 function write(key: string, value: unknown) {
-  try {
-    if (value === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // sin espacio o almacenamiento bloqueado
-  }
+  guardarDato(key, value === null ? null : JSON.stringify(value));
 }
 
 function loadData(): Data {
