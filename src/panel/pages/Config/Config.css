@@ -1,20 +1,250 @@
-.cfg-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-.cfg-card { padding: 22px 24px; }
-.cfg-actions { display: flex; align-items: center; justify-content: flex-end; gap: 14px; margin: 22px -24px -22px; padding: 14px 24px; border-top: 1px solid var(--t-border); border-radius: 0 0 var(--t-radius) var(--t-radius); background: var(--t-surface-2); font-size: 0.88rem; }
-.cfg-avatar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; background: var(--t-primary-bg); color: var(--ion-color-primary); font-weight: 800; font-size: 0.8rem; flex-shrink: 0; }
-.is-inactive .cfg-avatar { background: var(--t-surface-2); color: var(--t-muted); }
-.is-inactive strong { color: var(--t-muted); }
-.cfg-roles { padding: 4px 18px 18px; color: var(--t-ink); font-size: 0.88rem; }
-.cfg-roles p { margin: 6px 0; }
+/* ---------- Configuración ----------
+   Las tres pestañas comparten el banner azul con las pestañas, el estilo de tarjetas y (en Tienda y Ticket) la barra
+   de guardado fija abajo. Tarjetas compactas: se ajustan a su contenido y nunca se estiran a lo alto.
+   Menos de 1100 px: la vista previa y la tarjeta de roles bajan. Menos de 720 px: una columna. */
+.ppage.cfg-page { display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; max-width: none; padding: 24px 32px; }
+.cfg-page :is(button, select):focus-visible { outline: 2px solid #123f8c; outline-offset: 2px; }
+/* Sobre el azul, el anillo de foco va en blanco */
+.cfg-banner button:focus-visible { outline-color: #fff; }
 
-.cfg-ticket { display: grid; gap: 18px; align-items: start; }
-@media (min-width: 900px) { .cfg-ticket { grid-template-columns: minmax(0, 1fr) 320px; } }
-.cfg-preview { justify-self: center; }
-.cfg-preview header img { margin-bottom: 6px; }
-@media (max-width: 599px) {
-  .cfg-tabs { flex-wrap: nowrap; overflow-x: auto; margin-inline: -14px; padding: 0 14px 2px; scrollbar-width: none; }
+/* ---------- Banner ---------- */
+.cfg-banner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  flex: none;
+  padding: 22px 32px;
+  border-radius: 30px;
+  background: linear-gradient(135deg, #1a4fae 0%, #123f8c 45%, #0e2547 100%);
+  box-shadow: 0 18px 34px rgba(14, 37, 71, 0.22);
+  color: #fff;
+  overflow: hidden;
+}
+.cfg-banner > :not(.cfg-banner-mark) { position: relative; z-index: 1; }
+/* Marca de agua: la canasta abajo a la derecha, por detrás de todo */
+.cfg-banner-mark { position: absolute; z-index: 0; right: -36px; bottom: -64px; width: 200px; height: 200px; pointer-events: none; }
+.cfg-banner-top { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.cfg-banner-icon { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; background: #fff; box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22); color: #123f8c; font-size: 32px; }
+.cfg-banner-title { min-width: 0; }
+.cfg-banner-title h1 { margin: 0; font-family: var(--ab-font-display); font-size: 30px; line-height: 38px; font-weight: 700; letter-spacing: -0.01em; color: #fff; }
+.cfg-banner-title p { margin: 2px 0 0; overflow: hidden; font-size: 15px; line-height: 20px; color: #c9d8f5; text-overflow: ellipsis; white-space: nowrap; }
+
+.cfg-tabs { display: flex; gap: 10px; min-width: 0; }
+.cfg-tab { flex: none; display: inline-flex; align-items: center; height: 44px; box-sizing: border-box; padding: 0 22px; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 999px; background: rgba(255, 255, 255, 0.14); color: #dce6f8; font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background 0.15s; }
+.cfg-tab:hover { background: rgba(255, 255, 255, 0.22); }
+.cfg-tab.is-active { border-color: #fff; background: #fff; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18); color: #123f8c; }
+
+/* ---------- Disposición por pestaña ---------- */
+.cfg-store, .cfg-ticket, .cfg-users { display: flex; align-items: flex-start; gap: 16px; flex: 1 0 auto; min-width: 0; }
+.cfg-col { display: flex; flex-direction: column; gap: 16px; flex: 1 1 0; min-width: 0; }
+
+/* ---------- Tarjetas (FormSection y tarjetas propias) ---------- */
+.cfg-page .form-section.is-card,
+.cfg-page .form-section.is-card + .form-section.is-card,
+.cfg-box { display: flex; flex-direction: column; gap: 14px; box-sizing: border-box; margin: 0; padding: 20px 22px; border: 0; border-radius: 28px; background: #fff; box-shadow: 0 10px 28px rgba(14, 37, 71, 0.08); }
+.cfg-page .form-section header, .cfg-box-head { display: flex; align-items: center; gap: 12px; min-width: 0; margin: 0; }
+.cfg-page .form-section-icon, .cfg-box-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 14px; background: #e8eef8; color: #123f8c; font-size: 22px; }
+.cfg-page .form-section.is-card h3, .cfg-box h2 { margin: 0; font-family: var(--ab-font-display); font-size: 18px; line-height: 24px; font-weight: 700; text-transform: none; letter-spacing: 0; color: #0e2547; }
+.cfg-page .form-section.is-card header p, .cfg-box-head p { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: #5f6672; }
+.cfg-box-head > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+/* Un campo por renglón */
+.cfg-page .form-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+
+/* ---------- Campos ---------- */
+.cfg-page .fld-label { font-size: 13px; line-height: 18px; font-weight: 600; color: #0e2547; }
+.cfg-page .fld-box { gap: 12px; min-height: 48px; padding: 0 16px; border: 1px solid #e5e8ef; border-radius: 14px; background: #f4f6fa; }
+.cfg-page .fld-box:hover { border-color: #c3cad6; }
+.cfg-page .fld-box:focus-within { border-color: #123f8c; background: #fff; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #123f8c; }
+.cfg-page .fld-box :is(input, textarea) { font-size: 16px; font-weight: 500; color: #0e2547; }
+.cfg-page .fld-box input { height: 46px; }
+.cfg-page .fld-icon { font-size: 20px; color: #5f6672; }
+.cfg-page .fld-box:focus-within .fld-icon { color: #123f8c; }
+.cfg-page .fld-hint { font-size: 12px; line-height: 16px; color: #5f6672; }
+.cfg-page .fld.is-invalid .fld-box { border-color: #d32f2f; }
+.cfg-page .fld.is-invalid .fld-box:focus-within { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #d32f2f; }
+.cfg-page .fld-error { color: #b3261e; }
+/* Textarea: misma caja; Encabezado ~96 px y Mensaje al pie ~72 px */
+.cfg-page .fld-box.is-area { padding: 0; }
+.cfg-page .fld-box textarea { padding: 12px 16px; line-height: 22px; resize: vertical; }
+.cfg-area-head textarea { min-height: 96px; }
+.cfg-area-foot textarea { min-height: 72px; }
+/* Deshabilitado («Caja de este equipo»): texto gris, candado a la derecha y sin hover */
+.cfg-page .fld-box.is-disabled,
+.cfg-page .fld-box.is-disabled:hover { border-color: #e5e8ef; background: #f4f6fa; }
+.cfg-page .fld-box :disabled { font-weight: 400; color: #5f6672; -webkit-text-fill-color: #5f6672; opacity: 1; }
+.cfg-lock { display: block; font-size: 16px; color: #9aa3b2; }
+
+/* ---------- Filas con interruptor e interruptores ---------- */
+.cfg-page .fld-switch { gap: 16px; padding: 14px 16px; border: 0; border-radius: 18px; background: #f4f6fa; }
+.cfg-page .fld-switch strong { font-size: 15px; line-height: 20px; font-weight: 600; color: #0e2547; }
+.cfg-page .fld-switch small { font-size: 13px; line-height: 18px; color: #5f6672; }
+.cfg-page ion-toggle {
+  flex: none;
+  min-height: 44px;
+  --track-background: #c3cad6;
+  --track-background-checked: #123f8c;
+  --handle-background: #fff;
+  --handle-background-checked: #fff;
+  --handle-width: 24px;
+  --handle-height: 24px;
+  --handle-spacing: 3px;
+  --handle-box-shadow: 0 2px 4px rgba(14, 37, 71, 0.2);
+}
+.cfg-page ion-toggle::part(track) { width: 52px; height: 30px; }
+.cfg-page ion-toggle.ion-focused::part(track) { outline: 2px solid #123f8c; outline-offset: 2px; }
+.cfg-page ion-toggle.toggle-disabled { opacity: 0.55; }
+
+/* ---------- Vista previa «Así se imprime» ---------- */
+.cfg-side { display: flex; flex-direction: column; gap: 14px; flex: none; width: 300px; }
+.cfg-side.is-ticket { width: 320px; }
+.cfg-side-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 4px 4px 0; }
+.cfg-side-head h2 { margin: 0; font-family: var(--ab-font-display); font-size: 18px; line-height: 24px; font-weight: 700; color: #0e2547; }
+.cfg-side-head span { font-size: 12px; color: #5f6672; }
+/* Hoja de papel: esquinas superiores redondas y borde recortado (zigzag) de 14 px abajo */
+.cfg-paper, .ticket.cfg-preview { position: relative; margin-bottom: 14px; background: #fff; filter: drop-shadow(0 18px 34px rgba(14, 37, 71, 0.12)); }
+.cfg-paper::after, .ticket.cfg-preview::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 14px;
+  background:
+    linear-gradient(135deg, #fff 50%, transparent 50%) 0 0 / 14px 14px repeat-x,
+    linear-gradient(225deg, #fff 50%, transparent 50%) 0 0 / 14px 14px repeat-x;
+}
+.cfg-paper-logo { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 6px; border-radius: 14px; background: #123f8c; }
+
+/* Pestaña Tienda */
+.cfg-paper { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 24px 22px 16px; border-radius: 24px 24px 0 0; text-align: center; }
+.cfg-paper-name { max-width: 100%; overflow-wrap: anywhere; font-family: var(--ab-font-display); font-size: 17px; line-height: 24px; font-weight: 700; color: #0e2547; }
+.cfg-paper-line { max-width: 100%; overflow-wrap: anywhere; font-size: 13px; line-height: 18px; color: #5f6672; }
+.cfg-paper-rfc { margin-top: 2px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.08em; color: #5f6672; }
+.cfg-paper-items { display: flex; flex-direction: column; gap: 8px; align-self: stretch; margin: 12px 0 0; padding: 14px 0; border-top: 2px dashed #d9dee8; border-bottom: 2px dashed #d9dee8; list-style: none; }
+.cfg-paper-items li { display: flex; justify-content: space-between; gap: 12px; text-align: left; }
+.cfg-paper-items span { min-width: 0; font-size: 13px; line-height: 18px; color: #454b55; }
+.cfg-paper-items strong { flex: none; font-family: var(--ab-font-display); font-size: 13px; line-height: 18px; font-weight: 600; color: #0e2547; }
+.cfg-paper-total { display: flex; align-items: baseline; justify-content: space-between; align-self: stretch; padding: 12px 0 8px; }
+.cfg-paper-total span { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; color: #5f6672; }
+.cfg-paper-total strong { font-family: var(--ab-font-display); font-size: 26px; line-height: 32px; font-weight: 700; color: #0e2547; }
+.cfg-paper-foot { font-size: 12px; line-height: 16px; font-weight: 500; color: #5f6672; }
+
+/* Pestaña Ticket: el ticket de siempre como papel térmico */
+.ticket.cfg-preview { box-sizing: border-box; max-width: none; padding: 22px 20px 16px; border: 0; border-radius: 20px 20px 0 0; box-shadow: none; font-family: 'Courier New', ui-monospace, monospace; font-size: 13px; line-height: 18px; color: #0e2547; }
+.ticket.cfg-preview header { gap: 2px; padding-bottom: 12px; border-bottom: 1.5px dashed #9aa3b2; overflow-wrap: anywhere; }
+.ticket.cfg-preview header strong { font-size: 14px; }
+.ticket.cfg-preview ul { padding-bottom: 12px; border-bottom: 1.5px dashed #9aa3b2; }
+.ticket.cfg-preview .ticket-total { font-weight: 700; }
+.ticket.cfg-preview footer { margin-top: 12px; overflow-wrap: anywhere; }
+
+/* ---------- Usuarios y roles ---------- */
+.cfg-list { flex: 1 1 0; min-width: 0; gap: 0; padding: 22px 28px 12px; }
+.cfg-list-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 16px; padding-bottom: 14px; border-bottom: 2px dashed #d9dee8; }
+.cfg-add-user { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 22px; border: 0; border-radius: 18px; background: linear-gradient(180deg, #1a4fae 0%, #123f8c 100%); box-shadow: 0 14px 28px rgba(18, 63, 140, 0.32); color: #fff; font: inherit; font-size: 15px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: filter 0.15s; }
+.cfg-add-user:hover { filter: brightness(0.92); }
+.cfg-add-user ion-icon { font-size: 20px; }
+
+/* Filas: nombre y correo · rol (180 px) · acceso */
+.cfg-list-cols, .cfg-row { display: grid; grid-template-columns: minmax(0, 1fr) 180px 140px; align-items: center; gap: 18px; }
+.cfg-list-cols { padding: 14px 0 6px; font-size: 11px; line-height: 16px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #5f6672; }
+.cfg-list-cols span:last-child { text-align: right; }
+.cfg-rows { margin: 0; padding: 0; list-style: none; }
+.cfg-row { min-height: 88px; }
+.cfg-row + .cfg-row { border-top: 1px solid #f4f6fa; }
+.cfg-person { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.cfg-avatar { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: #e8eef8; color: #123f8c; font-family: var(--ab-font-display); font-size: 16px; font-weight: 700; }
+.cfg-person-text { display: flex; flex-direction: column; min-width: 0; }
+.cfg-person-text strong { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; font-size: 17px; line-height: 24px; font-weight: 600; color: #0e2547; text-overflow: ellipsis; white-space: nowrap; }
+.cfg-person-text small { overflow: hidden; font-size: 14px; line-height: 20px; color: #5f6672; text-overflow: ellipsis; white-space: nowrap; }
+.cfg-you { flex: none; display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; background: #e8eef8; color: #123f8c; font-size: 11px; font-weight: 700; }
+.cfg-row.is-inactive .cfg-avatar { background: #f4f6fa; color: #9aa3b2; }
+.cfg-row.is-inactive .cfg-person-text strong { color: #5f6672; }
+.cfg-role {
+  width: 180px;
+  height: 44px;
+  box-sizing: border-box;
+  padding: 0 40px 0 14px;
+  border: 1px solid #e5e8ef;
+  border-radius: 14px;
+  background: #f4f6fa url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235f6672' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 16px center;
+  color: #0e2547;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  appearance: none;
+  cursor: pointer;
+}
+.cfg-role:hover:not(:disabled) { border-color: #c3cad6; }
+.cfg-role:disabled { color: #9aa3b2; cursor: not-allowed; }
+.cfg-access { display: flex; align-items: center; justify-content: flex-end; gap: 12px; font-size: 13px; font-weight: 500; color: #5f6672; }
+
+/* Qué puede hacer cada rol */
+.cfg-roles { flex: none; width: 340px; gap: 18px; padding: 22px 24px; }
+.cfg-role-info { display: flex; align-items: flex-start; gap: 14px; }
+.cfg-role-icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; font-size: 22px; }
+.cfg-role-icon.is-blue { background: #e8eef8; color: #123f8c; }
+.cfg-role-icon.is-green { background: #e3f3e8; color: #15803d; }
+.cfg-role-icon.is-amber { background: #fff4d6; color: #7a4b00; }
+.cfg-role-info strong { display: block; font-family: var(--ab-font-display); font-size: 16px; line-height: 22px; font-weight: 700; color: #0e2547; }
+.cfg-role-info p { margin: 2px 0 0; font-size: 14px; line-height: 1.4; color: #5f6672; }
+
+/* ---------- Barra de guardado ---------- */
+.cfg-savebar { position: sticky; bottom: 16px; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px 12px 24px; border-radius: 24px; background: #fff; box-shadow: 0 10px 28px rgba(14, 37, 71, 0.08); }
+.cfg-status { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-size: 14px; line-height: 20px; font-weight: 500; color: #5f6672; }
+.cfg-status.is-saved ion-icon { flex: none; font-size: 18px; color: #15803d; }
+.cfg-status.is-dirty { font-weight: 600; color: #0e2547; }
+.cfg-status.is-dirty i { flex: none; width: 8px; height: 8px; border-radius: 999px; background: #ffb020; }
+.cfg-status-short { display: none; }
+.cfg-save { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 52px; padding: 0 26px; border: 0; border-radius: 18px; background: linear-gradient(180deg, #1a4fae 0%, #123f8c 100%); box-shadow: 0 14px 28px rgba(18, 63, 140, 0.32); color: #fff; font: inherit; font-size: 16px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: filter 0.15s; }
+.cfg-save:hover { filter: brightness(0.92); }
+.cfg-save ion-icon { font-size: 22px; }
+.cfg-save ion-spinner { width: 22px; height: 22px; color: currentColor; }
+.cfg-save[aria-disabled='true'] { background: #f4f6fa; box-shadow: none; color: #9aa3b2; cursor: not-allowed; filter: none; }
+
+/* ---------- Menos de 1100 px ---------- */
+@media (max-width: 1099px) {
+  .ppage.cfg-page { padding: 24px; }
+  .cfg-store, .cfg-ticket, .cfg-users { flex-wrap: wrap; }
+  .cfg-store .cfg-col { flex: 1 1 300px; }
+  .cfg-ticket .cfg-col, .cfg-list, .cfg-roles { flex: 1 1 100%; width: auto; }
+  /* La vista previa baja, centrada y con ancho máximo */
+  .cfg-side, .cfg-side.is-ticket { flex: 1 1 100%; max-width: 360px; margin: 0 auto; }
+}
+
+/* ---------- Menos de 720 px ---------- */
+@media (max-width: 719px) {
+  .ppage.cfg-page { padding: 16px 16px 0; }
+  .cfg-banner { gap: 16px; padding: 20px 16px; }
+  .cfg-banner-icon { width: 52px; height: 52px; border-radius: 18px; font-size: 26px; }
+  .cfg-banner-title h1 { font-size: 26px; line-height: 32px; }
+  .cfg-banner-mark { width: 160px; height: 160px; right: -32px; bottom: -48px; }
+  /* Pestañas en una fila con scroll horizontal, sin barra */
+  .cfg-tabs { margin: -4px -16px; padding: 4px 16px; overflow-x: auto; scrollbar-width: none; }
   .cfg-tabs::-webkit-scrollbar { display: none; }
-  .cfg-card { padding: 16px; }
-  .cfg-actions { flex-direction: column; align-items: stretch; text-align: center; margin: 18px -16px -16px; padding: 14px 16px; }
-  .cfg-preview { max-width: 100%; }
+  .cfg-store .cfg-col { flex-basis: 100%; }
+  .cfg-page .form-section.is-card,
+  .cfg-page .form-section.is-card + .form-section.is-card,
+  .cfg-box { padding: 20px 16px; }
+  /* Sin barra de guardado (Usuarios) el contenido conserva su espacio inferior */
+  .cfg-users { margin-bottom: 16px; }
+
+  /* Usuarios: cada uno en una tarjeta compacta */
+  .cfg-list { padding-bottom: 8px; }
+  .cfg-add-user { width: 100%; }
+  .cfg-list-cols { display: none; }
+  .cfg-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'person person' 'role access'; gap: 12px; min-height: 0; padding: 16px 0; }
+  .cfg-person { grid-area: person; }
+  .cfg-role { grid-area: role; width: 100%; font-size: 16px; }
+  .cfg-access { grid-area: access; }
+
+  /* Barra de guardado pegada al borde inferior de la ventana */
+  .cfg-savebar { bottom: 0; gap: 12px; margin: 0 -16px; padding: 12px 16px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid #e5e8ef; border-radius: 0; box-shadow: 0 -6px 18px rgba(14, 37, 71, 0.06); }
+  .cfg-status-long { display: none; }
+  .cfg-status-short { display: inline; white-space: nowrap; }
+  .cfg-save { flex: 1 1 auto; min-width: 0; padding: 0 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cfg-tab, .cfg-save, .cfg-add-user { transition: none; }
 }

@@ -1,3 +1,4 @@
+import { lineTotal, qtyText } from '../../../domain/weight';
 import { IonButton, IonContent, IonIcon, IonPage, useIonViewDidEnter } from '@ionic/react';
 import { calculatorOutline, printOutline } from 'ionicons/icons';
 import { useRef } from 'react';
@@ -31,7 +32,12 @@ export default function SaleComplete() {
                 <path className="done-tick" d="M38 62l15 15 30-32" />
               </svg>
             </div>
-            <h1>Venta #{sale?.folio} registrada</h1>
+            <h1>{sale?.method === 'en_linea' ? `Venta exitosa · #${sale.folio}` : `Venta #${sale?.folio} registrada`}</h1>
+            {sale?.method === 'en_linea' && (
+              <p className="done-change">
+                Pedido <strong>{sale.orderFolio}</strong> pagado en línea · no se cobró en caja
+              </p>
+            )}
             <p className="done-total money">{money(sale?.total ?? 0)}</p>
             {sale?.method === 'efectivo' && (
               <p className="done-change">
@@ -71,7 +77,7 @@ export default function SaleComplete() {
           {sale && (
             <aside className="ticket" aria-label="Ticket">
               <header>
-                {ticketConfig.showLogo && <img src="/icons/icon.svg" alt="" width="32" height="32" />}
+                {ticketConfig.showLogo && <img src="/brand/isotipo.svg" alt="" width="32" height="32" />}
                 <strong>{first}</strong>
                 {rest.map((l, i) => <span key={i}>{l}</span>)}
                 <span>RFC {store.rfc}</span>
@@ -82,8 +88,20 @@ export default function SaleComplete() {
               <ul>
                 {sale.items.map((i) => (
                   <li key={i.productId}>
-                    <span>{i.qty} × {i.name}</span>
-                    <span>{money(i.qty * i.price)}</span>
+                    <span>
+                      {i.saleType === 'peso' ? (
+                        <>
+                          {i.name}
+                          <br />
+                          {qtyText(i.qty, 'peso')} × {money(i.price)}/kg
+                        </>
+                      ) : (
+                        <>
+                          {i.qty} × {i.name}
+                        </>
+                      )}
+                    </span>
+                    <span>{money(lineTotal(i.qty, i.price, i.saleType))}</span>
                   </li>
                 ))}
               </ul>
@@ -94,6 +112,8 @@ export default function SaleComplete() {
                   <div className="ticket-row"><span>A crédito</span><span>{money(sale.total - (sale.paid ?? 0))}</span></div>
                   {customer && <div className="ticket-row"><span>Saldo pendiente</span><span>{money(customer.balance)}</span></div>}
                 </>
+              ) : sale.method === 'en_linea' ? (
+                <div className="ticket-row"><span>Pagado en línea</span><span>{money(sale.total)}</span></div>
               ) : (
                 <div className="ticket-row"><span>{PAYMENT_LABEL[sale.method]}</span><span>{money(sale.paid ?? sale.total)}</span></div>
               )}

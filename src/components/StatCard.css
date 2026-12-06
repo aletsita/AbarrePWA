@@ -19,7 +19,7 @@
 .stat-card.is-click:hover { border-color: var(--t-border-strong); box-shadow: var(--t-shadow-lift); transform: translateY(-1px); }
 .stat-card.is-active { border-color: var(--stat-color); box-shadow: 0 0 0 3px color-mix(in srgb, var(--stat-color) 16%, transparent); }
 .stat-head { display: flex; align-items: center; gap: 10px; color: var(--t-muted); }
-.stat-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: color-mix(in srgb, var(--stat-color) 13%, var(--t-surface)); color: var(--stat-color); font-size: 18px; }
+.stat-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--ab-radio-md); background: color-mix(in srgb, var(--stat-color) 13%, var(--t-surface)); color: var(--stat-color); font-size: 18px; }
 .stat-label { font-size: 0.82rem; font-weight: 650; }
 .stat-value { font-size: 1.75rem; font-weight: 750; line-height: 1.1; letter-spacing: -0.03em; color: var(--t-ink); }
 .stat-hint { font-size: 0.76rem; color: var(--t-muted); }
@@ -30,8 +30,32 @@
 .tone-danger { --stat-color: var(--ion-color-danger); }
 @media (max-width: 599px) {
   .stat-card { padding: 13px 14px; gap: 5px; }
-  .stat-icon { width: 28px; height: 28px; border-radius: 8px; font-size: 15px; }
+  .stat-icon { width: 28px; height: 28px; border-radius: var(--ab-radio-sm); font-size: 15px; }
   .stat-label { font-size: 0.74rem; line-height: 1.2; }
   .stat-value { font-size: 1.3rem; }
   .stat-hint { font-size: 0.7rem; }
+}
+
+/* Compacto (Ventas, Corte, Inventario, Clientes): ícono a la izquierda y el dato a su lado, sin alto mínimo */
+.stat-card { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 1px; align-items: center; align-content: center; padding: 10px 14px; }
+.stat-head { display: contents; }
+.stat-icon { grid-row: 1 / span 3; align-self: center; width: 38px; height: 38px; border-radius: 12px; font-size: 19px; }
+.stat-label, .stat-value, .stat-hint { grid-column: 2; }
+.stat-label { font-size: 12.5px; font-weight: 600; line-height: 17px; color: #5f6672; }
+.stat-value { font-family: var(--ab-font-display); font-size: 21px; font-weight: 700; line-height: 26px; letter-spacing: -0.01em; color: var(--ab-marino-900); overflow-wrap: anywhere; }
+.stat-hint { font-size: 12px; line-height: 16px; }
+@media (max-width: 599px) {
+  .stat-card { column-gap: 10px; padding: 10px 12px; }
+  .stat-icon { width: 34px; height: 34px; border-radius: 11px; font-size: 17px; }
+  .stat-label { font-size: 12px; }
+  .stat-value { font-size: 19px; line-height: 24px; }
+  .stat-hint { font-size: 12px; }
+}
+/* Dos por fila en celular: el ícono arriba para que el monto no se parta */
+@media (max-width: 479px) {
+  .kpis .stat-card, .sales-summary .stat-card { grid-template-columns: minmax(0, 1fr); align-content: start; row-gap: 2px; }
+  .kpis .stat-icon, .sales-summary .stat-icon { grid-row: auto; margin-bottom: 4px; width: 30px; height: 30px; border-radius: 10px; font-size: 16px; }
+  .kpis .stat-label, .kpis .stat-value, .kpis .stat-hint,
+  .sales-summary .stat-label, .sales-summary .stat-value, .sales-summary .stat-hint { grid-column: 1; }
+  .kpis .stat-value, .sales-summary .stat-value { overflow-wrap: normal; }
 }

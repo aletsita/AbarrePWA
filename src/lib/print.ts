@@ -1,3 +1,4 @@
+import { itemCount, lineTotal, qtyText } from '../domain/weight';
 import { money, ORIGIN_LABEL, PAYMENT_LABEL, saleOrigin, time, type CashCut, type Customer, type Sale, type Store, type TicketConfig } from '../data/models';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -34,7 +35,11 @@ function printHtml(title: string, body: string) {
 export function printSale(sale: Sale, store: Store, config: TicketConfig, customer?: Customer) {
   const [first, ...rest] = config.header.split('\n');
   const rows = sale.items
-    .map((i) => `<tr><td>${i.qty} ${esc(i.name)}</td><td class="n">${money(i.qty * i.price)}</td></tr>`)
+    .map((i) =>
+      i.saleType === 'peso'
+        ? `<tr><td>${esc(i.name)}<br>${qtyText(i.qty, 'peso')} × ${money(i.price)}/kg</td><td class="n">${money(lineTotal(i.qty, i.price, i.saleType))}</td></tr>`
+        : `<tr><td>${i.qty} ${esc(i.name)}</td><td class="n">${money(lineTotal(i.qty, i.price))}</td></tr>`,
+    )
     .join('');
   const change = sale.method === 'efectivo' && sale.paid ? sale.paid - sale.total : 0;
   const row = (k: string, v: number) => `<div class="row"><span>${k}</span><span>${money(v)}</span></div>`;
@@ -42,6 +47,9 @@ export function printSale(sale: Sale, store: Store, config: TicketConfig, custom
     sale.method === 'credito'
       ? `${sale.paid ? row('Abono en efectivo', sale.paid) : ''}${row('A crédito', sale.total - (sale.paid ?? 0))}
          <div class="sep"></div><div>Cliente: ${esc(sale.customerName ?? '')}</div>${customer ? row('Saldo pendiente', customer.balance) : ''}`
+      : sale.method === 'en_linea'
+        ? `<div class="row b"><span>PAGADO EN LÍNEA</span><span>${money(sale.total)}</span></div>
+         ${sale.customerName ? `<div>Cliente: ${esc(sale.customerName)}</div>` : ''}`
       : `${row(PAYMENT_LABEL[sale.method], sale.paid ?? sale.total)}${sale.method === 'efectivo' ? row('Cambio', change) : ''}
          ${sale.customerName ? `<div>Cliente: ${esc(sale.customerName)}</div>` : ''}`;
   printHtml(
@@ -70,6 +78,7 @@ function cutRows(cut: CashCut): [string, number][] {
     ['Efectivo', cut.cashSales],
     ['Tarjeta', cut.cardSales],
     ['Transferencia', cut.transferSales],
+    ...(cut.onlineSales ? [['En línea (pedidos pagados en la app)', cut.onlineSales] as [string, number]] : []),
     ['A crédito', cut.creditSales ?? 0],
     ['Abonos de clientes', cut.creditPaid ?? 0],
     ['Fondo inicial', cut.openingFund],
@@ -134,7 +143,7 @@ export function downloadSalesCsv(sales: Sale[], store: Store, period: string) {
       s.orderFolio ?? '',
       s.employee,
       s.customerName ?? '',
-      s.items.reduce((n, i) => n + i.qty, 0),
+      itemCount(s.items),
       PAYMENT_LABEL[s.method],
       s.total.toFixed(2),
       (s.paid ?? (s.method === 'credito' ? 0 : s.total)).toFixed(2),

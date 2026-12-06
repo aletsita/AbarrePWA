@@ -1,47 +1,221 @@
-.pm-grid { display: grid; gap: 20px; }
-@media (min-width: 700px) { .pm-grid { grid-template-columns: minmax(0, 1fr) 260px; } }
-.pm-form { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-.pm-head { display: flex; gap: 16px; align-items: flex-end; }
-.pm-head-fields { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
-.pm-notice {
-  display: flex;
-  gap: 8px;
-  margin: 0;
-  padding: 10px 12px;
-  border-left: 4px solid var(--ion-color-primary);
-  border-radius: var(--t-radius-sm);
-  background: var(--t-primary-bg);
-  color: var(--ion-color-primary);
-  font-size: 0.88rem;
-  line-height: 1.4;
+/* Agregar / editar producto (marca/components/Modal con la variante ancha para formularios) */
+
+/* Marco, encabezado y pie: components/PanelModal (tamaño «wide», 960 px) */
+
+/* Cuerpo gris con las tarjetas blancas en dos columnas iguales */
+ion-modal.pm-modal .pmodal-body.pm-body { background: var(--ab-gris-100); }
+.pm-notices { display: flex; flex-direction: column; gap: var(--ab-espacio-3); margin-bottom: 20px; }
+.pm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.pm-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.pm-wide { grid-column: 1 / -1; }
+@media (max-width: 719px) {
+  .pm-grid { grid-template-columns: minmax(0, 1fr); }
 }
-.pm-notice ion-icon { font-size: 19px; flex-shrink: 0; }
 
-.pm-lookup { display: flex; flex-direction: column; gap: 14px; }
-.pm-lookup .form-intro { margin: 0; }
-.pm-code .fld-box { min-height: 58px; }
-.pm-code input { height: 56px; font-size: 1.25rem; font-weight: 650; letter-spacing: 0.05em; font-variant-numeric: tabular-nums; }
-.pm-code .fld-icon { font-size: 24px; }
-.pm-internal { align-self: flex-start; min-height: 40px; padding: 0; border: 0; background: none; color: var(--ion-color-primary); font: inherit; font-size: 0.88rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+/* Tarjetas: blanco, borde gris-200, esquinas de 16, 20 px de relleno; ícono de 36 en azul-100 */
+.pm-modal .form-section.is-card { margin: 0; padding: 20px; border: 1px solid var(--ab-gris-200); border-radius: var(--ab-radio-lg); background: var(--ab-blanco); box-shadow: none; }
+.pm-modal .form-section.is-card + .form-section.is-card { margin-top: 0; padding-top: 20px; border-top: 1px solid var(--ab-gris-200); }
+.pm-modal .form-section.is-card header { gap: var(--ab-espacio-3); margin-bottom: var(--ab-espacio-4); }
+.pm-modal .form-section-icon { width: 36px; height: 36px; border-radius: var(--ab-radio-md); background: var(--ab-azul-100); color: var(--ab-azul-500); font-size: 20px; }
+.pm-modal .form-section.is-card h3 { font-family: var(--ab-font-display); font-size: 16px; line-height: 24px; font-weight: 600; color: var(--ab-marino-900); }
+.pm-modal .form-section.is-card header p { font-size: 13px; color: var(--ab-gris-500); }
+/* Dentro de la tarjeta: dos campos por fila cuando hay espacio; lo marcado como ancho ocupa la fila */
+.pm-modal .form-grid { gap: var(--ab-espacio-4); }
 
-.pm-history { padding: 12px 14px; border: 1px solid var(--t-border); border-radius: var(--t-radius); background: var(--t-surface-2); align-self: start; }
-.pm-history h3 { margin: 0 0 6px; font-size: 0.86rem; font-weight: 750; }
-.pm-history p { margin: 4px 0; font-size: 0.86rem; }
+/* ---------- Campos: 46 px, gris-100, borde gris-200, esquinas de 12, texto de 15 px ---------- */
+.pm-modal .fld-box { min-height: 46px; padding: 0 var(--ab-espacio-3); border: 1px solid var(--ab-gris-200); border-radius: var(--ab-radio-md); background: var(--ab-gris-100); }
+.pm-modal .fld-box input, .pm-modal .fld-box select, .pm-modal .fld-box textarea { height: 44px; font-size: 15px; color: var(--ab-marino-900); }
+/* Foco: borde azul de 2 px (el segundo pixel va por dentro para que el campo no se mueva) */
+.pm-modal .fld-box:focus-within { border-color: var(--ab-azul-500); box-shadow: inset 0 0 0 1px var(--ab-azul-500); background: var(--ab-blanco); }
+.pm-modal .fld.is-invalid .fld-box { border-color: var(--ab-error-600); }
+.pm-modal .fld.is-invalid .fld-box:focus-within { box-shadow: inset 0 0 0 1px var(--ab-error-600); }
+.pm-modal .fld-error { font-size: 12px; color: var(--ab-error-600); }
+/* Un nombre largo se corta con puntos suspensivos y no empuja el diseño */
+.pm-modal .fld-box input { min-width: 0; text-overflow: ellipsis; }
+
+/* ---------- Datos del producto ---------- */
+.pm-top { display: flex; gap: 20px; align-items: flex-start; min-width: 0; }
+.pm-top .photo-pick { width: 120px; height: 120px; }
+.pm-top .photo-pick-change { width: 100%; padding: 0 6px; }
+.pm-top-fields { flex: 1; display: flex; flex-direction: column; gap: var(--ab-espacio-3); min-width: 0; }
+.pm-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; margin: 0; }
+.pm-price strong { font-family: var(--ab-font-display); font-size: 22px; line-height: 28px; font-weight: 700; color: var(--ab-marino-900); font-variant-numeric: tabular-nums; }
+.pm-price span { font-size: 14px; color: var(--ab-gris-500); }
+@media (max-width: 479px) {
+  .pm-top { flex-direction: column; }
+  .pm-top-fields { width: 100%; }
+}
+
+/* Código de barras: campo flexible y «Buscar» a la derecha (abajo y a todo el ancho en celular) */
+.pm-code-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: start; min-width: 0; }
+/* La etiqueta del campo mide 20 px más 6 de separación: el botón queda a la altura de la caja */
+.pm-find { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; margin-top: 26px; padding: 0 18px; border: 0; border-radius: 14px; background: #123f8c; color: #fff; font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background 0.15s; }
+.pm-find:hover:not(:disabled) { background: #0e3370; }
+.pm-find:disabled { opacity: 0.5; cursor: not-allowed; }
+.pm-find:focus-visible, .pm-find-retry:focus-visible { outline: 2px solid #123f8c; outline-offset: 2px; }
+.pm-find ion-icon { font-size: 18px; }
+.pm-find ion-spinner { width: 18px; height: 18px; color: #fff; }
+
+.pm-find-status { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin: 8px 0 0; padding: 8px 12px; border-radius: 12px; font-size: 13px; font-weight: 500; line-height: 18px; }
+.pm-find-status ion-icon { flex: none; font-size: 18px; }
+.pm-find-status.is-encontrado { background: #e3f3e8; color: #166534; }
+.pm-find-status.is-no-encontrado { background: #fff4d6; color: #7a4b00; }
+.pm-find-status.is-error { background: #fde8e8; color: #b3261e; }
+.pm-find-retry { position: relative; flex: none; margin-left: auto; padding: 0 4px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+/* El texto mide 18 px; su área táctil llega a 44 */
+.pm-find-retry::after { content: ''; position: absolute; inset: -13px -4px; }
+
+/* Columna de la foto: foto, «Cambiar foto» y, debajo, el lugar de la etiqueta (todo en el flujo, nada encimado) */
+.pm-photo { display: flex; flex-direction: column; align-items: stretch; gap: 8px; flex: none; width: 120px; }
+.pm-photo .photo-pick-wrap { gap: 8px; }
+.pm-photo-tag { display: flex; justify-content: center; min-height: 24px; }
+/* Etiqueta «Autocompletado» (la de la foto y la del nombre); se quita al editar */
+.pm-auto-tag { display: inline-flex; align-items: center; width: fit-content; height: 24px; padding: 0 10px; border: 0; border-radius: 999px; background: #e8eef8; color: #123f8c; font-size: 12px; font-weight: 600; line-height: 1; white-space: nowrap; }
+
+/* Esqueleto mientras busca: los campos que se van a llenar brillan suave y no se editan */
+.pm-filling .fld-box { position: relative; overflow: hidden; }
+/* La foto usa el aviso «Buscando…» del propio selector */
+.pm-filling .fld-box::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, #eef1f6 25%, #f7f8fb 50%, #eef1f6 75%); background-size: 200% 100%; animation: pm-shimmer 1.2s linear infinite; pointer-events: none; }
+@keyframes pm-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pm-filling .fld-box::after { animation: none; }
+}
+
+@media (max-width: 719px) {
+  .pm-code-row { grid-template-columns: minmax(0, 1fr); row-gap: 10px; }
+  .pm-find { width: 100%; height: 52px; margin-top: 0; }
+  .pm-find-status { margin-top: 0; }
+  .pm-code-row .pm-barcode input { font-size: 16px; }
+}
+
+.pm-saletype { display: flex; flex-direction: column; gap: var(--ab-espacio-2); }
+
+/* ---------- Precio e inventario ---------- */
+.pm-margin { margin: 0; padding: 10px var(--ab-espacio-3); border-radius: var(--ab-radio-md); font-size: 14px; line-height: 20px; font-weight: 600; }
+.pm-margin.is-ok { background: #e3f3e8; color: var(--ab-exito-800); }
+.pm-margin.is-bad { background: var(--ab-error-100); color: var(--ab-error-700); }
+
+/* ---------- Pide y recoge ---------- */
+.pm-modal .fld-switch { min-height: 64px; padding: var(--ab-espacio-3) var(--ab-espacio-4); border: 1px solid var(--ab-gris-200); border-radius: var(--ab-radio-md); background: var(--ab-blanco); }
+.pm-modal .fld-switch strong { font-size: 15px; font-weight: 600; color: var(--ab-marino-900); }
+.pm-modal .fld-switch small { font-size: 13px; color: var(--ab-gris-500); }
+.pm-description .fld-box textarea { min-height: 92px; padding: var(--ab-espacio-3); line-height: 22px; }
+.pm-description .fld-hint { justify-content: space-between; gap: var(--ab-espacio-3); }
+.pm-count { flex: none; font-variant-numeric: tabular-nums; }
+.pm-description .fld-hint .pm-auto-tag { margin-left: 8px; vertical-align: middle; }
+
+/* ---------- Pie: Borrar a la izquierda; Cancelar y Guardar a la derecha ---------- */
+.pm-foot .pmodal-delete { --padding-start: var(--ab-espacio-2); --padding-end: var(--ab-espacio-3); }
+.pm-save { min-width: 180px; }
+@media (max-width: 599px) { .pm-save { min-width: 0; } }
+
+/* ---------- Paso 1: el código de barras (680 px; pantalla completa en celular) ---------- */
+.pm-step { display: inline-flex; align-items: center; height: 28px; margin-left: 10px; padding: 0 12px; border-radius: var(--ab-radio-full); background: #f4f6fa; color: #454b55; font-family: var(--ab-font-sans); font-size: 12px; font-weight: 600; line-height: 1; vertical-align: 3px; white-space: nowrap; }
+
+ion-modal.amodal .pmodal-body.pm-lookup { align-items: center; gap: 20px; padding: 30px 36px; text-align: center; }
+.pm-lookup > * { width: 100%; max-width: 520px; }
+
+/* Ilustración: código de barras azul con la línea ámbar del lector */
+.pm-art { position: relative; display: grid; place-items: center; width: 88px; height: 88px; border-radius: 24px; background: #e8eef8; }
+.pm-art-bars { display: flex; align-items: stretch; gap: 4px; height: 44px; }
+.pm-art-bars i { display: block; border-radius: 2px; background: #123f8c; }
+.pm-art-line { position: absolute; left: 14px; right: 14px; top: 50%; height: 3px; border-radius: 2px; background: #ffb020; box-shadow: 0 0 10px rgba(255, 176, 32, 0.7); animation: pm-scan 2.4s ease-in-out infinite; }
+@keyframes pm-scan {
+  0%, 100% { transform: translateY(-16px); }
+  50% { transform: translateY(16px); }
+}
+
+.pm-hero { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.pm-hero h3 { margin: 0; font-family: var(--ab-font-display); font-size: 24px; font-weight: 700; line-height: 32px; color: var(--ab-marino-900); }
+.pm-hero p { margin: 0; max-width: 420px; font-size: 15px; line-height: 22px; color: #5f6672; }
+
+/* Campo del código: 64 px, azul al enfocar y verde si el producto ya existe */
+.pm-code { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.pm-code-label { font-size: 14px; font-weight: 600; color: var(--ab-marino-900); }
+.pm-code-box { display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 12px 0 18px; border: 1.5px solid #e5e8ef; border-radius: 16px; background: var(--ab-blanco); transition: border-color 0.15s, box-shadow 0.15s; }
+.pm-code-box:focus-within { border: 2px solid #123f8c; padding-left: 17.5px; box-shadow: 0 0 0 4px #e8eef8; }
+.pm-code-icon { flex: none; font-size: 26px; color: #123f8c; }
+.pm-code-box input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--ab-marino-900); font: inherit; font-size: 20px; font-weight: 600; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.pm-code-box input::placeholder { font-weight: 400; color: #9aa3b2; }
+.pm-code-ready { display: inline-flex; flex: none; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: var(--ab-radio-full); background: #e3f3e8; color: #166534; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.pm-code-ready i { width: 8px; height: 8px; border-radius: 50%; background: #15803d; box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.2); }
+.pm-code-box.is-found, .pm-code-box.is-found:focus-within { border: 2px solid #15803d; padding-left: 17.5px; box-shadow: 0 0 0 4px #e3f3e8; }
+.pm-code-box.is-found .pm-code-icon { color: #15803d; }
+.pm-code-ok { display: grid; place-items: center; flex: none; width: 28px; height: 28px; margin-right: 4px; border-radius: 50%; background: #15803d; color: var(--ab-blanco); font-size: 17px; }
+
+/* El producto que ya tiene ese código */
+.pm-found { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 16px; background: #e8eef8; text-align: left; animation: pm-in 0.18s ease-out; }
+.pm-found .pthumb { flex: none; border-radius: 16px; }
+.pm-found-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pm-found-text small { font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #123f8c; }
+.pm-found-text strong { font-size: 16px; font-weight: 600; line-height: 22px; color: var(--ab-marino-900); overflow-wrap: anywhere; }
+.pm-found-text > span { font-size: 13px; line-height: 18px; color: #454b55; }
+@keyframes pm-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.pm-or { display: flex; align-items: center; gap: 12px; color: #5f6672; font-size: 13px; }
+.pm-or::before, .pm-or::after { content: ''; flex: 1; height: 1px; background: #e5e8ef; }
+
+/* «No tiene código»: tarjeta punteada que es un botón completo */
+.pm-internal { display: flex; align-items: center; gap: 14px; min-height: 44px; padding: 16px 18px; border: 1.5px dashed #cbd3e0; border-radius: 16px; background: var(--ab-blanco); color: var(--ab-marino-900); font: inherit; text-align: left; cursor: pointer; transition: border-color 0.15s, background 0.15s, opacity 0.15s; }
+.pm-internal:hover:not(:disabled) { border-color: #123f8c; background: #f4f6fa; }
+.pm-internal:focus-visible { outline: 2px solid #123f8c; outline-offset: 2px; }
+.pm-internal:disabled { opacity: 0.55; cursor: not-allowed; }
+.pm-internal-icon { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 14px; background: #fff4d6; color: #b45309; font-size: 24px; }
+.pm-internal > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pm-internal strong { font-size: 16px; font-weight: 600; line-height: 22px; }
+.pm-internal small { font-size: 13px; line-height: 18px; color: #5f6672; }
+
+/* Pie del paso 1: la ayuda a la izquierda, Cancelar y Continuar a la derecha */
+ion-modal.amodal .pmodal-foot.pm-code-foot { flex-wrap: nowrap; }
+.pm-code-help { flex: 1; min-width: 0; margin: 0; font-size: 13px; line-height: 18px; color: #5f6672; text-align: left; }
+ion-modal.amodal .pm-code-foot ion-button.pm-code-next { min-width: 168px; --background: #e5e8ef; --color: #5f6672; }
+ion-modal.amodal .pm-code-foot ion-button.pm-code-next.button-disabled { opacity: 1; }
+ion-modal.amodal .pm-code-foot ion-button.pm-code-next.is-ready { --background: #123f8c; --background-hover: #0e3370; --background-activated: #0e3370; --color: var(--ab-blanco); --box-shadow: 0 10px 24px rgba(18, 63, 140, 0.35); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-art-line, .pm-found { animation: none; }
+  .pm-code-box, .pm-internal { transition: none; }
+}
+
+@media (max-width: 719px) {
+  .pm-step { height: 24px; margin-left: 8px; padding: 0 10px; font-size: 11px; vertical-align: 2px; }
+  ion-modal.amodal .pmodal-body.pm-lookup { gap: 16px; padding: 18px 20px; }
+  .pm-art { width: 68px; height: 68px; border-radius: 20px; }
+  .pm-art-bars { height: 34px; gap: 3px; }
+  .pm-hero h3 { font-size: 22px; line-height: 28px; }
+  .pm-hero p { font-size: 14px; line-height: 20px; }
+  .pm-code-box input { font-size: 18px; }
+  .pm-found { padding: 14px; }
+  .pm-found .pthumb { width: 48px !important; height: 48px !important; }
+  /* Pie: la ayuda arriba centrada; Cancelar y Continuar lado a lado (PanelModal) */
+  ion-modal.amodal .pmodal-foot.pm-code-foot { flex-wrap: wrap-reverse; }
+  ion-modal.amodal .pm-code-foot ion-button.pm-code-next { min-width: 0; }
+}
+@media (max-width: 379px) {
+  /* Si no cabe, «Lector listo» se oculta para dejarle espacio al código */
+  .pm-code-ready { display: none; }
+}
+
+/* ---------- Avisos y movimientos ---------- */
+.pm-sync { margin: 0; padding: 10px var(--ab-espacio-3); border-radius: var(--ab-radio-md); font-size: 14px; font-weight: 600; line-height: 20px; overflow-wrap: anywhere; }
+.pm-sync.is-pendiente { background: var(--ab-ambar-100); color: var(--ab-ambar-900); }
+
 .pm-history ul { list-style: none; margin: 0; padding: 0; }
+.pm-history p { margin: 0; font-size: 14px; }
 .pm-history li { display: flex; align-items: center; gap: 10px; padding: 9px 0; }
-.pm-history li + li { border-top: 1px solid var(--t-border); }
-.pm-move-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 6px; font-size: 15px; flex-shrink: 0; }
-.pm-move-text { flex: 1; display: flex; flex-direction: column; font-size: 0.76rem; min-width: 0; }
-.pm-move-text strong { font-size: 0.86rem; }
-.pm-move-qty { font-weight: 800; font-variant-numeric: tabular-nums; }
-.pm-move-qty.is-in { color: var(--ion-color-success-shade); }
-.pm-move-qty.is-out { color: var(--ion-color-danger); }
-.type-venta { background: var(--t-danger-bg); color: var(--ion-color-danger); }
-.type-entrada, .type-alta { background: var(--t-success-bg); color: var(--ion-color-success-shade); }
-.type-ajuste { background: var(--t-warning-bg); color: var(--t-warning-text); }
-@media (max-width: 599px) {
-  .pm-head { align-items: flex-start; }
-  .photo-pick { width: 84px; height: 84px; }
-  .pm-history { order: 2; }
-}
-
+.pm-history li + li { border-top: 1px solid var(--ab-gris-200); }
+.pm-move-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: var(--ab-radio-sm); font-size: 15px; flex-shrink: 0; }
+.pm-move-text { flex: 1; display: flex; flex-direction: column; font-size: 12px; min-width: 0; }
+.pm-move-text strong { font-size: 14px; }
+.pm-move-qty { font-weight: 700; font-variant-numeric: tabular-nums; }
+.pm-move-qty.is-in { color: var(--ab-exito-800); }
+.pm-move-qty.is-out { color: var(--ab-error-700); }
+.type-venta { background: var(--ab-error-100); color: var(--ab-error-700); }
+.type-entrada, .type-alta { background: var(--ab-exito-100); color: var(--ab-exito-800); }
+.type-ajuste { background: var(--ab-ambar-100); color: var(--ab-ambar-900); }

@@ -1,6 +1,6 @@
-import { IonButtons, IonHeader, IonIcon, IonMenuButton, IonTitle, IonToolbar } from '@ionic/react';
+import { IonButtons, IonHeader, IonIcon, IonMenuButton, IonToolbar, useIonViewWillEnter } from '@ionic/react';
 import { phonePortraitOutline, timeOutline } from 'ionicons/icons';
-import { BrandLogo } from '../../components/Brand';
+import { useEffect } from 'react';
 import { ConnectionBadge, OfflineBar } from '../../components/ConnectionBadge';
 import { useApp } from '../../context/AppContext';
 import { initials } from '../../data/models';
@@ -41,17 +41,24 @@ function Clock() {
   );
 }
 
-export function PanelHeader({ title }: { title: string }) {
+// Barra superior de todas las pantallas del panel. No muestra el nombre de la pantalla: cada una lo tiene como <h1>
+// en su contenido. `title` da nombre a la pestaña del navegador («Clientes · Abarré») y queda oculto en la barra para lectores de pantalla.
+export function PanelHeader({ title }: { title?: string }) {
   const { store, user } = useApp();
   const name = user?.name ?? store.owner;
+  const setTitle = () => {
+    if (title) document.title = `${title} · Abarré`;
+  };
+  useEffect(setTitle, [title]);
+  // Ionic deja montadas las pantallas visitadas: al volver a una, se vuelve a poner su nombre
+  useIonViewWillEnter(setTitle, [title]);
   return (
     <IonHeader className="ptop ion-no-border">
       <IonToolbar>
         <IonButtons slot="start">
           <IonMenuButton menu="panel-menu" className="ptop-menu" />
-          <span className="ptop-logo"><BrandLogo size={34} /></span>
         </IonButtons>
-        <IonTitle>{title}</IonTitle>
+        {title && <span className="sr-only">{title}</span>}
         <div slot="end" className="ptop-end">
           <Clock />
           <PhoneChip />
