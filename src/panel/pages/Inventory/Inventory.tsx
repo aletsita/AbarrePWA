@@ -58,6 +58,9 @@ export default function Inventory() {
   const [filter, setFilter] = useState<Filter>('todos');
   const [category, setCategory] = useState('');
   const [editing, setEditing] = useState<ProductView>();
+  // El detalle muestra el producto como está ahora (lo cambian otros trabajadores, la caja y los pedidos en vivo);
+  // si lo borraron mientras estaba abierto, se queda con lo último que se vio
+  const editingLive = editing ? (products.find((p) => p.id === editing.id) ?? editing) : undefined;
   const [adding, setAdding] = useState(false);
   const [filling, setFilling] = useState(false);
 
@@ -275,7 +278,7 @@ export default function Inventory() {
       <DescriptionFill isOpen={filling} onClose={() => setFilling(false)} />
       <ProductModal
         isOpen={adding || !!editing}
-        product={editing}
+        product={editingLive}
         onClose={() => {
           setEditing(undefined);
           setAdding(false);

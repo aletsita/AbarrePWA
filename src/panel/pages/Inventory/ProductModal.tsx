@@ -55,6 +55,14 @@ const blank = (barcode = ''): Product => ({
 
 type Step = 'codigo' | 'form';
 
+// Mismo valor (sirve para textos, números, opcionales y fotos)
+const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+const NUM_KEYS = ['cost', 'price', 'stock', 'minStock'] as const;
+const FIELD_LABEL: Partial<Record<keyof Product, string>> = {
+  name: 'el nombre', price: 'el precio', cost: 'el costo', stock: 'la existencia', minStock: 'el aviso de poco stock',
+  category: 'la categoría', barcode: 'el código', photo: 'la foto', description: 'la descripción', showInApp: 'si se ve en la app',
+};
+
 interface Props {
   isOpen: boolean;
   product?: ProductView;
@@ -78,12 +86,15 @@ export function ProductModal({ isOpen, product, barcode, onClose, onSaved }: Pro
   const [draft, setDraft] = useState<Product>(blank());
   const [isNew, setIsNew] = useState(true);
   const [notice, setNotice] = useState('');
+  // Aviso de que el producto cambió en vivo mientras estaba abierto (otro trabajador, la caja, un pedido)
+  const [live, setLive] = useState<{ tone: 'info' | 'warning'; text: string } | null>(null);
   const [code, setCode] = useState('');
   const codeInput = useRef<HTMLInputElement>(null);
   const barcodeInput = useRef<HTMLInputElement>(null);
   const modal = useRef<HTMLIonModalElement>(null);
-  // Cómo estaba el producto al abrirlo: si cambió, cerrar pide confirmación
-  const initial = useRef('');
+  // El producto como estaba la última vez que se vio del servidor: contra él se sabe qué tocó la persona
+  // (si cambió algo, cerrar pide confirmación) y qué cambió en vivo
+  const base = useRef<Product>(blank());
   // Texto de los campos numéricos tal como se escribe ("14." no debe volverse 14 a medio teclear)
   const [nums, setNums] = useState({ cost: '', price: '', stock: '', minStock: '' });
   // Búsqueda del código en la base pública de productos, la misma que usa la app móvil al escanear
@@ -110,6 +121,7 @@ export function ProductModal({ isOpen, product, barcode, onClose, onSaved }: Pro
     if (!isOpen) return;
     setTried(false);
     setNotice('');
+    setLive(null);
     setCode('');
     if (product) {
       const { sync: _sync, ...p } = product;
@@ -125,19 +137,52 @@ export function ProductModal({ isOpen, product, barcode, onClose, onSaved }: Pro
       setIsNew(true);
       setStep('codigo');
     }
-  }, [isOpen, product, barcode]);
+    // Solo al abrir o al cambiar de producto: las actualizaciones en vivo del mismo producto se mezclan abajo
+  }, [isOpen, product?.id, barcode]);
 
   // Cada vez que se abre o se cierra, la búsqueda empieza de cero (sin respuestas guardadas ni etiquetas)
   useEffect(() => {
     finder.reset();
     setAuto({});
     autoTried.current = '';
-  }, [isOpen, product, barcode]);
+  }, [isOpen, product?.id, barcode]);
 
   const start = (p: Product) => {
-    initial.current = JSON.stringify(p);
+    base.current = p;
     setDraft(p);
   };
+
+  // El producto abierto cambió en vivo (otro trabajador sumó existencia, cambió el precio…). Lo que la persona no
+  // ha tocado se actualiza solo; lo que ya cambió se respeta y se le avisa.
+  useEffect(() => {
+    if (!isOpen || !product || isNew || step !== 'form' || base.current.id !== product.id) return;
+    const { sync: _sync, ...remote } = product;
+    const before = base.current;
+    const changed = (Object.keys({ ...before, ...remote }) as (keyof Product)[]).filter((k) => !same(before[k], remote[k]));
+    if (!changed.length) return;
+    const d = draftRef.current;
+    // Tocado por la persona y distinto de lo nuevo: se respeta lo suyo. Si coincide (p. ej. justo guardó eso), no hay nada que avisar.
+    const kept = changed.filter((k) => !same(d[k], before[k]) && !same(d[k], remote[k]));
+    const taken = changed.filter((k) => same(d[k], before[k]));
+    const next: Record<string, unknown> = { ...d };
+    for (const k of taken) next[k] = remote[k];
+    base.current = remote;
+    setDraft(next as unknown as Product);
+    const nums = NUM_KEYS.filter((k) => taken.includes(k));
+    if (nums.length) setNums((n) => ({ ...n, ...Object.fromEntries(nums.map((k) => [k, String(remote[k])])) }));
+    if (changed.includes('stock')) movementsFor(product.id, true);
+
+    const qty = isWeighed(remote) ? qtyText(remote.stock, 'peso') : `${remote.stock} ${remote.stock === 1 ? 'pieza' : 'piezas'}`;
+    const names = (ks: (keyof Product)[]) => ks.map((k) => FIELD_LABEL[k]).filter(Boolean).join(', ');
+    if (kept.includes('stock'))
+      setLive({ tone: 'warning', text: `Mientras editabas, la existencia cambió a ${qty}. Si guardas, se queda la que escribiste.` });
+    else if (kept.length)
+      setLive({ tone: 'warning', text: `Alguien más cambió ${names(kept)} mientras editabas. Si guardas, se queda lo que escribiste.` });
+    else if (taken.includes('stock'))
+      setLive({ tone: 'info', text: `Se actualizó la existencia: ahora hay ${qty}.` });
+    else if (names(taken))
+      setLive({ tone: 'info', text: `Se actualizó ${names(taken)}.` });
+  }, [product]);
 
   const lookup = (value: string) => {
     const c = value.trim();
@@ -189,7 +234,8 @@ export function ProductModal({ isOpen, product, barcode, onClose, onSaved }: Pro
   };
   const valid = !errors.name && !errors.price && !errors.barcode;
   const margin = draft.price - draft.cost;
-  const dirty = step === 'form' && canEdit && JSON.stringify(draft) !== initial.current;
+  const dirty =
+    step === 'form' && canEdit && (Object.keys({ ...draft, ...base.current }) as (keyof Product)[]).some((k) => !same(draft[k], base.current[k]));
 
   // Busca el código y llena solo los campos vacíos, con el mismo mapeo que la app móvil: el nombre sugerido
   // (nombre, marca y presentación), la descripción (ingredientes, alérgenos y nutrición) y la foto. Precio, costo y existencia siempre los captura la persona.
@@ -283,7 +329,8 @@ export function ProductModal({ isOpen, product, barcode, onClose, onSaved }: Pro
       return;
     }
     const p = { ...draft, name: draft.name.trim(), barcode: draft.barcode.trim() };
-    const r = saveProduct(p, isNew);
+    // La existencia que se tenía a la vista: si no se cambió, se conserva la que haya en ese momento
+    const r = saveProduct(p, isNew, isNew ? undefined : base.current.stock);
     toast({
       message:
         r === 'pendiente'
@@ -453,9 +500,10 @@ export function ProductModal({ isOpen, product, barcode, onClose, onSaved }: Pro
       ) : (
         <>
           <div className="pmodal-body pm-body">
-            {(notice || (tried && !valid) || product?.sync === 'pendiente') && (
+            {(notice || live || (tried && !valid) || product?.sync === 'pendiente') && (
               <div className="pm-notices">
                 {notice && <Notice tone="info" title="Este producto ya existe">{notice}</Notice>}
+                {live && <Notice tone={live.tone} title="Este producto se actualizó">{live.text}</Notice>}
                 {tried && !valid && (
                   <Notice tone="error" title="Faltan datos">
                     Revisa los campos marcados en rojo.
