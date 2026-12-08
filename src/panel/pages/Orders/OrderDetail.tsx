@@ -17,7 +17,7 @@ import {
 } from 'ionicons/icons';
 import { PanelModalCancel } from '../../../components/PanelModal';
 import { initials, money, PAYMENT_LABEL, time, type Sale, type SaleItem } from '../../../data/models';
-import { CANCEL_REASON_LABEL, isPaidOnline, ORDER_NEXT_ACTION, ORDER_STATUS_LABEL, ORDER_STATUSES, type OrderStatus, type PickupOrder } from '../../../data/pickup';
+import { CANCEL_REASON_LABEL, isPaidOnline, ORDER_NEXT_ACTION, refundNote, ORDER_STATUS_LABEL, ORDER_STATUSES, type OrderStatus, type PickupOrder } from '../../../data/pickup';
 import { qtyText } from '../../../domain/weight';
 import './OrderDetail.css';
 
@@ -80,6 +80,7 @@ export function OrderDetail({ order: o, sale, missingNow, busy, onAct, onProblem
   const count = o.items.reduce((n, i) => n + i.qty, 0);
   const available = o.items.filter((i) => !out.includes(i.productId)).reduce((n, i) => n + lineAmount(i), 0);
   const paidOnline = isPaidOnline(o);
+  const refund = refundNote(o);
   const open = o.status !== 'entregado' && o.status !== 'cancelado';
   const action = o.status === 'listo' ? 'Entregar' : open ? ORDER_NEXT_ACTION[o.status as keyof typeof ORDER_NEXT_ACTION] : '';
 
@@ -128,6 +129,7 @@ export function OrderDetail({ order: o, sale, missingNow, busy, onAct, onProblem
               <span className="od-chip is-store"><IonIcon icon={storefrontOutline} aria-hidden="true" />Pago en tienda</span>
             )}
             {paidOnline && open && <small className="od-pay-note">Al entregar solo pide el código</small>}
+            {refund && <small className={`od-pay-note ${refund.manual ? 'is-warn' : ''}`}>{refund.text}</small>}
           </div>
         </section>
 
