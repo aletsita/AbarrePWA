@@ -2,7 +2,7 @@
 // Un pedido solo avanza, una etapa a la vez: pendiente → preparando → listo → entregado.
 // Mientras no se entrega, la caja puede cancelarlo. Si se agotó un producto, en lugar de cancelarlo le avisa
 // al cliente (issue): el pedido sigue en pie y el cliente cambia ese producto por otro, lo quita o cancela.
-import type { CashMethod, SaleItem } from './models';
+import { money, type CashMethod, type SaleItem } from './models';
 
 export type OrderStatus = 'pendiente' | 'preparando' | 'listo' | 'entregado' | 'cancelado';
 
@@ -76,6 +76,24 @@ export interface OnlinePayment {
   status: 'pendiente_de_pago' | 'pagado' | 'fallido' | 'por_reembolsar' | 'reembolsado';
   amount?: number;
   paidAt?: string;
+  // Lo que se le devolvió al cliente por cambiar su pedido a algo más barato (se agotó algo)
+  refundDue?: number;
+  refundPending?: boolean; // Stripe todavía no acepta alguna devolución (el servidor la reintenta)
+  refundFailed?: boolean; // Stripe rechazó alguna: hay que devolverla a mano
+}
+
+// Qué se le devolvió al cliente y qué falta devolver a mano en Stripe. null: nada que decir.
+export function refundNote(o: Pick<PickupOrder, 'online'>): { text: string; manual: boolean } | null {
+  const p = o.online;
+  if (!p) return null;
+  const due = p.refundDue ?? 0;
+  if (p.status === 'por_reembolsar') {
+    const rest = Math.max(0, Math.round(((p.amount ?? 0) - due) * 100) / 100);
+    return { text: `Devolver ${money(rest)} en Stripe${due ? ` (ya se le devolvieron ${money(due)})` : ''}`, manual: true };
+  }
+  if (!due) return null;
+  if (p.refundFailed) return { text: `Stripe no aceptó una devolución de este pedido: revísala y hazla a mano`, manual: true };
+  return { text: p.refundPending ? `Devolviendo ${money(due)} al cliente` : `Se le devolvieron ${money(due)} al cliente`, manual: false };
 }
 
 export const isPaidOnline = (o: Pick<PickupOrder, 'online'>) => o.online?.status === 'pagado';
@@ -129,7 +147,8 @@ export function reservedStock(orders: PickupOrder[], exceptId?: string) {
   const map: Record<string, number> = {};
   for (const o of orders) {
     if (o.id === exceptId || !ACTIVE_STATUSES.includes(o.status)) continue;
-    for (const i of o.items) map[i.productId] = (map[i.productId] ?? 0) + i.qty;
+    // Lo que la tienda marcó como agotado ya no aparta (igual que el servidor)
+    for (const i of o.items) if (!o.issue?.missing.includes(i.productId)) map[i.productId] = (map[i.productId] ?? 0) + i.qty;
   }
   return map;
 }

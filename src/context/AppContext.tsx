@@ -694,9 +694,12 @@ interface AppState extends Omit<Data, 'products' | 'categories' | 'version' | 'c
   // Vuelve a descargar todo del servidor
   refresh: () => Promise<void>;
 
-  saveProduct: (p: Product, isNew: boolean) => 'enviado' | 'pendiente';
+  // seenStock: la existencia que la persona tenía a la vista al editar. Si no la cambió, no se manda ajuste
+  // (así no se borra una entrada que hizo otro trabajador mientras el formulario estaba abierto)
+  saveProduct: (p: Product, isNew: boolean, seenStock?: number) => 'enviado' | 'pendiente';
   findByBarcode: (code: string) => ProductView | undefined;
-  movementsFor: (productId: string) => Movement[];
+  // fresh: pide los movimientos al servidor ya (cuando la existencia cambió en vivo)
+  movementsFor: (productId: string, fresh?: boolean) => Movement[];
 
   ticketTotal: number;
   ticketCount: number;
@@ -1091,9 +1094,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // ---------- Acciones ----------
 
   const saveProduct = useCallback(
-    (product: Product, isNew: boolean) => {
+    (product: Product, isNew: boolean, seenStock?: number) => {
       const at = Date.now();
       const prev = viewRef.current.products.find((p) => p.id === product.id);
+      // La existencia no se tocó en el formulario: se conserva la actual (quizá otro trabajador sumó mientras tanto)
+      if (!isNew && prev && seenStock !== undefined && product.stock === seenStock) product = { ...product, stock: prev.stock };
       dispatch({ type: 'UPSERT_PRODUCT', product, isNew, at });
       // Foto: data URL nueva se sube; la misma URL no se manda; quitarla manda ''
       const photo = product.photo?.startsWith('data:') ? product.photo : product.photo ? undefined : prev?.photo ? '' : undefined;
@@ -1136,9 +1141,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // Los movimientos se leen de lo guardado y se actualizan del servidor en segundo plano
   const movementsAsked = useRef(new Map<string, number>());
-  const movementsFor = useCallback((productId: string) => {
+  const movementsFor = useCallback((productId: string, fresh = false) => {
     const last = movementsAsked.current.get(productId) ?? 0;
-    if (Date.now() - last > 30000 && navigator.onLine && sessionRef.current) {
+    if ((fresh || Date.now() - last > 30000) && navigator.onLine && sessionRef.current) {
       movementsAsked.current.set(productId, Date.now());
       void request<MovimientoInventarioDto[]>('GET', `/inventario/movimientos?productoId=${enc(productId)}&limite=20`)
         .then((list) => dispatch({ type: 'MOVEMENTS_FOR', productId, movements: list.map(toMovement) }))
